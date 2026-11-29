@@ -667,12 +667,15 @@ export function ForceGraph(props: ForceGraphProps) {
 
   // ---- Arrow marker defs ----------------------------------------------------
 
+  // Crisp theme: 3D sphere shading on nodes via radial gradients
+  const isCrisp = theme.lineCap === 'butt';
+
   const buildDefs = useCallback(() => {
-    if (!showArrows) return [];
-    return [
-      createElement(
-        "defs",
-        { key: "arrow-defs" },
+    const defs: ReturnType<typeof createElement>[] = [];
+
+    // Arrow marker
+    if (showArrows) {
+      defs.push(
         createElement(
           "marker",
           {
@@ -691,9 +694,37 @@ export function ForceGraph(props: ForceGraphProps) {
             fill: edgeColor,
           }),
         ),
-      ),
-    ];
-  }, [showArrows, nodeRadius, edgeColor]);
+      );
+    }
+
+    // Crisp theme: radial gradients for 3D sphere effect (upper-left light)
+    if (isCrisp) {
+      const uniqueColors = new Set(simNodes.map((n) => n.color));
+      for (const color of uniqueColors) {
+        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+        defs.push(
+          createElement(
+            "radialGradient",
+            {
+              key: `sphere-${safeId}`,
+              id: `sphere-${safeId}`,
+              cx: "35%",
+              cy: "35%",
+              r: "65%",
+              fx: "30%",
+              fy: "30%",
+            },
+            createElement("stop", { key: "s0", offset: "0%", 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
+            createElement("stop", { key: "s1", offset: "40%", 'stop-color': color, 'stop-opacity': '1' }),
+            createElement("stop", { key: "s2", offset: "100%", 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+          ),
+        );
+      }
+    }
+
+    if (defs.length === 0) return [];
+    return [createElement("defs", { key: "graph-defs" }, ...defs)];
+  }, [showArrows, nodeRadius, edgeColor, isCrisp, simNodes]);
 
   // ---- Build edges ----------------------------------------------------------
 
@@ -743,13 +774,15 @@ export function ForceGraph(props: ForceGraphProps) {
       const n = simNodes[i]!;
 
       // Node circle — drag to move, double-click to lock/unlock
+      const safeColorId = n.color.replace(/[^a-zA-Z0-9]/g, '');
+      const nodeFill = isCrisp ? `url(#sphere-${safeColorId})` : n.color;
       elements.push(
         createElement("circle", {
           key: `node-${n.id}`,
           cx: String(n.x),
           cy: String(n.y),
           r: String(nodeRadius),
-          fill: n.color,
+          fill: nodeFill,
           stroke: nodeStrokeWidth > 0 ? (n.fixed ? "#0f172a" : "#fff") : "none",
           "stroke-width": n.fixed ? "3" : (nodeStrokeWidth > 0 ? String(nodeStrokeWidth) : undefined),
           style: { cursor: draggingIdRef.current === n.id ? "grabbing" : "grab" },

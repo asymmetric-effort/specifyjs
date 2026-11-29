@@ -486,6 +486,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
         ? node.label.substring(0, maxChars - 1) + '\u2026'
         : node.label;
 
+      const isTruncated = displayLabel !== node.label;
       elements.push(
         createElement(
           'text',
@@ -501,8 +502,9 @@ export function DecompositionTree(props: DecompositionTreeProps) {
             stroke: 'rgba(0,0,0,0.4)',
             'stroke-width': '0.3',
             'paint-order': 'stroke',
-            'pointer-events': 'none',
+            style: { cursor: isTruncated ? 'help' : 'default' },
           },
+          isTruncated ? createElement('title', null, node.label) : null,
           displayLabel,
         ),
       );

@@ -368,6 +368,42 @@ export function ChordDiagram(props: ChordDiagramProps) {
     [matrix, labels, colors, padAngle],
   );
 
+  // Crisp theme: 3D rounded surface shading on arc bands
+  const isCrisp = theme.lineCap === 'butt';
+
+  // Build gradient defs for 3D arc surfaces
+  const buildArcDefs = useCallback(() => {
+    if (!isCrisp) return [];
+    const defs: ReturnType<typeof createElement>[] = [];
+    const uniqueColors = new Set(layout.groups.map((g) => g.color));
+    for (const color of uniqueColors) {
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      // Radial gradient: center is diagram center, outer edge lighter, inner darker
+      // This creates a rounded tube/torus appearance on the arc bands
+      defs.push(
+        createElement(
+          'radialGradient',
+          {
+            key: `arc3d-${safeId}`,
+            id: `arc3d-${safeId}`,
+            cx: '50%',
+            cy: '50%',
+            r: '50%',
+            gradientUnits: 'userSpaceOnUse',
+            cx: String(cx),
+            cy: String(cy),
+            r: String(outerRadius),
+          },
+          createElement('stop', { key: 's0', offset: '70%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's1', offset: '88%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
+          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
+        ),
+      );
+    }
+    if (defs.length === 0) return [];
+    return [createElement('defs', { key: 'arc3d-defs' }, ...defs)];
+  }, [isCrisp, layout.groups, cx, cy, outerRadius]);
+
   // ---- Build group arcs -----------------------------------------------------
 
   const buildArcs = useCallback(() => {
@@ -380,12 +416,14 @@ export function ChordDiagram(props: ChordDiagramProps) {
 
       // Outer band (thick arc)
       const d = bandPath(cx, cy, outerRadius, innerRadius, group.startAngle, group.endAngle);
+      const safeColorId = group.color.replace(/[^a-zA-Z0-9]/g, '');
+      const arcFill = isCrisp ? `url(#arc3d-${safeColorId})` : group.color;
 
       elements.push(
         createElement('path', {
           key: `arc-${i}`,
           d,
-          fill: group.color,
+          fill: arcFill,
           stroke: theme.segments.strokeWidth > 0 ? '#fff' : 'none',
           'stroke-width': theme.segments.strokeWidth > 0 ? String(theme.segments.strokeWidth) : undefined,
           role: 'img',
@@ -504,6 +542,7 @@ export function ChordDiagram(props: ChordDiagramProps) {
 
   // ---- Assemble SVG ---------------------------------------------------------
 
+  const arcDefs = buildArcDefs();
   const ribbonElements = buildRibbons();
   const arcElements = buildArcs();
   const titleEl = buildTitle();
@@ -519,6 +558,7 @@ export function ChordDiagram(props: ChordDiagramProps) {
       'aria-label': title ?? 'Chord diagram',
       style: { fontFamily: theme.fontFamily },
     },
+    ...arcDefs,
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleEl,
     ...ribbonElements,

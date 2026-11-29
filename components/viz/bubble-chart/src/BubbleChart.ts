@@ -104,6 +104,7 @@ function isFiniteNum(n: number): boolean {
 
 export function BubbleChart(props: BubbleChartProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     width = 600,
@@ -208,6 +209,15 @@ export function BubbleChart(props: BubbleChartProps) {
     },
     [extents, minBubbleRadius, maxBubbleRadius],
   );
+
+  // Collect unique colors for sphere gradients
+  const uniqueBubbleColors = useMemo(() => {
+    const set = new Set<string>();
+    for (const d of validData) {
+      set.add(d.color ?? defaultColor);
+    }
+    return Array.from(set);
+  }, [validData, defaultColor]);
 
   // ---- Grid lines -----------------------------------------------------------
 
@@ -391,6 +401,8 @@ export function BubbleChart(props: BubbleChartProps) {
       const cy = scaleY(d.y);
       const r = clamp(scaleR(d.r), minBubbleRadius, maxBubbleRadius);
       const fill = d.color ?? defaultColor;
+      const safeColorId = fill.replace(/[^a-zA-Z0-9]/g, '');
+      const bubbleFill = isCrisp ? `url(#bb-sphere-${safeColorId})` : fill;
 
       elements.push(
         createElement('circle', {
@@ -398,7 +410,7 @@ export function BubbleChart(props: BubbleChartProps) {
           cx: String(cx),
           cy: String(cy),
           r: String(r),
-          fill,
+          fill: bubbleFill,
           opacity: String(opacity),
           stroke: fill,
           'stroke-width': '1',
@@ -483,6 +495,26 @@ export function BubbleChart(props: BubbleChartProps) {
       'aria-label': title ?? 'Bubble chart',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'bb-sphere-defs' },
+      ...uniqueBubbleColors.map((color) => {
+        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+        return createElement(
+          'radialGradient',
+          {
+            key: `bb-sphere-${safeId}`,
+            id: `bb-sphere-${safeId}`,
+            cx: '35%',
+            cy: '35%',
+            r: '65%',
+            fx: '30%',
+            fy: '30%',
+          },
+          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
+          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+        );
+      }),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleElements,
     ...gridElements,

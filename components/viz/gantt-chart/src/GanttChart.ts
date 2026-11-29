@@ -95,6 +95,7 @@ function taskColor(index: number, explicit?: string): string {
 
 export function GanttChart(props: GanttChartProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     tasks = [],
     width = 800,
@@ -326,6 +327,15 @@ export function GanttChart(props: GanttChartProps) {
         }),
       );
 
+      if (isCrisp && barW > 2 && barHeight > 2) {
+        elements.push(
+          createElement('rect', { key: `bar-3d-top-${task.id}`, x: String(x), y: String(y), width: String(barW), height: String(barHeight), fill: 'url(#gc3d-top)', 'pointer-events': 'none' }),
+        );
+        elements.push(
+          createElement('rect', { key: `bar-3d-left-${task.id}`, x: String(x), y: String(y), width: String(barW), height: String(barHeight), fill: 'url(#gc3d-left)', 'pointer-events': 'none' }),
+        );
+      }
+
       if (colorblindPatterns) {
         elements.push(
           createElement('rect', {
@@ -424,6 +434,28 @@ export function GanttChart(props: GanttChartProps) {
       'aria-label': title ?? 'Gantt chart',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'gc3d-defs' },
+      createElement('linearGradient', {
+        key: 'gc3d-top', id: 'gc3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'gc3d-left', id: 'gc3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleEl,
     ...gridLines,

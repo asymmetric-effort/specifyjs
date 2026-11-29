@@ -113,6 +113,7 @@ function formatNumber(v: number): string {
 
 export function Gauge(props: GaugeProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     value,
     min = 0,
@@ -200,13 +201,15 @@ export function Gauge(props: GaugeProps) {
       const segStart = startAngle + i * segmentSpan;
       const segEnd = segStart + segmentSpan;
       const d = describeArc(cx, cy, midRadius, segStart, segEnd);
+      const safeColorId = colors[i]!.replace(/[^a-zA-Z0-9]/g, '');
+      const segStroke = isCrisp ? `url(#gg3d-${safeColorId})` : colors[i]!;
 
       elements.push(
         createElement('path', {
           key: `seg-${i}`,
           d,
           fill: 'none',
-          stroke: colors[i]!,
+          stroke: segStroke,
           'stroke-width': String(arcWidth),
           'stroke-linecap': i === 0 || i === colors.length - 1 ? theme.lineCap : 'butt',
           opacity: '0.85',
@@ -229,7 +232,7 @@ export function Gauge(props: GaugeProps) {
     }
 
     return elements;
-  }, [colors, totalAngleSpan, startAngle, cx, cy, midRadius, arcWidth]);
+  }, [colors, totalAngleSpan, startAngle, cx, cy, midRadius, arcWidth, isCrisp]);
 
   // ---- Tick marks -----------------------------------------------------------
 
@@ -449,6 +452,26 @@ export function Gauge(props: GaugeProps) {
       'aria-label': ariaDesc,
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp && colors.length > 0 ? [createElement('defs', { key: 'gg3d-defs' },
+      ...colors.map((color) => {
+        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+        return createElement(
+          'radialGradient',
+          {
+            key: `gg3d-${safeId}`,
+            id: `gg3d-${safeId}`,
+            cx: '50%',
+            cy: '50%',
+            r: '50%',
+            fx: '35%',
+            fy: '35%',
+          },
+          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
+          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+        );
+      }),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...bgArc,
     ...colorSegments,

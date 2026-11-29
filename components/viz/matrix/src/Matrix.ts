@@ -98,6 +98,7 @@ const DEFAULT_COLOR_SCALE = ['#f0f9ff', '#3b82f6', '#1e3a8a'];
 
 export function Matrix(props: MatrixProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     labels,
@@ -217,6 +218,15 @@ export function Matrix(props: MatrixProps) {
             'stroke-width': strokeWidth,
           }),
         );
+
+        if (isCrisp && cellWidth > 2 && cellHeight > 2) {
+          elements.push(
+            createElement('rect', { key: `cell-3d-top-${r}-${c}`, x: String(x), y: String(y), width: String(cellWidth), height: String(cellHeight), fill: 'url(#mx3d-top)', 'pointer-events': 'none' }),
+          );
+          elements.push(
+            createElement('rect', { key: `cell-3d-left-${r}-${c}`, x: String(x), y: String(y), width: String(cellWidth), height: String(cellHeight), fill: 'url(#mx3d-left)', 'pointer-events': 'none' }),
+          );
+        }
 
         if (showValues) {
           const textColor = luminance(fillColor) > 0.5 ? '#111827' : '#ffffff';
@@ -372,6 +382,28 @@ export function Matrix(props: MatrixProps) {
       'aria-label': title ?? 'Matrix visualization',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'mx3d-defs' },
+      createElement('linearGradient', {
+        key: 'mx3d-top', id: 'mx3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'mx3d-left', id: 'mx3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...titleEls,
     ...cellEls,
     ...labelEls,

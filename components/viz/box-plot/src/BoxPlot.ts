@@ -187,6 +187,7 @@ function niceStep(range: number): number {
 
 export function BoxPlot(props: BoxPlotProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     width = 600,
@@ -470,6 +471,15 @@ export function BoxPlot(props: BoxPlotProps) {
           }),
         );
 
+        if (isCrisp && effectiveBoxWidth > 2 && Math.max(boxHeight, 1) > 2) {
+          elements.push(
+            createElement('rect', { key: `box-3d-top-${i}`, x: String(cx - halfBox), y: String(boxTop), width: String(effectiveBoxWidth), height: String(Math.max(boxHeight, 1)), fill: 'url(#bp3d-top)', 'pointer-events': 'none' }),
+          );
+          elements.push(
+            createElement('rect', { key: `box-3d-left-${i}`, x: String(cx - halfBox), y: String(boxTop), width: String(effectiveBoxWidth), height: String(Math.max(boxHeight, 1)), fill: 'url(#bp3d-left)', 'pointer-events': 'none' }),
+          );
+        }
+
         if (colorblindPatterns) {
           elements.push(
             createElement('rect', {
@@ -621,6 +631,15 @@ export function BoxPlot(props: BoxPlotProps) {
           }),
         );
 
+        if (isCrisp && Math.max(boxW, 1) > 2 && effectiveBoxWidth > 2) {
+          elements.push(
+            createElement('rect', { key: `box-3d-top-h-${i}`, x: String(boxLeft), y: String(cy - halfBox), width: String(Math.max(boxW, 1)), height: String(effectiveBoxWidth), fill: 'url(#bp3d-top)', 'pointer-events': 'none' }),
+          );
+          elements.push(
+            createElement('rect', { key: `box-3d-left-h-${i}`, x: String(boxLeft), y: String(cy - halfBox), width: String(Math.max(boxW, 1)), height: String(effectiveBoxWidth), fill: 'url(#bp3d-left)', 'pointer-events': 'none' }),
+          );
+        }
+
         if (colorblindPatterns) {
           elements.push(
             createElement('rect', {
@@ -739,6 +758,28 @@ export function BoxPlot(props: BoxPlotProps) {
       'aria-label': title ?? 'Box plot',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'bp3d-defs' },
+      createElement('linearGradient', {
+        key: 'bp3d-top', id: 'bp3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'bp3d-left', id: 'bp3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleElements,
     ...gridElements,

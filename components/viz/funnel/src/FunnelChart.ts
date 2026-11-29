@@ -76,6 +76,7 @@ const DEFAULT_COLORS = [
 
 export function FunnelChart(props: FunnelChartProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     width = 600,
@@ -163,6 +164,17 @@ export function FunnelChart(props: FunnelChartProps) {
           'stroke-width': '1',
         }),
       );
+
+      if (isCrisp && Math.max(topHalfWidth, bottomHalfWidth) * 2 > 2 && sectionHeight > 2) {
+        const rectX = centerX - Math.max(topHalfWidth, bottomHalfWidth);
+        const rectW = Math.max(topHalfWidth, bottomHalfWidth) * 2;
+        elements.push(
+          createElement('rect', { key: `section-3d-top-${i}`, x: String(rectX), y: String(y), width: String(rectW), height: String(sectionHeight), fill: 'url(#fn3d-top)', 'pointer-events': 'none' }),
+        );
+        elements.push(
+          createElement('rect', { key: `section-3d-left-${i}`, x: String(rectX), y: String(y), width: String(rectW), height: String(sectionHeight), fill: 'url(#fn3d-left)', 'pointer-events': 'none' }),
+        );
+      }
 
       if (colorblindPatterns) {
         elements.push(
@@ -274,6 +286,17 @@ export function FunnelChart(props: FunnelChartProps) {
           'stroke-width': '1',
         }),
       );
+
+      if (isCrisp && sectionWidth > 2 && Math.max(leftHalfHeight, rightHalfHeight) * 2 > 2) {
+        const rectY = centerY - Math.max(leftHalfHeight, rightHalfHeight);
+        const rectH = Math.max(leftHalfHeight, rightHalfHeight) * 2;
+        elements.push(
+          createElement('rect', { key: `section-3d-top-h-${i}`, x: String(x), y: String(rectY), width: String(sectionWidth), height: String(rectH), fill: 'url(#fn3d-top)', 'pointer-events': 'none' }),
+        );
+        elements.push(
+          createElement('rect', { key: `section-3d-left-h-${i}`, x: String(x), y: String(rectY), width: String(sectionWidth), height: String(rectH), fill: 'url(#fn3d-left)', 'pointer-events': 'none' }),
+        );
+      }
 
       if (colorblindPatterns) {
         elements.push(
@@ -401,6 +424,28 @@ export function FunnelChart(props: FunnelChartProps) {
       'aria-label': title ?? 'Funnel chart',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'fn3d-defs' },
+      createElement('linearGradient', {
+        key: 'fn3d-top', id: 'fn3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'fn3d-left', id: 'fn3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleEl,
     ...funnelEls,

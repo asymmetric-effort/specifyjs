@@ -219,6 +219,7 @@ function categoryColor(index: number, explicit?: string): string {
 
 export function BarGraph(props: BarGraphProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     width = 600,
@@ -486,6 +487,15 @@ export function BarGraph(props: BarGraphProps) {
         createElement('rect', { key: `bar-${i}`, ...rectProps }),
       );
 
+      if (isCrisp && parseFloat(rectProps.width!) > 2 && parseFloat(rectProps.height!) > 2) {
+        elements.push(
+          createElement('rect', { key: `bar-3d-top-${i}`, x: rectProps.x, y: rectProps.y, width: rectProps.width, height: rectProps.height, fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+        );
+        elements.push(
+          createElement('rect', { key: `bar-3d-left-${i}`, x: rectProps.x, y: rectProps.y, width: rectProps.width, height: rectProps.height, fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+        );
+      }
+
       if (colorblindPatterns) {
         elements.push(
           createElement('rect', { key: `bar-pattern-${i}`, ...rectProps, fill: getPatternFill(i), 'pointer-events': 'none' }),
@@ -577,6 +587,15 @@ export function BarGraph(props: BarGraphProps) {
             }),
           );
 
+          if (isCrisp && scales.barThickness > 2 && segLen > 2) {
+            elements.push(
+              createElement('rect', { key: `sbar-3d-top-${i}-${j}`, x: String(x), y: String(y), width: String(scales.barThickness), height: String(segLen), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+            );
+            elements.push(
+              createElement('rect', { key: `sbar-3d-left-${i}-${j}`, x: String(x), y: String(y), width: String(scales.barThickness), height: String(segLen), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+            );
+          }
+
           if (colorblindPatterns) {
             elements.push(
               createElement('rect', {
@@ -626,6 +645,15 @@ export function BarGraph(props: BarGraphProps) {
                 : {}),
             }),
           );
+
+          if (isCrisp && segLen > 2 && scales.barThickness > 2) {
+            elements.push(
+              createElement('rect', { key: `sbar-3d-top-h-${i}-${j}`, x: String(x), y: String(y), width: String(segLen), height: String(scales.barThickness), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+            );
+            elements.push(
+              createElement('rect', { key: `sbar-3d-left-h-${i}-${j}`, x: String(x), y: String(y), width: String(segLen), height: String(scales.barThickness), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+            );
+          }
 
           if (colorblindPatterns) {
             elements.push(
@@ -786,6 +814,15 @@ export function BarGraph(props: BarGraphProps) {
             }),
           );
 
+          if (isCrisp && subBarThickness > 2 && barLen > 2) {
+            elements.push(
+              createElement('rect', { key: `gbar-3d-top-${i}-${j}`, x: String(x), y: String(y), width: String(subBarThickness), height: String(barLen), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+            );
+            elements.push(
+              createElement('rect', { key: `gbar-3d-left-${i}-${j}`, x: String(x), y: String(y), width: String(subBarThickness), height: String(barLen), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+            );
+          }
+
           if (colorblindPatterns) {
             elements.push(
               createElement('rect', {
@@ -835,6 +872,15 @@ export function BarGraph(props: BarGraphProps) {
                 : {}),
             }),
           );
+
+          if (isCrisp && barLen > 2 && subBarThickness > 2) {
+            elements.push(
+              createElement('rect', { key: `gbar-3d-top-h-${i}-${j}`, x: String(x), y: String(y), width: String(barLen), height: String(subBarThickness), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+            );
+            elements.push(
+              createElement('rect', { key: `gbar-3d-left-h-${i}-${j}`, x: String(x), y: String(y), width: String(barLen), height: String(subBarThickness), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+            );
+          }
 
           if (colorblindPatterns) {
             elements.push(
@@ -978,6 +1024,28 @@ export function BarGraph(props: BarGraphProps) {
       xmlns: 'http://www.w3.org/2000/svg',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'bg3d-defs' },
+      createElement('linearGradient', {
+        key: 'bg3d-top', id: 'bg3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'bg3d-left', id: 'bg3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...animDefs,
     ...titleEl,

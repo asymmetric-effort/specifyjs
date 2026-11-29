@@ -189,6 +189,7 @@ export function computeSlices(
 
 export function PieGraph(props: PieGraphProps): SpecElement {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data,
     width = 400,
@@ -233,6 +234,33 @@ export function PieGraph(props: PieGraphProps): SpecElement {
 
   const children: SpecElement[] = [];
 
+  // Crisp theme: radial gradient defs for 3D arc surfaces
+  if (isCrisp && slices.length > 0) {
+    const uniqueColors = new Set(slices.map((s) => s.color));
+    const gradDefs: SpecElement[] = [];
+    for (const color of uniqueColors) {
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      gradDefs.push(
+        createElement(
+          'radialGradient',
+          {
+            key: `pg3d-${safeId}`,
+            id: `pg3d-${safeId}`,
+            cx: '50%',
+            cy: '50%',
+            r: '50%',
+            fx: '35%',
+            fy: '35%',
+          },
+          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
+          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+        ),
+      );
+    }
+    children.push(createElement('defs', { key: 'pg3d-defs' }, ...gradDefs));
+  }
+
   // Colorblind-accessible pattern definitions (opt-in)
   if (colorblindPatterns) {
     children.push(createPatternDefs() as SpecElement);
@@ -259,11 +287,13 @@ export function PieGraph(props: PieGraphProps): SpecElement {
     const s = slices[i];
     const d = describeArc(cx, cy, innerRadius, outerRadius, s.startAngle, s.endAngle);
 
+    const safeColorId = s.color.replace(/[^a-zA-Z0-9]/g, '');
+    const sliceFill = isCrisp ? `url(#pg3d-${safeColorId})` : s.color;
     children.push(
       createElement('path', {
         key: `slice-${i}`,
         d,
-        fill: s.color,
+        fill: sliceFill,
         stroke: strokeWidth > 0 ? strokeColor : 'none',
         strokeWidth: strokeWidth > 0 ? strokeWidth : undefined,
       }),

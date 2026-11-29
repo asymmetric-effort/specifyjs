@@ -232,6 +232,7 @@ export function updateEdgeTransform(
 /** ForceGraph3D component. */
 export function ForceGraph3D(props: ForceGraph3DProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt'; void isCrisp;
   // Theme is consumed by future 3D label/overlay theming; suppress unused warning
   void theme;
   const {

@@ -196,6 +196,7 @@ function computePivot(
 
 export function PivotTable(props: PivotTableProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     rows = [],
@@ -294,6 +295,15 @@ export function PivotTable(props: PivotTableProps) {
     }),
   );
 
+  if (isCrisp && tableW > 2 && cellH > 2) {
+    elements.push(
+      createElement('rect', { key: 'header-row-3d-top', x: String(startX), y: String(startY), width: String(tableW), height: String(cellH), fill: 'url(#pt3d-top)', 'pointer-events': 'none' }),
+    );
+    elements.push(
+      createElement('rect', { key: 'header-row-3d-left', x: String(startX), y: String(startY), width: String(tableW), height: String(cellH), fill: 'url(#pt3d-left)', 'pointer-events': 'none' }),
+    );
+  }
+
   // Header column background
   elements.push(
     createElement('rect', {
@@ -306,6 +316,15 @@ export function PivotTable(props: PivotTableProps) {
       opacity: '0.85',
     }),
   );
+
+  if (isCrisp && cellW > 2 && cellH * numDataRows > 2) {
+    elements.push(
+      createElement('rect', { key: 'header-col-3d-top', x: String(startX), y: String(startY + cellH), width: String(cellW), height: String(cellH * numDataRows), fill: 'url(#pt3d-top)', 'pointer-events': 'none' }),
+    );
+    elements.push(
+      createElement('rect', { key: 'header-col-3d-left', x: String(startX), y: String(startY + cellH), width: String(cellW), height: String(cellH * numDataRows), fill: 'url(#pt3d-left)', 'pointer-events': 'none' }),
+    );
+  }
 
   // Corner cell: aggregation label
   elements.push(
@@ -591,6 +610,28 @@ export function PivotTable(props: PivotTableProps) {
       'aria-label': title ?? 'Pivot table',
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement('defs', { key: 'pt3d-defs' },
+      createElement('linearGradient', {
+        key: 'pt3d-top', id: 'pt3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+      createElement('linearGradient', {
+        key: 'pt3d-left', id: 'pt3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    )] : []),
     ...elements,
   );
 }

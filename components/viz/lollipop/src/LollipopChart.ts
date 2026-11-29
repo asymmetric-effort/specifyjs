@@ -79,6 +79,7 @@ function niceStep(maxVal: number): number {
 
 export function LollipopChart(props: LollipopChartProps) {
   const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
   const {
     data = [],
     width = 600,
@@ -116,6 +117,15 @@ export function LollipopChart(props: LollipopChartProps) {
     if (data.length === 0) return 0;
     return categoryAxisLength / data.length;
   }, [data.length, categoryAxisLength]);
+
+  // Collect unique colors for sphere gradients
+  const uniqueDotColors = useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < data.length; i++) {
+      set.add(data[i]!.color ?? dotColor);
+    }
+    return Array.from(set);
+  }, [data, dotColor]);
 
   // ---- Grid lines -----------------------------------------------------------
 
@@ -280,13 +290,15 @@ export function LollipopChart(props: LollipopChartProps) {
         );
 
         // Dot
+        const safeColorIdV = fill.replace(/[^a-zA-Z0-9]/g, '');
+        const dotFillV = isCrisp ? `url(#lp-sphere-${safeColorIdV})` : fill;
         elements.push(
           createElement("circle", {
             key: `dot-${i}`,
             cx: String(cx),
             cy: String(tipY),
             r: String(dotRadius),
-            fill,
+            fill: dotFillV,
           }),
         );
 
@@ -361,13 +373,15 @@ export function LollipopChart(props: LollipopChartProps) {
         );
 
         // Dot
+        const safeColorIdH = fill.replace(/[^a-zA-Z0-9]/g, '');
+        const dotFillH = isCrisp ? `url(#lp-sphere-${safeColorIdH})` : fill;
         elements.push(
           createElement("circle", {
             key: `dot-${i}`,
             cx: String(tipX),
             cy: String(cy),
             r: String(dotRadius),
-            fill,
+            fill: dotFillH,
           }),
         );
 
@@ -501,6 +515,26 @@ export function LollipopChart(props: LollipopChartProps) {
       "aria-label": title ?? "Lollipop chart",
       style: { fontFamily: theme.fontFamily },
     },
+    ...(isCrisp ? [createElement("defs", { key: "lp-sphere-defs" },
+      ...uniqueDotColors.map((color) => {
+        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+        return createElement(
+          "radialGradient",
+          {
+            key: `lp-sphere-${safeId}`,
+            id: `lp-sphere-${safeId}`,
+            cx: "35%",
+            cy: "35%",
+            r: "65%",
+            fx: "30%",
+            fy: "30%",
+          },
+          createElement("stop", { key: "s0", offset: "0%", "stop-color": "#ffffff", "stop-opacity": "0.6" }),
+          createElement("stop", { key: "s1", offset: "40%", "stop-color": color, "stop-opacity": "1" }),
+          createElement("stop", { key: "s2", offset: "100%", "stop-color": "#000000", "stop-opacity": "0.3" }),
+        );
+      }),
+    )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...titleEl,
     ...gridLines,

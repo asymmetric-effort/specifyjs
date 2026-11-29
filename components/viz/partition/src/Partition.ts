@@ -273,11 +273,50 @@ export function Partition(props: PartitionProps) {
     [data, chartX, chartY, chartW, chartH, orientation, colors],
   );
 
+  // Crisp theme: 3D rounded-edge flat surface shading
+  const isCrisp = theme.lineCap === 'butt';
+
   const elements: ReturnType<typeof createElement>[] = [];
 
-  // Colorblind-accessible pattern definitions (opt-in)
-  if (colorblindPatterns) {
-    elements.push(createPatternDefs() as ReturnType<typeof createElement>);
+  // Defs: 3D surface gradients + colorblind patterns
+  const defsChildren: ReturnType<typeof createElement>[] = [];
+
+  if (isCrisp) {
+    // Shared gradient overlays for 3D rounded-edge effect (objectBoundingBox)
+    // Top-left highlight
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'cell3d-top',
+        id: 'cell3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+    );
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'cell3d-left',
+        id: 'cell3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    );
+  }
+
+  if (defsChildren.length > 0 || colorblindPatterns) {
+    if (colorblindPatterns) {
+      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+    }
+    elements.push(createElement('defs', { key: 'partition-defs' }, ...defsChildren));
   }
 
   // Title
@@ -319,6 +358,32 @@ export function Partition(props: PartitionProps) {
         'aria-label': `${r.label}: ${r.value}`,
       }),
     );
+
+    // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
+    if (isCrisp && r.w > 2 && r.h > 2) {
+      elements.push(
+        createElement('rect', {
+          key: `cell-3d-top-${i}`,
+          x: String(r.x),
+          y: String(r.y),
+          width: String(Math.max(0, r.w)),
+          height: String(Math.max(0, r.h)),
+          fill: 'url(#cell3d-top)',
+          'pointer-events': 'none',
+        }),
+      );
+      elements.push(
+        createElement('rect', {
+          key: `cell-3d-left-${i}`,
+          x: String(r.x),
+          y: String(r.y),
+          width: String(Math.max(0, r.w)),
+          height: String(Math.max(0, r.h)),
+          fill: 'url(#cell3d-left)',
+          'pointer-events': 'none',
+        }),
+      );
+    }
 
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {

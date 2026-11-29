@@ -327,6 +327,7 @@ export function ComponentsGallery() {
           "select",
           {
             value: vizTheme,
+            "aria-label": "Viz Theme",
             onChange: (e: Event) => {
               const val = (e.target as HTMLSelectElement).value;
               if (val === "casual" || val === "crisp") setVizTheme(val);
@@ -365,6 +366,7 @@ export function ComponentsGallery() {
           "select",
           {
             value: colorblind ? "true" : "false",
+            "aria-label": "Colorblind patterns",
             onChange: (e: Event) => {
               setColorblind((e.target as HTMLSelectElement).value === "true");
             },

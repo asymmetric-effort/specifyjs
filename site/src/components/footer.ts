@@ -24,7 +24,7 @@ export function Footer() {
       'a',
       {
         href: 'https://asymmetric-effort.com',
-        style: { color: '#3b82f6', textDecoration: 'none' },
+        style: { color: '#3b82f6', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px' },
       },
       'Asymmetric Effort, LLC',
     ),
@@ -35,7 +35,7 @@ export function Footer() {
     'a',
     {
       href: 'https://github.com/asymmetric-effort/specifyjs',
-      style: { color: '#3b82f6', textDecoration: 'none' },
+      style: { color: '#3b82f6', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: '44px' },
     },
     'GitHub Repository',
   );

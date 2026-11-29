@@ -12,7 +12,7 @@ import { test, expect } from '@playwright/test';
 
 /** Helper: get the theme select dropdown, scrolling to it and waiting for visibility */
 async function getThemeSelect(page: import('@playwright/test').Page) {
-  const select = page.locator('[data-testid="viz-theme-toggle"] select');
+  const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
   await select.scrollIntoViewIfNeeded();
   await expect(select).toBeVisible({ timeout: 15000 });
   return select;

@@ -16,25 +16,25 @@ test.describe('Viz Theme Toggle (#185)', () => {
   test('theme dropdown is visible at the top of the gallery', async ({ page }) => {
     const toggleBar = page.locator('[data-testid="viz-theme-toggle"]');
     await expect(toggleBar).toBeVisible({ timeout: 10_000 });
-    const select = toggleBar.locator('select');
+    const select = toggleBar.locator('select').first();
     await expect(select).toBeVisible();
   });
 
   test('default theme is casual', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10_000 });
     await expect(select).toHaveValue('casual');
   });
 
   test('selecting crisp changes the dropdown value', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10_000 });
     await select.selectOption('crisp');
     await expect(select).toHaveValue('crisp');
   });
 
   test('selecting casual after crisp restores the value', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10_000 });
     await select.selectOption('crisp');
     await expect(select).toHaveValue('crisp');
@@ -46,7 +46,7 @@ test.describe('Viz Theme Toggle (#185)', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10_000 });
     await select.selectOption('crisp');
     await page.waitForTimeout(300);
@@ -57,7 +57,7 @@ test.describe('Viz Theme Toggle (#185)', () => {
   });
 
   test('theme selection persists across accordion open/close', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10_000 });
 
     // Switch to crisp

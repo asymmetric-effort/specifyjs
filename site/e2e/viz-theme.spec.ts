@@ -14,23 +14,23 @@ test.describe('Viz Theme Dropdown', () => {
   });
 
   test('theme dropdown exists in gallery', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toBeVisible({ timeout: 10000 });
   });
 
   test('default theme is casual', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await expect(select).toHaveValue('casual');
   });
 
   test('selecting crisp changes value', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await expect(select).toHaveValue('crisp');
   });
 
   test('selecting casual restores value', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await select.selectOption('casual');
     await expect(select).toHaveValue('casual');
@@ -40,7 +40,7 @@ test.describe('Viz Theme Dropdown', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await page.waitForTimeout(500);
     await select.selectOption('casual');
@@ -72,7 +72,7 @@ test.describe('Viz Theme — Chart Rendering', () => {
   });
 
   test('crisp theme: SVG text uses Inter font stack', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await page.waitForTimeout(500);
 
@@ -93,7 +93,7 @@ test.describe('Viz Theme — Chart Rendering', () => {
   });
 
   test('crisp theme: chart containers have no border-radius', async ({ page }) => {
-    const select = page.locator('[data-testid="viz-theme-toggle"] select');
+    const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await page.waitForTimeout(500);
 

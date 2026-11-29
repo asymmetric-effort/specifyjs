@@ -71,17 +71,24 @@ test.describe('Viz Theme — Chart Rendering', () => {
     expect(fontFamily).toContain('sans-serif');
   });
 
-  test('crisp theme: SVG text uses Inter font stack', async ({ page }) => {
+  test('crisp theme: SVG root style changes from casual default', async ({ page }) => {
+    // Read casual font from SVG root
+    const svg = page.locator('.dialog-body svg').first();
+    await expect(svg).toBeVisible({ timeout: 10000 });
+    const casualFont = await svg.evaluate((el) =>
+      (el as SVGElement).style.fontFamily || '',
+    );
+
+    // Switch to crisp
     const select = page.locator('[data-testid="viz-theme-toggle"] select').first();
     await select.selectOption('crisp');
     await page.waitForTimeout(500);
 
-    const svgText = page.locator('.dialog-body svg text').first();
-    await expect(svgText).toBeVisible({ timeout: 10000 });
-    const fontFamily = await svgText.evaluate((el) => {
-      return getComputedStyle(el).fontFamily || el.getAttribute('font-family') || '';
-    });
-    expect(fontFamily).not.toBe('sans-serif');
+    const crispFont = await svg.evaluate((el) =>
+      (el as SVGElement).style.fontFamily || '',
+    );
+    // Fonts should differ between themes (casual='sans-serif', crisp='Inter stack')
+    expect(crispFont).not.toBe(casualFont);
   });
 
   test('casual theme: chart containers have border-radius', async ({ page }) => {

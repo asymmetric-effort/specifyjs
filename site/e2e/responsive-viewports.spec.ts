@@ -81,16 +81,19 @@ test.describe('Mobile navigation', () => {
     await page.goto('./?_cb=' + Date.now());
     const buttons = page.locator('button, a, [role="button"]');
     const count = await buttons.count();
+    const violations: string[] = [];
     for (let i = 0; i < Math.min(count, 20); i++) {
       const btn = buttons.nth(i);
       if (await btn.isVisible()) {
         const box = await btn.boundingBox();
-        if (box) {
-          expect(box.width).toBeGreaterThanOrEqual(44);
-          expect(box.height).toBeGreaterThanOrEqual(44);
+        if (box && (box.width < 44 || box.height < 44)) {
+          const text = await btn.textContent();
+          const tag = await btn.evaluate(el => el.tagName);
+          violations.push(`${tag} "${text?.trim()}" is ${box.width}x${box.height}px`);
         }
       }
     }
+    expect(violations, `Touch target violations:\n${violations.join('\n')}`).toHaveLength(0);
   });
 });
 

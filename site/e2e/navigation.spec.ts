@@ -45,7 +45,7 @@ test.describe('Navigation', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto('./?_cb=' + Date.now());
-    await page.click('.nav-links >> text=Docs');
+    await page.click('.nav-links >> text=/^Docs$/');
     await expect(page.locator('.dialog-title')).toContainText('Documentation');
     expect(page.url()).toContain('#/docs');
     expect(errors).toEqual([]);

@@ -18,6 +18,7 @@ import { createElement } from 'specifyjs';
 import {
   useMemo,
   useCallback,
+  useState,
 } from 'specifyjs/hooks';
 import { useVizTheme } from '../../theme/src/index';
 import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
@@ -400,16 +401,23 @@ export function DecompositionTree(props: DecompositionTreeProps) {
     return elements;
   }, [layoutNodes, nodeById, isHorizontal, nodeWidth, nodeHeight, showConnectors, connectorColor]);
 
+  // ---- Hover state -----------------------------------------------------------
+
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+
   // ---- Build nodes ----------------------------------------------------------
 
   const buildNodeElements = useCallback(() => {
-    const elements: ReturnType<typeof createElement>[] = [];
+    const normalElements: ReturnType<typeof createElement>[] = [];
+    const hoveredElements: ReturnType<typeof createElement>[] = [];
 
     for (let i = 0; i < layoutNodes.length; i++) {
       const node = layoutNodes[i]!;
+      const isHovered = hoveredNodeId === node.id;
+      const targetList = isHovered ? hoveredElements : normalElements;
 
       // Node rectangle
-      elements.push(
+      targetList.push(
         createElement('rect', {
           key: `node-rect-${node.id}`,
           x: String(node.x),
@@ -419,9 +427,16 @@ export function DecompositionTree(props: DecompositionTreeProps) {
           rx: '4',
           ry: '4',
           fill: node.color,
-          stroke: '#374151',
-          'stroke-width': '1',
+          stroke: isHovered ? '#ffffff' : '#374151',
+          'stroke-width': isHovered ? '2' : '1',
           role: 'img',
+          onMouseEnter: () => setHoveredNodeId(node.id),
+          onMouseLeave: () => setHoveredNodeId(null),
+          style: {
+            cursor: 'pointer',
+            filter: isHovered ? 'brightness(1.15) drop-shadow(0 2px 6px rgba(0,0,0,0.3))' : 'none',
+            transition: 'filter 0.15s, stroke-width 0.15s',
+          },
           'aria-label': node.value
             ? `${node.label}: ${node.value}`
             : node.label,
@@ -430,7 +445,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
 
       // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
       if (isCrisp && nodeWidth > 2 && nodeHeight > 2) {
-        elements.push(
+        targetList.push(
           createElement('rect', {
             key: `node-3d-top-${node.id}`,
             x: String(node.x),
@@ -443,7 +458,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
             'pointer-events': 'none',
           }),
         );
-        elements.push(
+        targetList.push(
           createElement('rect', {
             key: `node-3d-left-${node.id}`,
             x: String(node.x),
@@ -460,7 +475,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
 
       // Colorblind pattern overlay (opt-in)
       if (colorblindPatterns) {
-        elements.push(
+        targetList.push(
           createElement('rect', {
             key: `node-pattern-${node.id}`,
             x: String(node.x),
@@ -487,7 +502,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
         : node.label;
 
       const isTruncated = displayLabel !== node.label;
-      elements.push(
+      targetList.push(
         createElement(
           'text',
           {
@@ -511,7 +526,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
 
       // Value text
       if (showValues && node.value) {
-        elements.push(
+        targetList.push(
           createElement(
             'text',
             {
@@ -533,8 +548,9 @@ export function DecompositionTree(props: DecompositionTreeProps) {
       }
     }
 
-    return elements;
-  }, [layoutNodes, nodeWidth, nodeHeight, showValues, isCrisp]);
+    // Hovered node renders last (on top / foreground)
+    return [...normalElements, ...hoveredElements];
+  }, [layoutNodes, nodeWidth, nodeHeight, showValues, isCrisp, hoveredNodeId]);
 
   // ---- Title ----------------------------------------------------------------
 

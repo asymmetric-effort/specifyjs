@@ -480,6 +480,12 @@ export function DecompositionTree(props: DecompositionTreeProps) {
         ? node.y + nodeHeight / 2 - 2
         : node.y + nodeHeight / 2 + 4;
 
+      // Label text — truncate to fit node width
+      const maxChars = Math.max(1, Math.floor((nodeWidth - 12) / 6.5));
+      const displayLabel = node.label.length > maxChars
+        ? node.label.substring(0, maxChars - 1) + '\u2026'
+        : node.label;
+
       elements.push(
         createElement(
           'text',
@@ -488,13 +494,16 @@ export function DecompositionTree(props: DecompositionTreeProps) {
             x: String(node.x + nodeWidth / 2),
             y: String(labelY),
             'text-anchor': 'middle',
-            'font-size': '11',
+            'font-size': theme.fontSize.label,
             'font-weight': 'bold',
             'font-family': theme.fontFamily,
             fill: '#fff',
+            stroke: 'rgba(0,0,0,0.4)',
+            'stroke-width': '0.3',
+            'paint-order': 'stroke',
             'pointer-events': 'none',
           },
-          node.label,
+          displayLabel,
         ),
       );
 
@@ -508,9 +517,12 @@ export function DecompositionTree(props: DecompositionTreeProps) {
               x: String(node.x + nodeWidth / 2),
               y: String(node.y + nodeHeight / 2 + 12),
               'text-anchor': 'middle',
-              'font-size': '10',
+              'font-size': theme.fontSize.axis,
               'font-family': theme.fontFamily,
               fill: 'rgba(255,255,255,0.85)',
+              stroke: 'rgba(0,0,0,0.3)',
+              'stroke-width': '0.3',
+              'paint-order': 'stroke',
               'pointer-events': 'none',
             },
             node.value,

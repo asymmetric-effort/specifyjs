@@ -123,50 +123,14 @@ function useColorblindPatterns(): boolean {
   return useContext(ColorblindContext);
 }
 
-// -- Crisp 3D surface context (gallery-scoped) --------------------------------
-
-const CrispContext = createContext<boolean>(false);
-
-/** CSS gradient overlay matching the SVG objectBoundingBox pattern from Partition */
-const SURFACE_3D_GRADIENT = [
-  'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 8%, transparent 92%, rgba(0,0,0,0.12) 100%)',
-  'linear-gradient(to right, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 6%, transparent 94%, rgba(0,0,0,0.08) 100%)',
-].join(', ');
-
-/** Wraps content with a 3D surface overlay when crisp theme is active */
-function CrispSurface(props: { children?: unknown }) {
-  const isCrisp = useContext(CrispContext);
-  if (!isCrisp) {
-    return createElement("div", null, props.children);
-  }
-  return createElement(
-    "div",
-    { style: { position: "relative" } },
-    props.children,
-    createElement("div", {
-      style: {
-        position: "absolute",
-        top: "0",
-        left: "0",
-        right: "0",
-        bottom: "0",
-        backgroundImage: SURFACE_3D_GRADIENT,
-        borderRadius: "inherit",
-        pointerEvents: "none",
-      },
-    }),
-  );
-}
-
 const REPO_BASE = "https://github.com/asymmetric-effort/specifyjs/tree/main";
 
 function preview(
   title: string,
   comp: () => ReturnType<typeof createElement>,
   sourceDir?: string,
-  surface3d?: boolean,
 ) {
-  return createElement(PreviewCard, { title, component: comp, sourceDir, surface3d });
+  return createElement(PreviewCard, { title, component: comp, sourceDir });
 }
 
 function previewWide(
@@ -185,7 +149,6 @@ function PreviewCard(props: {
   title: string;
   component: () => ReturnType<typeof createElement>;
   sourceDir?: string;
-  surface3d?: boolean;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -293,9 +256,7 @@ function PreviewCard(props: {
       : createElement(
           "div",
           { className: "preview-body", style: bodyStyle },
-          props.surface3d
-            ? createElement(CrispSurface, null, createElement(props.component, null))
-            : createElement(props.component, null),
+          createElement(props.component, null),
         ),
   );
 }
@@ -331,9 +292,6 @@ export function ComponentsGallery() {
     createElement(
     ColorblindContext.Provider,
     { value: colorblind },
-    createElement(
-    CrispContext.Provider,
-    { value: vizTheme === "crisp" },
     createElement(
     "div",
     { className: "accordion" },
@@ -429,91 +387,85 @@ export function ComponentsGallery() {
       ),
     ),
     accordionSection("Form Components", "18 components", openSection, toggle, [
-      preview("Toggle", ToggleDemo, "components/form/toggle", true),
-      preview("Text Input", TextInputDemo, "components/form/textfield", true),
-      preview("Checkbox", CheckboxDemo, "components/form/checkbox", true),
-      preview("Radio Group", RadioGroupDemo, "components/form/radio", true),
-      preview("Select", SelectDemo, "components/form/select", true),
-      preview("Slider", SliderDemo, "components/form/slider", true),
+      preview("Toggle", ToggleDemo, "components/form/toggle"),
+      preview("Text Input", TextInputDemo, "components/form/textfield"),
+      preview("Checkbox", CheckboxDemo, "components/form/checkbox"),
+      preview("Radio Group", RadioGroupDemo, "components/form/radio"),
+      preview("Select", SelectDemo, "components/form/select"),
+      preview("Slider", SliderDemo, "components/form/slider"),
       preview(
         "Number Spinner",
         NumberSpinnerDemo,
         "components/form/number-spinner",
-        true,
       ),
-      preview("Color Picker", ColorPickerDemo, "components/form/color-picker", true),
-      preview("Date Picker", DatePickerDemo, "components/form/datepicker", true),
-      preview("Time Picker", TimePickerDemo, "components/form/timepicker", true),
-      preview("File Upload", FileUploadDemo, "components/form/file-upload", true),
-      preview("Multiline", MultilineDemo, "components/form/multiline", true),
-      preview("Text Editor", TextEditorDemo, "components/form/texteditor", true),
-      preview("Buildable List", BuildableListDemo, "components/form/buildable-list", true),
-      preview("Sign Up Form", SignUpFormDemo, undefined, true),
-      preview("Settings Panel", SettingsPanelDemo, undefined, true),
-      preview("Search Suggestions", SearchSuggestionsDemo, undefined, true),
-      preview("Multi-Step Wizard", MultiStepWizardDemo, undefined, true),
+      preview("Color Picker", ColorPickerDemo, "components/form/color-picker"),
+      preview("Date Picker", DatePickerDemo, "components/form/datepicker"),
+      preview("Time Picker", TimePickerDemo, "components/form/timepicker"),
+      preview("File Upload", FileUploadDemo, "components/form/file-upload"),
+      preview("Multiline", MultilineDemo, "components/form/multiline"),
+      preview("Text Editor", TextEditorDemo, "components/form/texteditor"),
+      preview("Buildable List", BuildableListDemo, "components/form/buildable-list"),
+      preview("Sign Up Form", SignUpFormDemo),
+      preview("Settings Panel", SettingsPanelDemo),
+      preview("Search Suggestions", SearchSuggestionsDemo),
+      preview("Multi-Step Wizard", MultiStepWizardDemo),
     ]),
     accordionSection("Data Display", "8 components", openSection, toggle, [
-      preview("Badge", BadgeDemo, "components/data/badge", true),
-      preview("Tag", TagDemo, "components/data/tag", true),
-      preview("Data Table", DataTableDemo, "components/data/data-grid", true),
-      preview("Avatar", AvatarDemo, "components/data/avatar", true),
-      preview("List View", ListViewDemo, "components/data/list-view", true),
+      preview("Badge", BadgeDemo, "components/data/badge"),
+      preview("Tag", TagDemo, "components/data/tag"),
+      preview("Data Table", DataTableDemo, "components/data/data-grid"),
+      preview("Avatar", AvatarDemo, "components/data/avatar"),
+      preview("List View", ListViewDemo, "components/data/list-view"),
       preview(
         "Virtual Scroll",
         VirtualScrollDemo,
         "components/data/virtual-scroll",
-        true,
       ),
       preview(
         "Digital Clock",
         DigitalClockDemo,
         "components/data/digital-clock",
-        true,
       ),
-      preview("Analog Clock", AnalogClockDemo, "components/data/analog-clock", true),
+      preview("Analog Clock", AnalogClockDemo, "components/data/analog-clock"),
     ]),
     accordionSection("Feedback", "3 components", openSection, toggle, [
-      preview("Alert", AlertDemo, "components/feedback/alert", true),
+      preview("Alert", AlertDemo, "components/feedback/alert"),
       preview(
         "Progress Bar",
         ProgressBarDemo,
         "components/feedback/progress-bar",
-        true,
       ),
-      preview("Spinner", SpinnerDemo, "components/feedback/spinner", true),
+      preview("Spinner", SpinnerDemo, "components/feedback/spinner"),
     ]),
     accordionSection("Navigation", "9 components", openSection, toggle, [
-      preview("Tabs", TabsDemo, "components/layout/tabs", true),
-      preview("Breadcrumb", BreadcrumbDemo, "components/nav/breadcrumb", true),
-      preview("Pagination", PaginationDemo, "components/nav/pagination", true),
-      preview("Dropdown Menu", DropdownMenuDemo, "components/nav/dropdown", true),
-      preview("Menu Bar", MenuBarDemo, "components/nav/menubar", true),
-      preview("Sidebar", SidebarDemo, "components/nav/sidebar", true),
-      preview("Stepper", StepperDemo, "components/nav/stepper", true),
-      preview("Toolbar", ToolbarDemo, "components/nav/toolbar", true),
-      preview("Tree Nav", TreeNavDemo, "components/nav/treenav", true),
+      preview("Tabs", TabsDemo, "components/layout/tabs"),
+      preview("Breadcrumb", BreadcrumbDemo, "components/nav/breadcrumb"),
+      preview("Pagination", PaginationDemo, "components/nav/pagination"),
+      preview("Dropdown Menu", DropdownMenuDemo, "components/nav/dropdown"),
+      preview("Menu Bar", MenuBarDemo, "components/nav/menubar"),
+      preview("Sidebar", SidebarDemo, "components/nav/sidebar"),
+      preview("Stepper", StepperDemo, "components/nav/stepper"),
+      preview("Toolbar", ToolbarDemo, "components/nav/toolbar"),
+      preview("Tree Nav", TreeNavDemo, "components/nav/treenav"),
     ]),
     accordionSection("Layout", "9 components", openSection, toggle, [
-      preview("Card", CardDemo, "components/layout/card", true),
-      preview("Counter", CounterDemo, undefined, true),
-      preview("List with Filter", FilterListDemo, undefined, true),
+      preview("Card", CardDemo, "components/layout/card"),
+      preview("Counter", CounterDemo),
+      preview("List with Filter", FilterListDemo),
       preview(
         "Flex Container",
         FlexContainerDemo,
         "components/layout/flex-container",
-        true,
       ),
-      preview("Grid", GridDemo, "components/layout/grid", true),
-      preview("Panel", PanelDemo, "components/layout/panel", true),
+      preview("Grid", GridDemo, "components/layout/grid"),
+      preview("Panel", PanelDemo, "components/layout/panel"),
       preview(
         "Scroll Container",
         ScrollContainerDemo,
         "components/layout/scroll-container",
-        true,
       ),
-      preview("Splitter", SplitterDemo, "components/layout/splitter", true),
-      preview("Tabs Layout", TabsLayoutDemo, "components/layout/tabs", true),
+      preview("Splitter", SplitterDemo, "components/layout/splitter"),
+      preview("Tabs Layout", TabsLayoutDemo, "components/layout/tabs"),
     ]),
     accordionSection("Charts & Graphs", "13 components", openSection, toggle, [
         preview("Bar Graph", BarGraphDemo, "components/viz/2D-bar-graph"),
@@ -621,7 +573,6 @@ export function ComponentsGallery() {
       ]),
     ),
     ), // end accordion div
-    ), // end CrispContext.Provider
     ), // end ColorblindContext.Provider
   ); // end VizThemeProvider
 }

@@ -325,6 +325,9 @@ export function DecompositionTree(props: DecompositionTreeProps) {
     );
   }
 
+  // Crisp theme: 3D rounded-edge flat surface shading
+  const isCrisp = theme.lineCap === 'butt';
+
   const isHorizontal = orientation === 'horizontal';
 
   const layoutNodes = useMemo(
@@ -425,6 +428,36 @@ export function DecompositionTree(props: DecompositionTreeProps) {
         }),
       );
 
+      // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
+      if (isCrisp && nodeWidth > 2 && nodeHeight > 2) {
+        elements.push(
+          createElement('rect', {
+            key: `node-3d-top-${node.id}`,
+            x: String(node.x),
+            y: String(node.y),
+            width: String(nodeWidth),
+            height: String(nodeHeight),
+            rx: '4',
+            ry: '4',
+            fill: 'url(#dt3d-top)',
+            'pointer-events': 'none',
+          }),
+        );
+        elements.push(
+          createElement('rect', {
+            key: `node-3d-left-${node.id}`,
+            x: String(node.x),
+            y: String(node.y),
+            width: String(nodeWidth),
+            height: String(nodeHeight),
+            rx: '4',
+            ry: '4',
+            fill: 'url(#dt3d-left)',
+            'pointer-events': 'none',
+          }),
+        );
+      }
+
       // Colorblind pattern overlay (opt-in)
       if (colorblindPatterns) {
         elements.push(
@@ -487,7 +520,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
     }
 
     return elements;
-  }, [layoutNodes, nodeWidth, nodeHeight, showValues]);
+  }, [layoutNodes, nodeWidth, nodeHeight, showValues, isCrisp]);
 
   // ---- Title ----------------------------------------------------------------
 
@@ -517,6 +550,46 @@ export function DecompositionTree(props: DecompositionTreeProps) {
   const nodeElements = buildNodeElements();
   const titleEl = buildTitle();
 
+  // Build defs: 3D gradients + colorblind patterns
+  const defsChildren: ReturnType<typeof createElement>[] = [];
+
+  if (isCrisp) {
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'dt3d-top',
+        id: 'dt3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+    );
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'dt3d-left',
+        id: 'dt3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    );
+  }
+
+  if (colorblindPatterns) {
+    defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+  }
+
+  const defsEl = defsChildren.length > 0
+    ? [createElement('defs', { key: 'decomp-defs' }, ...defsChildren)]
+    : [];
+
   return createElement(
     'svg',
     {
@@ -528,7 +601,7 @@ export function DecompositionTree(props: DecompositionTreeProps) {
       'aria-label': title ?? 'Decomposition tree',
       style: { fontFamily: theme.fontFamily },
     },
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...defsEl,
     ...titleEl,
     ...connectorElements,
     ...nodeElements,

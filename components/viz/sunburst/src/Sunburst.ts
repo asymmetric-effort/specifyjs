@@ -313,13 +313,47 @@ export function Sunburst(props: SunburstProps) {
     [data, innerRadius, maxRadius, colors],
   );
 
+  // Crisp theme: 3D rounded-edge flat surface shading on arcs
+  const isCrisp = theme.lineCap === 'butt';
+
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  // Arc segments center (adjusted for title offset)
+  const effectiveCy = cy + titleOffset / 2;
 
   const elements: ReturnType<typeof createElement>[] = [];
 
-  // Colorblind-accessible pattern definitions (opt-in)
-  if (colorblindPatterns) {
-    elements.push(createPatternDefs() as ReturnType<typeof createElement>);
+  // Defs: 3D radial gradients + colorblind patterns
+  const defsChildren: ReturnType<typeof createElement>[] = [];
+
+  if (isCrisp) {
+    const uniqueColors = new Set(segments.map((s) => s.color));
+    for (const color of uniqueColors) {
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      defsChildren.push(
+        createElement(
+          'radialGradient',
+          {
+            key: `sb3d-${safeId}`,
+            id: `sb3d-${safeId}`,
+            cx: String(cx),
+            cy: String(effectiveCy),
+            r: String(maxRadius),
+            gradientUnits: 'userSpaceOnUse',
+          },
+          createElement('stop', { key: 's0', offset: '70%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's1', offset: '88%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
+          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
+        ),
+      );
+    }
+  }
+
+  if (defsChildren.length > 0 || colorblindPatterns) {
+    if (colorblindPatterns) {
+      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+    }
+    elements.push(createElement('defs', { key: 'sunburst-defs' }, ...defsChildren));
   }
 
   // Title
@@ -342,18 +376,18 @@ export function Sunburst(props: SunburstProps) {
     );
   }
 
-  // Arc segments
-  const effectiveCy = cy + titleOffset / 2;
-
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
     const d = describeArc(cx, effectiveCy, seg.innerR, seg.outerR, seg.startAngle, seg.endAngle);
+
+    const safeColorId = seg.color.replace(/[^a-zA-Z0-9]/g, '');
+    const arcFill = isCrisp ? `url(#sb3d-${safeColorId})` : seg.color;
 
     elements.push(
       createElement('path', {
         key: `arc-${i}`,
         d,
-        fill: seg.color,
+        fill: arcFill,
         stroke: strokeWidth > 0 ? strokeColor : 'none',
         'stroke-width': strokeWidth > 0 ? String(strokeWidth) : undefined,
         role: 'graphics-symbol',

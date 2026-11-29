@@ -345,12 +345,49 @@ export function TreeMap(props: TreeMapProps) {
     [data, chartX, chartY, chartW, chartH, colors],
   );
 
+  // Crisp theme: 3D rounded-edge flat surface shading
+  const isCrisp = theme.lineCap === 'butt';
+
   // Build SVG elements
   const elements: ReturnType<typeof createElement>[] = [];
 
-  // Colorblind-accessible pattern definitions (opt-in)
-  if (colorblindPatterns) {
-    elements.push(createPatternDefs() as ReturnType<typeof createElement>);
+  // Defs: 3D surface gradients + colorblind patterns
+  const defsChildren: ReturnType<typeof createElement>[] = [];
+
+  if (isCrisp) {
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'tm3d-top',
+        id: 'tm3d-top',
+        x1: '0', y1: '0', x2: '0', y2: '1',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
+        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
+        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      ),
+    );
+    defsChildren.push(
+      createElement('linearGradient', {
+        key: 'tm3d-left',
+        id: 'tm3d-left',
+        x1: '0', y1: '0', x2: '1', y2: '0',
+        gradientUnits: 'objectBoundingBox',
+      },
+        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
+        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
+        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      ),
+    );
+  }
+
+  if (defsChildren.length > 0 || colorblindPatterns) {
+    if (colorblindPatterns) {
+      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+    }
+    elements.push(createElement('defs', { key: 'treemap-defs' }, ...defsChildren));
   }
 
   // Title
@@ -392,6 +429,32 @@ export function TreeMap(props: TreeMapProps) {
         'aria-label': `${r.label}: ${r.value}`,
       }),
     );
+
+    // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
+    if (isCrisp && r.w > 2 && r.h > 2) {
+      elements.push(
+        createElement('rect', {
+          key: `cell-3d-top-${i}`,
+          x: String(r.x),
+          y: String(r.y),
+          width: String(Math.max(0, r.w)),
+          height: String(Math.max(0, r.h)),
+          fill: 'url(#tm3d-top)',
+          'pointer-events': 'none',
+        }),
+      );
+      elements.push(
+        createElement('rect', {
+          key: `cell-3d-left-${i}`,
+          x: String(r.x),
+          y: String(r.y),
+          width: String(Math.max(0, r.w)),
+          height: String(Math.max(0, r.h)),
+          fill: 'url(#tm3d-left)',
+          'pointer-events': 'none',
+        }),
+      );
+    }
 
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {

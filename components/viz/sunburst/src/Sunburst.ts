@@ -341,9 +341,10 @@ export function Sunburst(props: SunburstProps) {
             r: String(maxRadius),
             gradientUnits: 'userSpaceOnUse',
           },
-          createElement('stop', { key: 's0', offset: '70%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's1', offset: '88%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
-          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
+          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
+          createElement('stop', { key: 's1', offset: '15%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
+          createElement('stop', { key: 's2', offset: '35%', 'stop-color': color, 'stop-opacity': '1' }),
+          createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
         ),
       );
     }

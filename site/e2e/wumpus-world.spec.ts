@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Wumpus World', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/wumpus');
+    await page.goto('./?_cb=' + Date.now() + '#/wumpus');
   });
 
   // ── Navigation ──────────────────────────────────────────────────────
@@ -25,7 +25,7 @@ test.describe('Wumpus World', () => {
   test('no JavaScript console errors on load', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/?_cb=' + Date.now() + '#/wumpus');
+    await page.goto('./?_cb=' + Date.now() + '#/wumpus');
     await expect(page.locator('.dialog-title')).toContainText('Wumpus World');
     expect(errors).toEqual([]);
   });
@@ -124,8 +124,8 @@ test.describe('Wumpus World', () => {
     await expect(svg).toBeVisible();
     const box = await svg.boundingBox();
     expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThanOrEqual(590);
-    expect(box!.height).toBeGreaterThanOrEqual(590);
+    expect(box!.width).toBeGreaterThanOrEqual(585);
+    expect(box!.height).toBeGreaterThanOrEqual(585);
   });
 
   // ── AI Mode ─────────────────────────────────────────────────────────

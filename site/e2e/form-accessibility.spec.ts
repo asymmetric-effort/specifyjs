@@ -20,7 +20,7 @@ const expectedVersion = JSON.parse(
 test.describe("Form Component Accessibility", () => {
   test.beforeEach(async ({ page }) => {
     await waitForDeployedVersion(page, expectedVersion);
-    await page.goto("/?_cb=" + Date.now() + "#/components");
+    await page.goto("./?_cb=" + Date.now() + "#/components");
     await page.waitForTimeout(2000);
   });
 

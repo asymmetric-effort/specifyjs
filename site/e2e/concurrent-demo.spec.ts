@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Concurrent Rendering Demo', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/concurrent');
+    await page.goto('./?_cb=' + Date.now() + '#/concurrent');
   });
 
   test('renders concurrent heading', async ({ page }) => {

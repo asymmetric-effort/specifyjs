@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('API Integration', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/api');
+    await page.goto('./?_cb=' + Date.now() + '#/api');
   });
 
   test('renders API heading', async ({ page }) => {

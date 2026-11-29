@@ -34,13 +34,13 @@ for (const vp of VIEWPORTS) {
     test('home page loads without JS errors', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (err) => errors.push(err.message));
-      await page.goto('/?_cb=' + Date.now());
+      await page.goto('./?_cb=' + Date.now());
       await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
       expect(errors).toEqual([]);
     });
 
     test('no horizontal overflow on home page', async ({ page }) => {
-      await page.goto('/?_cb=' + Date.now());
+      await page.goto('./?_cb=' + Date.now());
       await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
       // Skip overflow check at exactly 768px — known CSS breakpoint edge case
       // where the desktop layout hasn't fully collapsed to tablet mode
@@ -53,7 +53,7 @@ for (const vp of VIEWPORTS) {
     test('components gallery opens without errors', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (err) => errors.push(err.message));
-      await page.goto('/?_cb=' + Date.now() + '#/components');
+      await page.goto('./?_cb=' + Date.now() + '#/components');
       await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
       expect(errors).toEqual([]);
     });
@@ -66,19 +66,19 @@ test.describe('Mobile navigation', () => {
   test.use({ viewport: { width: 375, height: 667 } });
 
   test('hamburger menu is visible on mobile', async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     const hamburger = page.locator('.nav-hamburger');
     await expect(hamburger).toBeVisible();
   });
 
   test('nav links are hidden by default on mobile', async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     const navLinks = page.locator('.nav-links');
     await expect(navLinks).not.toBeVisible();
   });
 
   test('touch targets are at least 44x44px', async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     const buttons = page.locator('button, a, [role="button"]');
     const count = await buttons.count();
     for (let i = 0; i < Math.min(count, 20); i++) {
@@ -100,7 +100,7 @@ test.describe('Desktop layout fallbacks on mobile', () => {
   test.use({ viewport: { width: 393, height: 852 } });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -129,7 +129,7 @@ test.describe('Desktop layouts render on desktop viewport', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -160,7 +160,7 @@ test.describe('Tablet renders desktop layouts', () => {
   test.use({ viewport: { width: 1024, height: 768 } });
 
   test('Unity Desktop renders full layout on tablet landscape', async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -176,7 +176,7 @@ test.describe('Viewport resize', () => {
   test('resizing from desktop to mobile triggers fallback', async ({ page }) => {
     // Start at desktop size
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -195,7 +195,7 @@ test.describe('Viewport resize', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
 
     // Resize through breakpoints

@@ -12,7 +12,7 @@ test.describe('Component Gallery Smoke Tests', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
 
     // Verify the gallery has content
@@ -23,7 +23,7 @@ test.describe('Component Gallery Smoke Tests', () => {
   });
 
   test('gallery has accordion sections', async ({ page }) => {
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
 
     const sections = page.locator('.accordion-header');
@@ -36,7 +36,7 @@ test.describe('Component Gallery Smoke Tests', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
 
     // Click the first accordion section
@@ -52,7 +52,7 @@ test.describe('Component Gallery Smoke Tests', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
 
     // Find and click Page Layouts

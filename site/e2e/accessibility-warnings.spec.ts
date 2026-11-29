@@ -8,7 +8,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     await page.waitForTimeout(2000);
     expect(warnings, `Found ${warnings.length} warnings:\n${warnings.join('\n')}`).toHaveLength(0);
   });
@@ -20,7 +20,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now());
+    await page.goto('./?_cb=' + Date.now());
     // Click a feature card to open the dialog (triggers backdrop rendering)
     const featureCard = page.locator('.feature-card').first();
     await featureCard.click();
@@ -35,7 +35,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await page.waitForTimeout(2000);
 
     // Open each accordion section to trigger rendering of all components
@@ -57,7 +57,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now() + '#/nonexistent');
+    await page.goto('./?_cb=' + Date.now() + '#/nonexistent');
     await page.waitForTimeout(2000);
     expect(warnings, `Found ${warnings.length} warnings:\n${warnings.join('\n')}`).toHaveLength(0);
   });
@@ -69,7 +69,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now() + '#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await page.waitForTimeout(2000);
     expect(warnings, `Found ${warnings.length} warnings:\n${warnings.join('\n')}`).toHaveLength(0);
   });
@@ -81,7 +81,7 @@ test.describe('Accessibility Warnings', () => {
         warnings.push(msg.text());
       }
     });
-    await page.goto('/?_cb=' + Date.now() + '#/featureflags');
+    await page.goto('./?_cb=' + Date.now() + '#/featureflags');
     await page.waitForTimeout(2000);
     expect(warnings, `Found ${warnings.length} warnings:\n${warnings.join('\n')}`).toHaveLength(0);
   });

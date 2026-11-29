@@ -12,7 +12,7 @@ test.describe('BuildableList PDV', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 10000 });
 
     // Click Form Components accordion header

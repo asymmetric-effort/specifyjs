@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('3D Space — Visual Validation', () => {
   test('canvas renders non-blank (screenshot has pixel variation)', async ({ page }) => {
-    await page.goto('./#/3dSpace');
+    await page.goto('./?_cb=' + Date.now() + '#/3dSpace');
     await page.waitForTimeout(2000);
 
     const canvas = page.locator('.dialog-body canvas');
@@ -54,7 +54,7 @@ test.describe('3D Space — Visual Validation', () => {
   });
 
   test('canvas has non-zero dimensions', async ({ page }) => {
-    await page.goto('./#/3dSpace');
+    await page.goto('./?_cb=' + Date.now() + '#/3dSpace');
     const canvas = page.locator('.dialog-body canvas');
     await expect(canvas).toBeVisible({ timeout: 10_000 });
 
@@ -84,7 +84,7 @@ test.describe('3D Space — Visual Validation', () => {
       }
     });
 
-    await page.goto('./#/3dSpace');
+    await page.goto('./?_cb=' + Date.now() + '#/3dSpace');
     await page.waitForTimeout(3000);
 
     // Filter out known non-critical errors (e.g., favicon 404)
@@ -104,7 +104,7 @@ test.describe('3D Space — Visual Validation', () => {
   });
 
   test('canvas reaches stable render within 5 seconds', async ({ page }) => {
-    await page.goto('./#/3dSpace');
+    await page.goto('./?_cb=' + Date.now() + '#/3dSpace');
 
     const canvas = page.locator('.dialog-body canvas');
     await expect(canvas).toBeVisible({ timeout: 10_000 });

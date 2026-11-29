@@ -271,15 +271,23 @@ jobs:
           echo "Waiting for staging to serve v${EXPECTED}..."
           for i in $(seq 1 60); do
             # Bust CDN cache by appending a unique query string
-            CACHEBUST="?cb=$(date +%s)-$i"
+            CACHEBUST="?cb=$(date +%s)-${RANDOM}-$i"
             VER=$(curl -sk "https://specifyjs.asymmetric-effort.com/staging/version.txt${CACHEBUST}" 2>/dev/null | tr -d '[:space:]')
-            # Verify HTML loads with JS bundle references (any chunk name)
+            # Verify HTML loads with JS bundle references and correct version meta tag
             HTML=$(curl -sk "https://specifyjs.asymmetric-effort.com/staging/index.html${CACHEBUST}" 2>/dev/null)
             HAS_JS=$(echo "$HTML" | grep -c '\.js"' || true)
-            if [ "$VER" = "v${EXPECTED}" ] && [ "$HAS_JS" -gt 0 ]; then
-              echo "Staging confirmed: v${EXPECTED} after ${i}0s"; exit 0
+            HAS_META=$(echo "$HTML" | grep -c "specifyjs-version.*content=\"${EXPECTED}\"" || true)
+            # Also verify a JS bundle is fetchable (not 404)
+            JS_FILE=$(echo "$HTML" | grep -oP 'src="[^"]*index-[^"]+\.js"' | head -1 | sed 's/src="//;s/"//')
+            JS_OK=0
+            if [ -n "$JS_FILE" ]; then
+              JS_STATUS=$(curl -sk -o /dev/null -w '%{http_code}' "https://specifyjs.asymmetric-effort.com/staging/${JS_FILE}${CACHEBUST}" 2>/dev/null)
+              [ "$JS_STATUS" = "200" ] && JS_OK=1
             fi
-            echo "Attempt $i/60: version.txt=$VER has_js=$HAS_JS"; sleep 10
+            if [ "$VER" = "v${EXPECTED}" ] && [ "$HAS_JS" -gt 0 ] && [ "$HAS_META" -gt 0 ] && [ "$JS_OK" -eq 1 ]; then
+              echo "Staging confirmed: v${EXPECTED} with JS bundle OK after ${i}0s"; exit 0
+            fi
+            echo "Attempt $i/60: version.txt=$VER has_js=$HAS_JS has_meta=$HAS_META js_ok=$JS_OK"; sleep 10
           done
           echo "ERROR: staging did not converge after 10 minutes"
           exit 1

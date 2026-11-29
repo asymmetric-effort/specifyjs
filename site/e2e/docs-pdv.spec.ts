@@ -12,7 +12,7 @@ const BASE_URL = process.env.SITE_URL || 'https://specifyjs.asymmetric-effort.co
 
 test.describe('Docs PDV — Page loads with content', () => {
   test('docs home renders welcome content with meaningful text', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     // The main content area should have substantial text (not just a header)
@@ -24,7 +24,7 @@ test.describe('Docs PDV — Page loads with content', () => {
   });
 
   test('docs home has sidebar with all 6 sections', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     await expect(page.locator('button:has-text("OVERVIEW")').first()).toBeVisible();
@@ -36,7 +36,7 @@ test.describe('Docs PDV — Page loads with content', () => {
   });
 
   test('docs home shows document count', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     // Should display something like "111 documents"
@@ -48,7 +48,7 @@ test.describe('Docs PDV — Page loads with content', () => {
   });
 
   test('search bar is visible and functional', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     const searchInput = page.locator('input[aria-label="Search documentation"]');
@@ -93,7 +93,7 @@ test.describe('Docs PDV — Guide pages render actual content', () => {
 
   for (const guide of guides) {
     test(`${guide.path} renders with real content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${guide.path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${guide.path}`);
       const heading = page.locator('.dialog-body h1, article h1').first();
       await expect(heading).toBeVisible({ timeout: 10000 });
       const headingText = await heading.innerText();
@@ -120,7 +120,7 @@ test.describe('Docs PDV — API Reference pages render actual content', () => {
 
   for (const api of apiPages) {
     test(`${api.path} renders with real content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${api.path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${api.path}`);
       const heading = page.locator('.dialog-body h1, article h1').first();
       await expect(heading).toBeVisible({ timeout: 10000 });
 
@@ -142,7 +142,7 @@ test.describe('Docs PDV — Architecture pages render actual content', () => {
 
   for (const arch of archPages) {
     test(`${arch.path} renders with real content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${arch.path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${arch.path}`);
       const heading = page.locator('.dialog-body h1, article h1').first();
       await expect(heading).toBeVisible({ timeout: 10000 });
 
@@ -155,7 +155,7 @@ test.describe('Docs PDV — Architecture pages render actual content', () => {
 
 test.describe('Docs PDV — Internal doc links navigate correctly', () => {
   test('README table links navigate to guide pages', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 15000 });
 
     // The README has links like [Getting Started](guides/getting-started.md)
@@ -174,7 +174,7 @@ test.describe('Docs PDV — Internal doc links navigate correctly', () => {
   });
 
   test('internal doc links use hash routes not raw file paths', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 15000 });
 
     // All internal doc links should point to #/docs/... not raw .md paths
@@ -192,7 +192,7 @@ test.describe('Docs PDV — Internal doc links navigate correctly', () => {
 
   test('clicking internal link from a guide page works', async ({ page }) => {
     // Navigate to Core Concepts which references other guides
-    await page.goto(`${BASE_URL}/#/docs/guides/core-concepts`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/guides/core-concepts`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 10000 });
 
     // Check that any internal link in the content uses hash routing
@@ -217,7 +217,7 @@ test.describe('Docs PDV — Internal doc links navigate correctly', () => {
 test.describe('Docs PDV — Sidebar navigation renders content', () => {
   test('clicking sidebar entries loads actual documentation', async ({ page }) => {
     test.setTimeout(60000);
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     const sidebar = page.locator('nav.docs-sidebar');
@@ -242,7 +242,7 @@ test.describe('Docs PDV — Sidebar navigation renders content', () => {
   });
 
   test('expanding all sections shows entries for each', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     const sidebar = page.locator('nav.docs-sidebar');
@@ -278,7 +278,7 @@ test.describe('Docs PDV — Error component docs render actual content', () => {
 
   for (const doc of errorPages) {
     test(`${doc.path} renders with content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${doc.path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${doc.path}`);
       const article = page.locator('article').first();
       await expect(article).toBeVisible({ timeout: 10000 });
       const text = await article.innerText();
@@ -327,7 +327,7 @@ test.describe('Docs PDV — Visualization component docs render actual content',
 
   for (const path of vizPages) {
     test(`${path} renders with content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${path}`);
       const article = page.locator('article').first();
       await expect(article).toBeVisible({ timeout: 10000 });
       const text = await article.innerText();
@@ -355,7 +355,7 @@ test.describe('Docs PDV — New form/data/layout/feedback/standalone docs render
 
   for (const doc of newDocs) {
     test(`${doc.path} renders with content`, async ({ page }) => {
-      await page.goto(`${BASE_URL}/#/docs/${doc.path}`);
+      await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/${doc.path}`);
       const article = page.locator('article').first();
       await expect(article).toBeVisible({ timeout: 10000 });
       const text = await article.innerText();
@@ -367,7 +367,7 @@ test.describe('Docs PDV — New form/data/layout/feedback/standalone docs render
 
 test.describe('Docs PDV — Docs count reflects all entries', () => {
   test('document count includes all new component docs', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     const countText = page.locator('text=/\\d+ documents/');
@@ -379,7 +379,7 @@ test.describe('Docs PDV — Docs count reflects all entries', () => {
   });
 
   test('sidebar shows all component subcategories', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('text=Documentation').first()).toBeVisible({ timeout: 15000 });
 
     // Expand Components section
@@ -397,19 +397,19 @@ test.describe('Docs PDV — Docs count reflects all entries', () => {
 
 test.describe('Docs PDV — Sad path: nonexistent component docs', () => {
   test('nonexistent component category shows Document Not Found', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs/components/nonexistent/fake-component`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/components/nonexistent/fake-component`);
     await page.waitForTimeout(2000);
     await expect(page.locator('text=Document Not Found')).toBeVisible({ timeout: 10000 });
   });
 
   test('nonexistent viz component shows Document Not Found', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs/components/viz/nonexistent-chart`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/components/viz/nonexistent-chart`);
     await page.waitForTimeout(2000);
     await expect(page.locator('text=Document Not Found')).toBeVisible({ timeout: 10000 });
   });
 
   test('nonexistent error page shows Document Not Found', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs/components/errors/http-999`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/components/errors/http-999`);
     await page.waitForTimeout(2000);
     await expect(page.locator('text=Document Not Found')).toBeVisible({ timeout: 10000 });
   });
@@ -417,7 +417,7 @@ test.describe('Docs PDV — Sad path: nonexistent component docs', () => {
 
 test.describe('Docs PDV — Error handling', () => {
   test('nonexistent doc path shows friendly error', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs/nonexistent/path`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/nonexistent/path`);
     await page.waitForTimeout(2000);
 
     await expect(page.locator('text=Document Not Found')).toBeVisible({ timeout: 10000 });
@@ -425,7 +425,7 @@ test.describe('Docs PDV — Error handling', () => {
   });
 
   test('error page "Go to Documentation Home" button works', async ({ page }) => {
-    await page.goto(`${BASE_URL}/#/docs/nonexistent/path`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/nonexistent/path`);
     await expect(page.locator('text=Document Not Found')).toBeVisible({ timeout: 10000 });
 
     await page.locator('button:has-text("Go to Documentation Home")').click();
@@ -442,15 +442,15 @@ test.describe('Docs PDV — Error handling', () => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto(`${BASE_URL}/#/docs`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 15000 });
 
     // Navigate to a guide
-    await page.goto(`${BASE_URL}/#/docs/guides/getting-started`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/guides/getting-started`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 10000 });
 
     // Navigate to API reference
-    await page.goto(`${BASE_URL}/#/docs/api/hooks`);
+    await page.goto(`${BASE_URL}/?_cb=${Date.now()}#/docs/api/hooks`);
     await expect(page.locator('article').first()).toBeVisible({ timeout: 10000 });
 
     expect(errors).toEqual([]);

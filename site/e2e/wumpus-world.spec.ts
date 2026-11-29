@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Wumpus World', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/#/wumpus');
+    await page.goto('/?_cb=' + Date.now() + '#/wumpus');
   });
 
   // ── Navigation ──────────────────────────────────────────────────────
@@ -25,7 +25,7 @@ test.describe('Wumpus World', () => {
   test('no JavaScript console errors on load', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/#/wumpus');
+    await page.goto('/?_cb=' + Date.now() + '#/wumpus');
     await expect(page.locator('.dialog-title')).toContainText('Wumpus World');
     expect(errors).toEqual([]);
   });

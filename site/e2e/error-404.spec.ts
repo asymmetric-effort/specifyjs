@@ -4,7 +4,7 @@ test.describe('404 Error Handling', () => {
   test('shows 404 for non-existent hash route', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/#/this-route-does-not-exist');
+    await page.goto('/?_cb=' + Date.now() + '#/this-route-does-not-exist');
     await expect(page.locator('.dialog-title')).toContainText('Not Found');
     await expect(page.locator('.dialog-body')).toContainText('404');
     expect(errors).toEqual([]);
@@ -13,7 +13,7 @@ test.describe('404 Error Handling', () => {
   test('404 page has go home action', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/#/this-route-does-not-exist');
+    await page.goto('/?_cb=' + Date.now() + '#/this-route-does-not-exist');
     await expect(page.locator('.dialog-title')).toContainText('Not Found');
 
     // Find and click the "Go Home" button
@@ -30,7 +30,7 @@ test.describe('404 Error Handling', () => {
   test('valid routes still work', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/#/docs');
+    await page.goto('/?_cb=' + Date.now() + '#/docs');
     await expect(page.locator('.dialog-title')).toContainText('Documentation');
     // Ensure it does not show 404
     await expect(page.locator('.dialog-title')).not.toContainText('Not Found');

@@ -26,7 +26,7 @@ async function ensureCardExists(page: any) {
 
 test.describe('Project Manager PDV', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('./#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
 
     // Open "Page Layouts" accordion

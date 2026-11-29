@@ -64,7 +64,7 @@ async function checkUrl(
 
 test.describe('Component Gallery Source Links', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-title')).toContainText(
       'Component Gallery',
     );

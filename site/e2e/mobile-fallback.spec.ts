@@ -11,7 +11,7 @@ test.describe('Mobile fallback for desktop layouts', () => {
   // then resize to mobile AFTER the layout loads.
   test('Unity Desktop shows mobile fallback at mobile width', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -21,7 +21,7 @@ test.describe('Mobile fallback for desktop layouts', () => {
     await page.setViewportSize({ width: 393, height: 851 });
     await page.waitForTimeout(500);
     // Re-navigate to force re-render at mobile size
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
     const header2 = page.locator('button', { hasText: 'Page Layouts' });
     await header2.scrollIntoViewIfNeeded();
@@ -32,7 +32,7 @@ test.describe('Mobile fallback for desktop layouts', () => {
 
   test('IDE shows mobile fallback at mobile width', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 851 });
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
@@ -43,7 +43,7 @@ test.describe('Mobile fallback for desktop layouts', () => {
 
   test('Trading Dashboard shows mobile fallback at mobile width', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 851 });
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();

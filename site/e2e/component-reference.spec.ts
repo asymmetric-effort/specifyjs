@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Component Reference', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/#/reference');
+    await page.goto('/?_cb=' + Date.now() + '#/reference');
   });
 
   test('renders reference heading', async ({ page }) => {

@@ -4,7 +4,7 @@ test.describe('Components Gallery', () => {
   test.beforeEach(async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     expect(errors).toEqual([]);
   });
 

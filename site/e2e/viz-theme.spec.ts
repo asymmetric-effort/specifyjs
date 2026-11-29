@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Viz Theme Dropdown', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
   });
 
@@ -54,7 +54,7 @@ test.describe('Viz Theme Dropdown', () => {
 
 test.describe('Viz Theme — Chart Rendering', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/#/components');
+    await page.goto('/?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15000 });
     // Open Charts & Graphs accordion
     const chartsHeader = page.locator('button', { hasText: 'Charts & Graphs' });

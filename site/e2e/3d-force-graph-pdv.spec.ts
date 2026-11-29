@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('3D Force Graph AS Topology PDV', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('./#/3dForcedGraph');
+    await page.goto('./?_cb=' + Date.now() + '#/3dForcedGraph');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
   });
 
@@ -184,7 +184,7 @@ test.describe('3D Force Graph AS Topology PDV', () => {
   // ── Component Gallery integration ────────────────────────────────────
 
   test('3D Force Graph appears in Component Gallery', async ({ page }) => {
-    await page.goto('./#/components');
+    await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.accordion')).toBeVisible({ timeout: 10_000 });
 
     // Open Data & Analytics section

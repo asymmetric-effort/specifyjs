@@ -27,7 +27,7 @@ test.describe("Docs Broken Link Crawler", () => {
     const externalLinksMap = new Map<string, string>();
 
     // Navigate to docs
-    await page.goto(`${baseURL}/#/docs`, {
+    await page.goto(`${baseURL}/?_cb=${Date.now()}#/docs`, {
       waitUntil: "domcontentloaded",
       timeout: 15_000,
     });

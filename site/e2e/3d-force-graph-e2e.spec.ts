@@ -9,7 +9,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('3D Force Graph E2E', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('./#/3dForcedGraph');
+    await page.goto('./?_cb=' + Date.now() + '#/3dForcedGraph');
     await expect(page.locator('.dialog-body')).toBeVisible({ timeout: 15_000 });
   });
 

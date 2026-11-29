@@ -6,7 +6,7 @@ test.describe("Geospatial Maps — Feature-Gated Gallery Section", () => {
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto("/#/components");
+    await page.goto("/?_cb=" + Date.now() + "#/components");
     await expect(page.locator(".dialog-title")).toContainText(
       "Component Gallery",
     );
@@ -20,7 +20,7 @@ test.describe("Geospatial Maps — Feature-Gated Gallery Section", () => {
     // so the FeatureGate should hide the entire accordion section.
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto("/#/components");
+    await page.goto("/?_cb=" + Date.now() + "#/components");
     await expect(page.locator(".dialog-title")).toContainText(
       "Component Gallery",
     );
@@ -46,7 +46,7 @@ test.describe("Geospatial Maps — Feature-Gated Gallery Section", () => {
   }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto("/#/components");
+    await page.goto("/?_cb=" + Date.now() + "#/components");
     await expect(page.locator(".dialog-title")).toContainText(
       "Component Gallery",
     );

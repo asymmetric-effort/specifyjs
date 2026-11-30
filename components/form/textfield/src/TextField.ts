@@ -8,6 +8,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useCallback, useRef, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 import type { FormFieldWrapperStyle, InputBaseStyle } from '../../wrapper/src/FormFieldWrapper';
 
 export interface TextFieldProps {
@@ -67,10 +68,20 @@ export function TextField(props: TextFieldProps) {
   const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const inputId = props.id ?? `tf-${autoId}`;
 
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
+
   const style = buildInputStyle(props.inputStyle ?? {}, {
     focused,
     error: !!props.error,
   });
+
+  // Crisp: inset text field looks recessed into the surface
+  if (isCrisp) {
+    style.boxShadow = focused
+      ? `inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15), 0 0 0 3px ${props.error ? '#ef444422' : '#3b82f622'}`
+      : 'inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15)';
+  }
 
   const hasAddons = !!(props.prefix || props.suffix);
 

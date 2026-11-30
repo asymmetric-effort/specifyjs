@@ -6,6 +6,7 @@ import { Checkbox } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -100,6 +101,33 @@ describe('Checkbox', () => {
       const checkbox = el.querySelector('[role="checkbox"]') as HTMLElement;
       checkbox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       expect(handler).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies inset box-shadow to checkbox box in crisp theme', () => {
+      const el = renderCrisp(createElement(Checkbox, { checked: false, onChange: vi.fn() }));
+      const checkbox = el.querySelector('[role="checkbox"]');
+      // The box div is after the hidden input
+      const divs = checkbox?.querySelectorAll('div');
+      const box = divs?.[0] as HTMLElement;
+      expect(box).toBeTruthy();
+      expect(box.style.boxShadow).toContain('inset');
+    });
+
+    it('does not apply inset in casual theme', () => {
+      const el = render(createElement(Checkbox, { checked: false, onChange: vi.fn() }));
+      const checkbox = el.querySelector('[role="checkbox"]');
+      const divs = checkbox?.querySelectorAll('div');
+      const box = divs?.[0] as HTMLElement;
+      expect(box.style.boxShadow || '').not.toContain('inset');
     });
   });
 });

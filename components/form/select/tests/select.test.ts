@@ -6,6 +6,7 @@ import { Select } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -224,6 +225,40 @@ describe('Select', () => {
       // Should go back to showing the create option
       const createOpt2 = el.querySelector('[aria-label="Create new option"]');
       expect(createOpt2).not.toBeNull();
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies outset gradient to trigger in crisp theme', () => {
+      const el = renderCrisp(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.style.backgroundImage).toContain('linear-gradient');
+    });
+
+    it('applies elevated box-shadow to trigger in crisp theme', () => {
+      const el = renderCrisp(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.style.boxShadow).toContain('rgba');
+      expect(trigger.style.boxShadow).not.toContain('inset');
+    });
+
+    it('does not apply gradient in casual theme', () => {
+      const el = render(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.style.backgroundImage || '').not.toContain('linear-gradient');
     });
   });
 });

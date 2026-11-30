@@ -6,6 +6,7 @@ import { TextField } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -125,6 +126,27 @@ describe('TextField', () => {
       const el = render(createElement(TextField, { type: 'password' }));
       const input = el.querySelector('input') as HTMLInputElement;
       expect(input.type).toBe('password');
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies inset box-shadow to input in crisp theme', () => {
+      const el = renderCrisp(createElement(TextField, { value: '' }));
+      const input = el.querySelector('input') as HTMLElement;
+      expect(input.style.boxShadow).toContain('inset');
+    });
+
+    it('does not apply inset in casual theme', () => {
+      const el = render(createElement(TextField, { value: '' }));
+      const input = el.querySelector('input') as HTMLElement;
+      expect(input.style.boxShadow).not.toContain('inset');
     });
   });
 });

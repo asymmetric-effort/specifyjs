@@ -10,6 +10,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useRef, useEffect, useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface CheckboxProps {
   /** Whether checkbox is checked */
@@ -48,6 +49,10 @@ export function Checkbox(props: CheckboxProps) {
     error,
     size = 'md',
   } = props;
+
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
+  const [hovered, setHovered] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -95,6 +100,17 @@ export function Checkbox(props: CheckboxProps) {
     boxSizing: 'border-box',
   };
 
+  // Crisp: checkbox looks recessed; hover brightens it
+  if (isCrisp) {
+    boxStyle.boxShadow = 'inset 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.2)';
+    if (hovered && !disabled) {
+      boxStyle.boxShadow = 'inset 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.2), 0 0 0 3px rgba(59,130,246,0.15)';
+      if (!checked && !indeterminate) {
+        boxStyle.backgroundColor = '#f0f4ff';
+      }
+    }
+  }
+
   const iconStyle: Record<string, string> = {
     color: '#ffffff',
     fontSize: `${dim.icon}px`,
@@ -135,7 +151,11 @@ export function Checkbox(props: CheckboxProps) {
     tabIndex: -1,
   });
 
-  const box = createElement('div', { style: boxStyle }, icon);
+  const box = createElement('div', {
+    style: boxStyle,
+    onMouseEnter: isCrisp ? () => setHovered(true) : undefined,
+    onMouseLeave: isCrisp ? () => setHovered(false) : undefined,
+  }, icon);
 
   const labelEl = label
     ? createElement('span', { style: { fontSize: dim.fontSize, color: '#374151' } }, label)

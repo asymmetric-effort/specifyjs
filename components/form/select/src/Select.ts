@@ -12,6 +12,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface SelectOption {
   value: string;
@@ -189,6 +190,9 @@ export function Select(props: SelectProps) {
     [disabled, isOpen, focusedIndex, filteredOptions, handleSelect],
   );
 
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
+
   const triggerStyle: Record<string, string> = {
     ...buildInputStyle({}, { focused: isOpen, error: !!error }),
     display: 'flex',
@@ -198,6 +202,17 @@ export function Select(props: SelectProps) {
     minHeight: '38px',
     userSelect: 'none',
   };
+
+  // Crisp: outset trigger with rounded-edge 3D surface (Partition pattern)
+  if (isCrisp) {
+    triggerStyle.backgroundImage = [
+      'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 8%, transparent 92%, rgba(0,0,0,0.12) 100%)',
+      'linear-gradient(to right, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 6%, transparent 94%, rgba(0,0,0,0.08) 100%)',
+    ].join(', ');
+    triggerStyle.boxShadow = isOpen
+      ? '0 1px 2px rgba(0,0,0,0.15), 0 0 0 3px #3b82f622'
+      : '0 1px 3px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.1)';
+  }
 
   const dropdownStyle: Record<string, string> = {
     position: 'absolute',

@@ -11,6 +11,7 @@
 import { createElement } from 'specifyjs';
 import { useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface RadioOption {
   value: string;
@@ -85,6 +86,9 @@ export function RadioGroup(props: RadioGroupProps) {
     [disabled, options, value, onChange],
   );
 
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
+
   const groupStyle: Record<string, string> = {
     display: 'flex',
     flexDirection: direction === 'horizontal' ? 'row' : 'column',
@@ -109,6 +113,11 @@ export function RadioGroup(props: RadioGroupProps) {
       boxSizing: 'border-box',
     };
 
+    // Crisp: outer circle looks recessed/inset
+    if (isCrisp) {
+      outerCircleStyle.boxShadow = 'inset 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 1px rgba(0,0,0,0.2)';
+    }
+
     const innerDotStyle: Record<string, string> = {
       width: '8px',
       height: '8px',
@@ -117,6 +126,12 @@ export function RadioGroup(props: RadioGroupProps) {
       transition: 'transform 0.15s',
       transform: isSelected ? 'scale(1)' : 'scale(0)',
     };
+
+    // Crisp: inner dot rendered as a half-sphere with radial gradient
+    if (isCrisp && isSelected) {
+      innerDotStyle.background = 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.8) 0%, #3b82f6 45%, #1e40af 100%)';
+      innerDotStyle.boxShadow = '0 1px 2px rgba(0,0,0,0.3)';
+    }
 
     const itemStyle: Record<string, string> = {
       display: 'inline-flex',

@@ -6,6 +6,7 @@ import { RadioGroup } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -85,6 +86,41 @@ describe('RadioGroup', () => {
       const el = render(createElement(RadioGroup, { options: opts, value: 'a', onChange: vi.fn(), name: 'test' }));
       const radios = el.querySelectorAll('input[type="radio"]');
       expect((radios[1] as HTMLInputElement).disabled).toBe(true);
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies inset box-shadow to outer circle in crisp theme', () => {
+      const el = renderCrisp(createElement(RadioGroup, { options: OPTIONS, value: 'red', onChange: vi.fn(), name: 'color' }));
+      // First label > first div after the hidden input is the outer circle
+      const labels = el.querySelectorAll('label');
+      const outerCircle = labels[0]?.querySelectorAll('div')[0] as HTMLElement;
+      expect(outerCircle).toBeTruthy();
+      expect(outerCircle.style.boxShadow).toContain('inset');
+    });
+
+    it('applies radial-gradient to selected inner dot in crisp theme', () => {
+      const el = renderCrisp(createElement(RadioGroup, { options: OPTIONS, value: 'red', onChange: vi.fn(), name: 'color' }));
+      const labels = el.querySelectorAll('label');
+      // First label is selected — inner dot is the div inside the outer circle div
+      const outerCircle = labels[0]?.querySelectorAll('div')[0] as HTMLElement;
+      const innerDot = outerCircle?.querySelector('div') as HTMLElement;
+      expect(innerDot).toBeTruthy();
+      expect(innerDot.style.background).toContain('radial-gradient');
+    });
+
+    it('does not apply 3D styles in casual theme', () => {
+      const el = render(createElement(RadioGroup, { options: OPTIONS, value: 'red', onChange: vi.fn(), name: 'color' }));
+      const labels = el.querySelectorAll('label');
+      const outerCircle = labels[0]?.querySelectorAll('div')[0] as HTMLElement;
+      expect(outerCircle.style.boxShadow).not.toContain('inset');
     });
   });
 

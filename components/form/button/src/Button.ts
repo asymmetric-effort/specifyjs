@@ -9,6 +9,7 @@
 
 import { createElement } from 'specifyjs';
 import { useMemo } from 'specifyjs/hooks';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface ButtonProps {
   /** Button label / children */
@@ -64,6 +65,9 @@ export function Button(props: ButtonProps) {
     active = false,
   } = props;
 
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
+
   const computedStyle = useMemo(() => {
     const sizeStyle = SIZE_MAP[size] ?? SIZE_MAP.md;
     const variantStyle = VARIANT_COLORS[variant] ?? VARIANT_COLORS.secondary;
@@ -90,12 +94,21 @@ export function Button(props: ButtonProps) {
       base.width = '100%';
     }
 
+    // Crisp: outset 3D button with Partition-style gradients
+    if (isCrisp && variant !== 'ghost') {
+      base.backgroundImage = [
+        'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 8%, transparent 92%, rgba(0,0,0,0.12) 100%)',
+        'linear-gradient(to right, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 6%, transparent 94%, rgba(0,0,0,0.08) 100%)',
+      ].join(', ');
+      base.boxShadow = '0 1px 3px rgba(0,0,0,0.15), 0 1px 2px rgba(0,0,0,0.1)';
+    }
+
     if (customStyle) {
       Object.assign(base, customStyle);
     }
 
     return base;
-  }, [variant, size, disabled, fullWidth, active, customStyle]);
+  }, [variant, size, disabled, fullWidth, active, customStyle, isCrisp]);
 
   return createElement('button', {
     type,

@@ -3,8 +3,10 @@
 
 import { describe, it, expect, beforeEach, afterEach } from '@asymmetric-effort/nogginlessdom';
 import { createElement } from 'specifyjs';
+import { createRoot } from 'specifyjs/dom';
 import { installMockDispatcher, teardownMockDispatcher } from '../../../_test-helpers/mock-dispatcher';
 import { Button } from '../src/index';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 beforeEach(() => { installMockDispatcher(); });
 afterEach(() => { teardownMockDispatcher(); });
@@ -74,5 +76,45 @@ describe('Button', () => {
   it('renders submit type', () => {
     const el = Button({ children: 'Submit', type: 'submit' });
     expect(el.props.type).toBe('submit');
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    function renderCasual(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(vnode as any);
+      return container;
+    }
+
+    it('applies outset gradient to button in crisp theme', () => {
+      const el = renderCrisp(createElement(Button, null, 'Click'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.style.backgroundImage).toContain('linear-gradient');
+    });
+
+    it('applies elevated box-shadow in crisp theme', () => {
+      const el = renderCrisp(createElement(Button, null, 'Click'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.style.boxShadow).toContain('rgba');
+    });
+
+    it('does not apply gradient in casual theme', () => {
+      const el = renderCasual(createElement(Button, null, 'Click'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.style.backgroundImage || '').not.toContain('linear-gradient');
+    });
+
+    it('does not apply gradient to ghost variant', () => {
+      const el = renderCrisp(createElement(Button, { variant: 'ghost' }, 'Click'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.style.backgroundImage || '').not.toContain('linear-gradient');
+    });
   });
 });

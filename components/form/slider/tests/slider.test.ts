@@ -6,6 +6,7 @@ import { Slider } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -98,6 +99,35 @@ describe('Slider', () => {
       const el = render(createElement(Slider, { value: [20, 80], onChange: vi.fn(), range: true }));
       const sliders = el.querySelectorAll('[role="slider"]');
       expect(sliders.length).toBe(2);
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies outset gradient to track in crisp theme', () => {
+      const el = renderCrisp(createElement(Slider, { value: 50, onChange: vi.fn() }));
+      const track = el.querySelector('[role="presentation"]') as HTMLElement;
+      expect(track.style.backgroundImage).toContain('linear-gradient');
+    });
+
+    it('applies radial-gradient to thumb in crisp theme', () => {
+      const el = renderCrisp(createElement(Slider, { value: 50, onChange: vi.fn() }));
+      const thumb = el.querySelector('[role="slider"]') as HTMLElement;
+      expect(thumb.style.background).toContain('radial-gradient');
+    });
+
+    it('does not apply 3D styles in casual theme', () => {
+      const el = render(createElement(Slider, { value: 50, onChange: vi.fn() }));
+      const track = el.querySelector('[role="presentation"]') as HTMLElement;
+      const thumb = el.querySelector('[role="slider"]') as HTMLElement;
+      expect(track.style.backgroundImage || '').not.toContain('linear-gradient');
+      expect(thumb.style.background || '').not.toContain('radial-gradient');
     });
   });
 });

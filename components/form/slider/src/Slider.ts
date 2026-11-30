@@ -9,6 +9,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useRef, useCallback, useEffect, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface SliderMark {
   value: number;
@@ -61,6 +62,9 @@ export function Slider(props: SliderProps) {
     label,
     error,
   } = props;
+
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
 
   const trackRef = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
@@ -171,6 +175,17 @@ export function Slider(props: SliderProps) {
     cursor: disabled ? 'not-allowed' : 'pointer',
   };
 
+  // Crisp: outset 3D bar with Partition-style gradients
+  if (isCrisp) {
+    trackStyle.height = '8px';
+    trackStyle.borderRadius = '4px';
+    trackStyle.backgroundImage = [
+      'linear-gradient(to bottom, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 15%, transparent 85%, rgba(0,0,0,0.10) 100%)',
+      'linear-gradient(to right, rgba(255,255,255,0.15) 0%, transparent 3%, transparent 97%, rgba(0,0,0,0.06) 100%)',
+    ].join(', ');
+    trackStyle.boxShadow = '0 1px 2px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.1)';
+  }
+
   const fillLeft = range ? toPercent(values[0]) : 0;
   const fillRight = range ? toPercent(values[1]) : toPercent(values[0]);
 
@@ -183,6 +198,14 @@ export function Slider(props: SliderProps) {
     backgroundColor: disabled ? '#9ca3af' : '#3b82f6',
     borderRadius: '3px',
   };
+
+  // Crisp: outset filled bar with shading
+  if (isCrisp) {
+    fillStyle.borderRadius = '4px';
+    fillStyle.backgroundImage = [
+      `linear-gradient(to bottom, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.08) 20%, transparent 80%, rgba(0,0,0,0.15) 100%)`,
+    ].join(', ');
+  }
 
   const thumbLabel = (handleType: 'single' | 'start' | 'end') => {
     if (label) {
@@ -210,6 +233,12 @@ export function Slider(props: SliderProps) {
       boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
       zIndex: '2',
     };
+
+    // Crisp: half-sphere thumb with radial gradient
+    if (isCrisp) {
+      thumbStyle.background = 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 25%, #ffffff 50%, rgba(0,0,0,0.08) 80%, rgba(0,0,0,0.15) 100%)';
+      thumbStyle.boxShadow = '0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.15)';
+    }
 
     const valueLabelStyle: Record<string, string> = {
       position: 'absolute',

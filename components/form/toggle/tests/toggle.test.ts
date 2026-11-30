@@ -6,6 +6,7 @@ import { Toggle } from '../src/index';
 import { createElement } from 'specifyjs';
 import { createRoot } from 'specifyjs/dom';
 import * as hooks from 'specifyjs/hooks';
+import { VizThemeProvider } from '../../../viz/theme/src/index';
 
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement('div');
@@ -66,6 +67,37 @@ describe('Toggle', () => {
       const el = render(createElement(Toggle, { checked: false, onChange: vi.fn(), disabled: true }));
       const toggle = el.querySelector('[role="switch"]');
       expect(toggle!.getAttribute('aria-disabled')).toBe('true');
+    });
+  });
+
+  describe('crisp theme 3D styling', () => {
+    function renderCrisp(vnode: unknown): HTMLElement {
+      const container = document.createElement('div');
+      const root = createRoot(container);
+      root.render(createElement(VizThemeProvider, { theme: 'crisp' }, vnode) as any);
+      return container;
+    }
+
+    it('applies inset box-shadow to track in crisp theme', () => {
+      const el = renderCrisp(createElement(Toggle, { checked: false, onChange: vi.fn() }));
+      const track = el.querySelector('[role="switch"]')?.firstChild as HTMLElement;
+      expect(track).toBeTruthy();
+      expect(track.style.boxShadow).toContain('inset');
+    });
+
+    it('applies radial-gradient to thumb in crisp theme', () => {
+      const el = renderCrisp(createElement(Toggle, { checked: false, onChange: vi.fn() }));
+      const thumb = el.querySelector('[role="switch"]')?.firstChild?.firstChild as HTMLElement;
+      expect(thumb).toBeTruthy();
+      expect(thumb.style.background).toContain('radial-gradient');
+    });
+
+    it('does not apply 3D styles in casual theme', () => {
+      const el = render(createElement(Toggle, { checked: false, onChange: vi.fn() }));
+      const track = el.querySelector('[role="switch"]')?.firstChild as HTMLElement;
+      const thumb = track?.firstChild as HTMLElement;
+      expect(track.style.boxShadow).not.toContain('inset');
+      expect(thumb.style.background || '').not.toContain('radial-gradient');
     });
   });
 

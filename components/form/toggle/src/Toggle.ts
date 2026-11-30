@@ -7,6 +7,7 @@
 
 import { createElement } from 'specifyjs';
 import { useCallback } from 'specifyjs/hooks';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface ToggleProps {
   /** Whether toggle is on */
@@ -46,6 +47,8 @@ export function Toggle(props: ToggleProps) {
   } = props;
 
   const dim = SIZE_MAP[size];
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
 
   const handleClick = useCallback(() => {
     if (disabled) return;
@@ -74,6 +77,11 @@ export function Toggle(props: ToggleProps) {
     flexShrink: '0',
   };
 
+  // Crisp: inset track looks recessed into the surface
+  if (isCrisp) {
+    trackStyle.boxShadow = 'inset 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.2)';
+  }
+
   const thumbLeft = checked ? dim.trackW - dim.thumbSize - dim.offset : dim.offset;
 
   const thumbStyle: Record<string, string> = {
@@ -87,6 +95,12 @@ export function Toggle(props: ToggleProps) {
     transition: 'left 0.2s',
     boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
   };
+
+  // Crisp: half-sphere thumb with radial gradient highlight
+  if (isCrisp) {
+    thumbStyle.background = 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 25%, #ffffff 50%, rgba(0,0,0,0.08) 80%, rgba(0,0,0,0.15) 100%)';
+    thumbStyle.boxShadow = '0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.15)';
+  }
 
   const containerStyle: Record<string, string> = {
     display: 'inline-flex',

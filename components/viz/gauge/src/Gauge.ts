@@ -94,6 +94,27 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} ${sweepFlag === 1 ? 0 : 1} ${end.x} ${end.y}`;
 }
 
+/** Build a filled arc band (annular sector) between outerR and innerR. */
+function describeArcBand(
+  cx: number, cy: number, outerR: number, innerR: number,
+  startAngle: number, endAngle: number,
+): string {
+  const outerStart = polarToCartesian(cx, cy, outerR, startAngle);
+  const outerEnd = polarToCartesian(cx, cy, outerR, endAngle);
+  const innerStart = polarToCartesian(cx, cy, innerR, startAngle);
+  const innerEnd = polarToCartesian(cx, cy, innerR, endAngle);
+  const angleDiff = Math.abs(endAngle - startAngle);
+  const largeArc = angleDiff > 180 ? 1 : 0;
+  // Outer arc clockwise, inner arc counterclockwise
+  return [
+    `M ${outerStart.x} ${outerStart.y}`,
+    `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
+    `L ${innerEnd.x} ${innerEnd.y}`,
+    `A ${innerR} ${innerR} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
+    'Z',
+  ].join(' ');
+}
+
 /** Clamp a value between min and max. */
 function clamp(value: number, min: number, max: number): number {
   if (value < min) return min;
@@ -200,23 +221,48 @@ export function Gauge(props: GaugeProps) {
     for (let i = 0; i < colors.length; i++) {
       const segStart = startAngle + i * segmentSpan;
       const segEnd = segStart + segmentSpan;
-      const d = describeArc(cx, cy, midRadius, segStart, segEnd);
-      const safeColorId = colors[i]!.replace(/[^a-zA-Z0-9]/g, '');
-      const segStroke = isCrisp ? `url(#gg3d-${safeColorId})` : colors[i]!;
 
-      elements.push(
-        createElement('path', {
-          key: `seg-${i}`,
-          d,
-          fill: 'none',
-          stroke: segStroke,
-          'stroke-width': String(arcWidth),
-          'stroke-linecap': i === 0 || i === colors.length - 1 ? theme.lineCap : 'butt',
-          opacity: '0.85',
-        }),
-      );
+      if (isCrisp) {
+        // Filled arc band for 3D torus effect
+        const bandD = describeArcBand(cx, cy, outerRadius, innerRadius, segStart, segEnd);
+        // Base color fill
+        elements.push(
+          createElement('path', {
+            key: `seg-${i}`,
+            d: bandD,
+            fill: colors[i]!,
+            stroke: 'none',
+            opacity: '0.85',
+          }),
+        );
+        // Torus shading overlay
+        elements.push(
+          createElement('path', {
+            key: `seg-3d-${i}`,
+            d: bandD,
+            fill: 'url(#gg3d-torus)',
+            stroke: 'none',
+            'pointer-events': 'none',
+          }),
+        );
+      } else {
+        // Casual: simple stroked arc
+        const d = describeArc(cx, cy, midRadius, segStart, segEnd);
+        elements.push(
+          createElement('path', {
+            key: `seg-${i}`,
+            d,
+            fill: 'none',
+            stroke: colors[i]!,
+            'stroke-width': String(arcWidth),
+            'stroke-linecap': i === 0 || i === colors.length - 1 ? theme.lineCap : 'butt',
+            opacity: '0.85',
+          }),
+        );
+      }
 
       if (colorblindPatterns) {
+        const d = describeArc(cx, cy, midRadius, segStart, segEnd);
         elements.push(
           createElement('path', {
             key: `seg-pattern-${i}`,
@@ -232,7 +278,7 @@ export function Gauge(props: GaugeProps) {
     }
 
     return elements;
-  }, [colors, totalAngleSpan, startAngle, cx, cy, midRadius, arcWidth, isCrisp]);
+  }, [colors, totalAngleSpan, startAngle, cx, cy, midRadius, outerRadius, innerRadius, arcWidth, isCrisp]);
 
   // ---- Tick marks -----------------------------------------------------------
 
@@ -453,24 +499,31 @@ export function Gauge(props: GaugeProps) {
       style: { fontFamily: theme.fontFamily },
     },
     ...(isCrisp && colors.length > 0 ? [createElement('defs', { key: 'gg3d-defs' },
-      ...colors.map((color) => {
-        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
-        return createElement(
-          'radialGradient',
-          {
-            key: `gg3d-${safeId}`,
-            id: `gg3d-${safeId}`,
-            cx: '50%',
-            cy: '50%',
-            r: '50%',
-            fx: '35%',
-            fy: '35%',
-          },
-          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
-          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
-        );
-      }),
+      // Torus-style shading overlay: radial gradient from center outward
+      // Inner edge = shadow, mid = transparent, outer edge = highlight then shadow
+      createElement(
+        'radialGradient',
+        {
+          key: 'gg3d-torus',
+          id: 'gg3d-torus',
+          cx: String(cx),
+          cy: String(cy),
+          r: String(outerRadius + arcWidth / 2),
+          fx: String(cx),
+          fy: String(cy),
+          gradientUnits: 'userSpaceOnUse',
+        },
+        // inner edge shadow
+        createElement('stop', { key: 's0', offset: `${((innerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0.25' }),
+        // inner-mid: fade to transparent
+        createElement('stop', { key: 's1', offset: `${((midRadius - arcWidth * 0.15) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0' }),
+        // mid: highlight
+        createElement('stop', { key: 's2', offset: `${((midRadius + arcWidth * 0.05) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
+        // outer-mid: bright highlight
+        createElement('stop', { key: 's3', offset: `${((outerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#ffffff', 'stop-opacity': '0.30' }),
+        // outer edge: shadow
+        createElement('stop', { key: 's4', offset: `${((outerRadius + arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0.15' }),
+      ),
     )] : []),
     ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
     ...bgArc,

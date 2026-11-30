@@ -679,7 +679,7 @@ function SelectDemo() {
     { value: "cherry", label: "Cherry" },
     { value: "date", label: "Date" },
   ]);
-  return createElement(Select, {
+  return createElement("div", { style: { minHeight: "160px" } }, createElement(Select, {
     value,
     onChange: (v: string | string[]) => setValue(v as string),
     label: "Fruit",
@@ -693,7 +693,7 @@ function SelectDemo() {
         { value: newValue.toLowerCase(), label: newValue },
       ]);
     },
-  });
+  }));
 }
 
 function SliderDemo() {
@@ -1124,11 +1124,11 @@ function ScatterPlotDemo() {
 
 function ColorPickerDemo() {
   const [color, setColor] = useState("#3b82f6");
-  return createElement(ColorPicker, {
+  return createElement("div", { style: { minHeight: "120px" } }, createElement(ColorPicker, {
     value: color,
     onChange: setColor,
     label: "Pick a color",
-  });
+  }));
 }
 
 function DatePickerDemo() {

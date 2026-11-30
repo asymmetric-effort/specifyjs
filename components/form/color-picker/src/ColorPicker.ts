@@ -9,6 +9,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useCallback, useMemo, useRef, useEffect, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface ColorPickerProps {
   /** Current color value as hex string (e.g. '#ff0000') */
@@ -59,6 +60,9 @@ export function ColorPicker(props: ColorPickerProps) {
     disabled = false,
     label,
   } = props;
+
+  const vizTheme = useVizTheme();
+  const isCrisp = vizTheme.lineCap === 'butt';
 
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState(value);
@@ -116,6 +120,16 @@ export function ColorPicker(props: ColorPickerProps) {
     cursor: disabled ? 'not-allowed' : 'pointer',
     flexShrink: '0',
   };
+
+  // Crisp: outset swatch with no border, Partition-style gradients
+  if (isCrisp) {
+    swatchTriggerStyle.border = 'none';
+    swatchTriggerStyle.backgroundImage = [
+      'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 8%, transparent 92%, rgba(0,0,0,0.12) 100%)',
+      'linear-gradient(to right, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 6%, transparent 94%, rgba(0,0,0,0.08) 100%)',
+    ].join(', ');
+    swatchTriggerStyle.boxShadow = '0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.1)';
+  }
 
   const triggerContainerStyle: Record<string, string> = {
     display: 'flex',

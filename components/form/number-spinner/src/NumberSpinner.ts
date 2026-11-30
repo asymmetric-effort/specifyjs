@@ -11,6 +11,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { useVizTheme } from '../../../viz/theme/src/index';
 
 export interface NumberSpinnerProps {
   /** Current numeric value */
@@ -52,6 +53,9 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     label,
     error,
   } = props;
+
+  const theme = useVizTheme();
+  const isCrisp = theme.lineCap === 'butt';
 
   const [focused, setFocused] = useState(false);
 
@@ -115,22 +119,32 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     ...(focused && !error ? { boxShadow: '0 0 0 3px #3b82f622' } : {}),
   };
 
-  const btnStyle = (isEnabled: boolean): Record<string, string> => ({
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '36px',
-    backgroundColor: 'var(--color-bg-subtle, #f9fafb)',
-    border: 'none',
-    cursor: disabled || !isEnabled ? 'not-allowed' : 'pointer',
-    color: disabled || !isEnabled ? '#d1d5db' : 'var(--color-text, #374151)',
-    fontSize: 'inherit',
-    fontWeight: '600',
-    userSelect: 'none',
-    transition: 'background-color 0.1s',
-    borderRight: 'none',
-    borderLeft: 'none',
-  });
+  const btnStyle = (isEnabled: boolean): Record<string, string> => {
+    const s: Record<string, string> = {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '36px',
+      backgroundColor: 'var(--color-bg-subtle, #f9fafb)',
+      border: 'none',
+      cursor: disabled || !isEnabled ? 'not-allowed' : 'pointer',
+      color: disabled || !isEnabled ? '#d1d5db' : 'var(--color-text, #374151)',
+      fontSize: 'inherit',
+      fontWeight: '600',
+      userSelect: 'none',
+      transition: 'background-color 0.1s',
+      borderRight: 'none',
+      borderLeft: 'none',
+    };
+    // Crisp: outset 3D buttons with Partition-style gradients
+    if (isCrisp) {
+      s.backgroundImage = [
+        'linear-gradient(to bottom, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.08) 8%, transparent 92%, rgba(0,0,0,0.12) 100%)',
+        'linear-gradient(to right, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 6%, transparent 94%, rgba(0,0,0,0.08) 100%)',
+      ].join(', ');
+    }
+    return s;
+  };
 
   const inputStyle: Record<string, string> = {
     flex: '1',
@@ -146,6 +160,12 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     color: 'var(--color-text, #1f2937)',
     padding: '4px 2px',
   };
+
+  // Crisp: inset middle field with slightly darker background
+  if (isCrisp) {
+    inputStyle.boxShadow = 'inset 0 1px 3px rgba(0,0,0,0.2), inset 0 1px 1px rgba(0,0,0,0.15)';
+    inputStyle.backgroundColor = 'var(--color-bg-inset, #f5f5f5)';
+  }
 
   const affixStyle: Record<string, string> = {
     display: 'flex',

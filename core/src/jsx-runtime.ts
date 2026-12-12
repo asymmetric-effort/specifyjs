@@ -6,7 +6,8 @@
 
 import { createElement } from './core/create-element';
 import { Fragment } from './core/fragment';
-import type { Props, Key, ComponentType, SpecElement } from './shared/types';
+import type { Props, Key, ComponentType, SpecElement, SpecNode } from './shared/types';
+import type { IntrinsicElements as _IntrinsicElements } from './jsx-types';
 
 export { Fragment };
 
@@ -22,3 +23,21 @@ export function jsx<P extends Props>(
 }
 
 export { jsx as jsxs };
+
+// ---------------------------------------------------------------------------
+// JSX namespace — required by TypeScript for .tsx type checking
+// with "jsx": "react-jsx" and "jsxImportSource": "@asymmetric-effort/specifyjs"
+// ---------------------------------------------------------------------------
+
+export namespace JSX {
+  export type Element = SpecElement;
+  export type ElementType = ComponentType | keyof _IntrinsicElements;
+  export interface ElementChildrenAttribute {
+    children: object;
+  }
+  export interface IntrinsicAttributes {
+    key?: Key;
+  }
+  export interface IntrinsicElements extends _IntrinsicElements {}
+  export type ElementClass = { render(): SpecNode };
+}

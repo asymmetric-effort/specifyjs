@@ -416,7 +416,7 @@ export function Select(props: SelectProps) {
     },
     createElement(
       'span',
-      { style: { flex: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: displayText ? '#1f2937' : '#9ca3af' } },
+      { style: { flex: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: displayText ? cssVar('text') : cssVar('textMuted') } },
       displayText || placeholder,
     ),
     createElement(
@@ -435,7 +435,7 @@ export function Select(props: SelectProps) {
                   handleClear(e);
                 }
               },
-              style: { cursor: 'pointer', color: '#9ca3af', fontSize: '14px', lineHeight: '1' },
+              style: { cursor: 'pointer', color: cssVar('textMuted'), fontSize: '14px', lineHeight: '1' },
               role: 'button',
               tabIndex: 0,
               'aria-label': 'Clear selection',
@@ -461,7 +461,7 @@ export function Select(props: SelectProps) {
           boxSizing: 'border-box',
           padding: '8px 12px',
           border: 'none',
-          borderBottom: '1px solid #e5e7eb',
+          borderBottom: `1px solid ${cssVar('border')}`,
           outline: 'none',
           fontSize: '14px',
         },

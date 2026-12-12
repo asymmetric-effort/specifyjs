@@ -10,6 +10,7 @@ import { createElement } from 'specifyjs';
 import { useState, useRef, useCallback, useEffect, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface SliderMark {
   value: number;
@@ -170,7 +171,7 @@ export function Slider(props: SliderProps) {
     position: 'relative',
     width: '100%',
     height: '6px',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: cssVar('border'),
     borderRadius: '3px',
     cursor: disabled ? 'not-allowed' : 'pointer',
   };
@@ -195,7 +196,7 @@ export function Slider(props: SliderProps) {
     left: `${fillLeft}%`,
     width: `${fillRight - fillLeft}%`,
     height: '100%',
-    backgroundColor: disabled ? '#9ca3af' : '#3b82f6',
+    backgroundColor: disabled ? cssVar('textMuted') : cssVar('primary'),
     borderRadius: '3px',
   };
 
@@ -227,8 +228,8 @@ export function Slider(props: SliderProps) {
       width: '18px',
       height: '18px',
       borderRadius: '50%',
-      backgroundColor: '#ffffff',
-      border: `2px solid ${disabled ? '#9ca3af' : '#3b82f6'}`,
+      backgroundColor: cssVar('surface'),
+      border: `2px solid ${disabled ? cssVar('textMuted') : cssVar('primary')}`,
       cursor: disabled ? 'not-allowed' : 'grab',
       boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
       zIndex: '2',
@@ -245,8 +246,8 @@ export function Slider(props: SliderProps) {
       bottom: '24px',
       left: '50%',
       transform: 'translateX(-50%)',
-      backgroundColor: '#1f2937',
-      color: '#ffffff',
+      backgroundColor: cssVar('text'),
+      color: cssVar('surface'),
       padding: '2px 6px',
       borderRadius: '4px',
       fontSize: '11px',
@@ -285,7 +286,7 @@ export function Slider(props: SliderProps) {
             left: `${toPercent(v)}%`,
             width: '1px',
             height: '6px',
-            backgroundColor: '#d1d5db',
+            backgroundColor: cssVar('border'),
             transform: 'translateX(-50%)',
           },
         }),
@@ -307,7 +308,7 @@ export function Slider(props: SliderProps) {
               left: `${toPercent(mark.value)}%`,
               transform: 'translateX(-50%)',
               fontSize: '11px',
-              color: '#6b7280',
+              color: cssVar('textMuted'),
               whiteSpace: 'nowrap',
             },
           },

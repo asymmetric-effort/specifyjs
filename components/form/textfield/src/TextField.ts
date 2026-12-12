@@ -9,6 +9,7 @@ import { createElement } from 'specifyjs';
 import { useState, useCallback, useRef, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 import type { FormFieldWrapperStyle, InputBaseStyle } from '../../wrapper/src/FormFieldWrapper';
 
 export interface TextFieldProps {
@@ -133,11 +134,11 @@ export function TextField(props: TextFieldProps) {
           },
         },
         props.prefix
-          ? createElement('span', { style: { paddingLeft: '10px', color: '#9ca3af', flexShrink: '0' } }, props.prefix)
+          ? createElement('span', { style: { paddingLeft: '10px', color: cssVar('textMuted'), flexShrink: '0' } }, props.prefix)
           : null,
         inputEl,
         props.suffix
-          ? createElement('span', { style: { paddingRight: '10px', color: '#9ca3af', flexShrink: '0' } }, props.suffix)
+          ? createElement('span', { style: { paddingRight: '10px', color: cssVar('textMuted'), flexShrink: '0' } }, props.suffix)
           : null,
       )
     : inputEl;

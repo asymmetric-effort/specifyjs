@@ -246,12 +246,12 @@ export function ContainerComponent(props: ContainerComponentProps) {
     top: `${container.position.y}px`,
     width: `${container.size.width}px`,
     height: `${container.size.height}px`,
-    backgroundColor: highlighted ? cssVar("selection") : "#ffffff",
+    backgroundColor: highlighted ? cssVar("selection") : cssVar("surface"),
     border: highlighted
-      ? "2px dashed #3b82f6"
+      ? `2px dashed ${cssVar("primary")}`
       : selected
-        ? "2px solid #3b82f6"
-        : "2px solid #d1d5db",
+        ? `2px solid ${cssVar("primary")}`
+        : `2px solid ${cssVar("border")}`,
     borderRadius: "8px",
     boxShadow: isHighlightedOrDragOver
       ? "0 0 0 3px rgba(59,130,246,0.3), 0 4px 16px rgba(0,0,0,0.1)"
@@ -267,7 +267,7 @@ export function ContainerComponent(props: ContainerComponentProps) {
 
   const titleBarStyle: Record<string, string> = {
     padding: "6px 12px",
-    borderBottom: "1px solid #e5e7eb",
+    borderBottom: `1px solid ${cssVar("border")}`,
     backgroundColor: cssVar("surfaceSunken"),
     cursor: "grab",
     userSelect: "none",
@@ -334,7 +334,7 @@ export function ContainerComponent(props: ContainerComponentProps) {
               border: "none",
               backgroundColor: "transparent",
               cursor: "pointer",
-              color: "#94a3b8",
+              color: cssVar("textMuted"),
               fontSize: "12px",
               padding: "0 2px",
               lineHeight: "1",
@@ -352,7 +352,7 @@ export function ContainerComponent(props: ContainerComponentProps) {
               border: "none",
               backgroundColor: "transparent",
               cursor: "pointer",
-              color: "#94a3b8",
+              color: cssVar("textMuted"),
               fontSize: "14px",
               padding: "0 2px",
               lineHeight: "1",

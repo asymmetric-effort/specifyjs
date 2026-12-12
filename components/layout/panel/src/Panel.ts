@@ -99,7 +99,7 @@ export function Panel(props: PanelProps) {
       backgroundColor: cssVar("surface"),
     };
     if (bordered) {
-      s.border = "1px solid #e5e7eb";
+      s.border = `1px solid ${cssVar("border")}`;
     }
     s.boxShadow = SHADOW[shadowLevel] ?? SHADOW.none;
     return { ...s, ...(props.style ?? {}) };
@@ -122,7 +122,7 @@ export function Panel(props: PanelProps) {
     height: "0",
     borderLeft: "5px solid transparent",
     borderRight: "5px solid transparent",
-    borderTop: "6px solid #6b7280",
+    borderTop: `6px solid ${cssVar("textMuted")}`,
     transition: "transform 0.2s",
     transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
     marginRight: "8px",

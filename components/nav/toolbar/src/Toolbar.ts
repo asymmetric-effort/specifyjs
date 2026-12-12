@@ -118,14 +118,14 @@ function ToolbarButton(props: {
     fontSize: s.fontSize,
     fontFamily: "inherit",
     border:
-      variant === "raised" ? "1px solid #d1d5db" : "1px solid transparent",
+      variant === "raised" ? `1px solid ${cssVar("border")}` : "1px solid transparent",
     borderRadius: "4px",
     backgroundColor: isActive
       ? "#e0e7ff"
       : !isDisabled && hover
         ? cssVar("hover")
         : variant === "raised"
-          ? "#ffffff"
+          ? cssVar("surface")
           : "transparent",
     color: isDisabled
       ? cssVar("textDisabled")
@@ -229,10 +229,10 @@ export function Toolbar(props: ToolbarProps) {
       ariaLabel: "Toolbar",
       keyboardNav: true,
       styling: {
-        border: variant === "raised" ? "1px solid #e5e7eb" : "none",
+        border: variant === "raised" ? `1px solid ${cssVar("border")}` : "none",
         borderRadius: variant === "raised" ? "8px" : "0",
         padding: "4px",
-        backgroundColor: variant === "raised" ? "#ffffff" : "transparent",
+        backgroundColor: variant === "raised" ? cssVar("surface") : "transparent",
         boxShadow:
           variant === "raised" ? "0 1px 3px rgba(0,0,0,0.1)" : undefined,
         custom: { gap: "2px", alignItems: "center" },

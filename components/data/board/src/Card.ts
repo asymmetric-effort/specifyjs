@@ -229,7 +229,7 @@ export function CardComponent(props: CardComponentProps) {
   } | null>(null);
 
   const priorityColor = card.priority
-    ? PRIORITY_COLORS[card.priority] || "#94a3b8"
+    ? PRIORITY_COLORS[card.priority] || cssVar("textMuted")
     : "transparent";
 
   // -----------------------------------------------------------------------
@@ -536,7 +536,7 @@ export function CardComponent(props: CardComponentProps) {
             color: "#555555",
             lineHeight: "1.4",
             flex: "1",
-            border: "1px solid #3b82f6",
+            border: `1px solid ${cssVar("primary")}`,
             borderRadius: "3px",
             padding: "2px 4px",
             resize: "none",
@@ -595,7 +595,7 @@ export function CardComponent(props: CardComponentProps) {
     borderRadius: isProjectPill ? "999px" : "6px",
     borderLeft: `4px solid ${priorityColor}`,
     boxShadow: selected
-      ? "0 0 0 2px #3b82f6, 0 4px 12px rgba(0,0,0,0.15)"
+      ? `0 0 0 2px ${cssVar("primary")}, 0 4px 12px rgba(0,0,0,0.15)`
       : "0 2px 8px rgba(0,0,0,0.1)",
     cursor: "grab",
     userSelect: "none",
@@ -677,7 +677,7 @@ export function CardComponent(props: CardComponentProps) {
     height: `${anchorSize}px`,
     borderRadius: "50%",
     backgroundColor: cssVar("primary"),
-    border: "2px solid #fff",
+    border: `2px solid ${cssVar("surface")}`,
     boxSizing: "border-box",
     cursor: "crosshair",
     display: hovered ? "block" : "none",
@@ -825,7 +825,7 @@ export function CardComponent(props: CardComponentProps) {
     left: "100%",
     top: "0",
     backgroundColor: cssVar("surface"),
-    border: "1px solid #d1d5db",
+    border: `1px solid ${cssVar("border")}`,
     borderRadius: "6px",
     boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
     padding: "4px 0",
@@ -842,7 +842,7 @@ export function CardComponent(props: CardComponentProps) {
             left: `${contextMenu.x}px`,
             top: `${contextMenu.y}px`,
             backgroundColor: cssVar("surface"),
-            border: "1px solid #d1d5db",
+            border: `1px solid ${cssVar("border")}`,
             borderRadius: "6px",
             boxShadow: "0 4px 16px rgba(0,0,0,0.15)",
             padding: "4px 0",
@@ -994,7 +994,7 @@ export function CardComponent(props: CardComponentProps) {
           },
           style: {
             ...titleStyle,
-            border: "1px solid #3b82f6",
+            border: `1px solid ${cssVar("primary")}`,
             borderRadius: "3px",
             padding: "1px 4px",
             outline: "none",

@@ -133,12 +133,12 @@ export function Tabs(props: TabsProps) {
     flexDirection: isVertical ? "column" : "row",
     gap: variant === "pill" ? "4px" : "0",
     ...(variant === "line" && !isVertical
-      ? { borderBottom: "2px solid #e5e7eb" }
+      ? { borderBottom: `2px solid ${cssVar("border")}` }
       : {}),
     ...(variant === "line" && isVertical
       ? {
-          borderRight: position === "left" ? "2px solid #e5e7eb" : "none",
-          borderLeft: position === "right" ? "2px solid #e5e7eb" : "none",
+          borderRight: position === "left" ? `2px solid ${cssVar("border")}` : "none",
+          borderLeft: position === "right" ? `2px solid ${cssVar("border")}` : "none",
         }
       : {}),
     ...(variant === "card" ? { backgroundColor: cssVar("surfaceSunken") } : {}),
@@ -178,28 +178,28 @@ export function Tabs(props: TabsProps) {
     if (variant === "line") {
       if (!isVertical) {
         btnStyle.borderBottom = isActive
-          ? "2px solid #3b82f6"
+          ? `2px solid ${cssVar("primary")}`
           : "2px solid transparent";
         btnStyle.marginBottom = "-2px";
       } else {
         if (position === "left") {
           btnStyle.borderRight = isActive
-            ? "2px solid #3b82f6"
+            ? `2px solid ${cssVar("primary")}`
             : "2px solid transparent";
           btnStyle.marginRight = "-2px";
         } else {
           btnStyle.borderLeft = isActive
-            ? "2px solid #3b82f6"
+            ? `2px solid ${cssVar("primary")}`
             : "2px solid transparent";
           btnStyle.marginLeft = "-2px";
         }
       }
     } else if (variant === "card") {
-      btnStyle.backgroundColor = isActive ? "#ffffff" : "transparent";
+      btnStyle.backgroundColor = isActive ? cssVar("surface") : "transparent";
       btnStyle.borderRadius = "6px 6px 0 0";
       if (isActive) {
-        btnStyle.border = "1px solid #e5e7eb";
-        btnStyle.borderBottom = "1px solid #ffffff";
+        btnStyle.border = `1px solid ${cssVar("border")}`;
+        btnStyle.borderBottom = `1px solid ${cssVar("surface")}`;
       }
     } else if (variant === "pill") {
       btnStyle.borderRadius = "9999px";

@@ -80,7 +80,7 @@ export function Card(props: CardProps) {
     };
 
     if (bordered) {
-      s.border = "1px solid #e5e7eb";
+      s.border = `1px solid ${cssVar("border")}`;
     }
 
     s.boxShadow = SHADOW_MAP[shadowLevel] ?? SHADOW_MAP.sm;
@@ -109,7 +109,7 @@ export function Card(props: CardProps) {
   const footerStyle: Record<string, string> = {
     padding,
     paddingTop: "0",
-    borderTop: "1px solid #f3f4f6",
+    borderTop: `1px solid ${cssVar("hover")}`,
     paddingBottom: padding,
     marginTop: "auto",
   };

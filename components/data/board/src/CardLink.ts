@@ -122,7 +122,7 @@ export function CardLinkOverlay(props: CardLinkOverlayProps) {
     const isSelected = link.link_id === selectedLinkId;
     const strokeColor = isSelected
       ? cssVar("primary")
-      : link.color || "#94a3b8";
+      : link.color || cssVar("textMuted");
 
     // Compute quadratic bezier control point (perpendicular offset)
     const dx = to.x - from.x;
@@ -225,7 +225,7 @@ export function CardLinkOverlay(props: CardLinkOverlayProps) {
       },
       createElement("path", {
         d: "M 0 0 L 10 5 L 0 10 z",
-        fill: "#94a3b8",
+        fill: cssVar("textMuted"),
       }),
     ),
   );

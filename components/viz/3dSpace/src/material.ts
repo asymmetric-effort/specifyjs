@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Color, Texture } from './types';
+import type { Color, Texture } from "./types";
 
 /** Material definition for a scene object. */
 export interface Material {
@@ -11,7 +11,10 @@ export interface Material {
 }
 
 /** Create a default material with the given color. */
-export function createMaterial(color: Color, options?: { texture?: Texture; wireframe?: boolean }): Material {
+export function createMaterial(
+  color: Color,
+  options?: { texture?: Texture; wireframe?: boolean },
+): Material {
   return {
     color,
     texture: options?.texture,

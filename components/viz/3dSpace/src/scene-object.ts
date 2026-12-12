@@ -1,13 +1,13 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { Mat4, Quaternion } from './types';
-import type { Mesh } from './mesh';
-import type { Material } from './material';
+import type { Vec3 } from "../../../math/src/vec";
+import type { Mat4, Quaternion } from "./types";
+import type { Mesh } from "./mesh";
+import type { Material } from "./material";
 
 /** How the mesh should be drawn by the render pipeline. */
-export type RenderMode = 'triangles' | 'lines';
+export type RenderMode = "triangles" | "lines";
 
 /**
  * Base scene object that consumers can extend.
@@ -40,7 +40,7 @@ export class SceneObject {
     this.children = [];
     this.parent = null;
     this.renderOrder = 0;
-    this.renderMode = 'triangles';
+    this.renderMode = "triangles";
     this.visible = true;
   }
 
@@ -85,7 +85,11 @@ export class SceneObject {
     // Process from root (end of chain) down to this node (start of chain)
     for (let i = chain.length - 1; i >= 0; i--) {
       const node = chain[i]!;
-      const local = composeLocalMatrix(node.position, node.rotation, node.scale);
+      const local = composeLocalMatrix(
+        node.position,
+        node.rotation,
+        node.scale,
+      );
       multiplyMat4InPlace(result, local);
     }
 

@@ -8,8 +8,8 @@
  * alignment props. Use FlexItem for per-child flex control.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -17,9 +17,9 @@ import { useMemo } from 'specifyjs/hooks';
 
 export interface FlexContainerProps {
   /** flex-direction (default: 'row') */
-  direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
+  direction?: "row" | "row-reverse" | "column" | "column-reverse";
   /** flex-wrap (default: 'nowrap') */
-  wrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
+  wrap?: "nowrap" | "wrap" | "wrap-reverse";
   /** Gap between items (CSS value) */
   gap?: string;
   /** CSS align-items */
@@ -64,7 +64,7 @@ export interface FlexItemProps {
 export function FlexContainer(props: FlexContainerProps) {
   const flexStyle = useMemo<Record<string, string>>(() => {
     const s: Record<string, string> = {
-      display: props.inline ? 'inline-flex' : 'flex',
+      display: props.inline ? "inline-flex" : "flex",
     };
 
     if (props.direction) {
@@ -84,12 +84,20 @@ export function FlexContainer(props: FlexContainerProps) {
     }
 
     return { ...s, ...(props.style ?? {}) };
-  }, [props.direction, props.wrap, props.gap, props.alignItems, props.justifyContent, props.inline, props.style]);
+  }, [
+    props.direction,
+    props.wrap,
+    props.gap,
+    props.alignItems,
+    props.justifyContent,
+    props.inline,
+    props.style,
+  ]);
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `flex-container ${props.className ?? ''}`.trim(),
+      className: `flex-container ${props.className ?? ""}`.trim(),
       style: flexStyle,
     },
     props.children,
@@ -120,12 +128,20 @@ export function FlexItem(props: FlexItemProps) {
     }
 
     return { ...s, ...(props.style ?? {}) };
-  }, [props.flex, props.grow, props.shrink, props.basis, props.alignSelf, props.order, props.style]);
+  }, [
+    props.flex,
+    props.grow,
+    props.shrink,
+    props.basis,
+    props.alignSelf,
+    props.order,
+    props.style,
+  ]);
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `flex-item ${props.className ?? ''}`.trim(),
+      className: `flex-item ${props.className ?? ""}`.trim(),
       style: itemStyle,
     },
     props.children,

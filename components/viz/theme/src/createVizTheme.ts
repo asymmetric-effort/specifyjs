@@ -6,21 +6,24 @@
  * onto a built-in base theme.
  */
 
-import type { VizTheme } from './VizTheme.types';
-import { getVizTheme } from './getVizTheme';
-import { deepFreeze } from './freeze';
+import type { VizTheme } from "./VizTheme.types";
+import { getVizTheme } from "./getVizTheme";
+import { deepFreeze } from "./freeze";
 
 /** Recursively merge source into target, returning a new object. */
-function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial<T>): T {
+function deepMerge<T extends Record<string, unknown>>(
+  target: T,
+  source: Partial<T>,
+): T {
   const result = { ...target };
   for (const key of Object.keys(source) as Array<keyof T>) {
     const srcVal = source[key];
     const tgtVal = target[key];
     if (
-      typeof srcVal === 'object' &&
+      typeof srcVal === "object" &&
       srcVal !== null &&
       !Array.isArray(srcVal) &&
-      typeof tgtVal === 'object' &&
+      typeof tgtVal === "object" &&
       tgtVal !== null &&
       !Array.isArray(tgtVal)
     ) {
@@ -51,7 +54,7 @@ function deepMerge<T extends Record<string, unknown>>(target: T, source: Partial
  * ```
  */
 export function createVizTheme(
-  base: 'casual' | 'crisp',
+  base: "casual" | "crisp",
   overrides: Partial<VizTheme>,
 ): VizTheme {
   const baseTheme = getVizTheme(base);

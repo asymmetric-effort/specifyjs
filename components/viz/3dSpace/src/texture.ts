@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Texture, Color } from './types';
+import type { Texture, Color } from "./types";
 
 /**
  * Create a solid color texture (single color everywhere).
@@ -80,8 +80,8 @@ export function noiseTexture(
     width: resolution * 16,
     height: resolution * 16,
     sample: (u: number, v: number) => {
-      const fx = ((u % 1) + 1) % 1 * resolution;
-      const fy = ((v % 1) + 1) % 1 * resolution;
+      const fx = (((u % 1) + 1) % 1) * resolution;
+      const fy = (((v % 1) + 1) % 1) * resolution;
       const ix = Math.floor(fx);
       const iy = Math.floor(fy);
       const dx = fx - ix;
@@ -91,9 +91,12 @@ export function noiseTexture(
       const v00 = grid[iy % (resolution + 1)]![ix % (resolution + 1)]!;
       const v10 = grid[iy % (resolution + 1)]![(ix + 1) % (resolution + 1)]!;
       const v01 = grid[(iy + 1) % (resolution + 1)]![ix % (resolution + 1)]!;
-      const v11 = grid[(iy + 1) % (resolution + 1)]![(ix + 1) % (resolution + 1)]!;
+      const v11 =
+        grid[(iy + 1) % (resolution + 1)]![(ix + 1) % (resolution + 1)]!;
 
-      const t = (v00 * (1 - dx) + v10 * dx) * (1 - dy) + (v01 * (1 - dx) + v11 * dx) * dy;
+      const t =
+        (v00 * (1 - dx) + v10 * dx) * (1 - dy) +
+        (v01 * (1 - dx) + v11 * dx) * dy;
 
       return {
         r: baseColor.r + (noiseColor.r - baseColor.r) * t,

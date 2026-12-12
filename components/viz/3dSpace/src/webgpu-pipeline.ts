@@ -7,14 +7,14 @@
  * Provides depth buffer via GPUTexture for correct occlusion.
  */
 
-import type { RenderPipeline } from './render-pipeline';
-import type { SceneGraph } from './scene-graph';
-import type { Camera } from './camera';
-import type { Viewport } from './viewport';
-import type { LightingModel } from './lighting-model';
-import type { Light } from './light';
-import type { SceneObject } from './scene-object';
-import { mat4Multiply } from '../../../math/src/mat4';
+import type { RenderPipeline } from "./render-pipeline";
+import type { SceneGraph } from "./scene-graph";
+import type { Camera } from "./camera";
+import type { Viewport } from "./viewport";
+import type { LightingModel } from "./lighting-model";
+import type { Light } from "./light";
+import type { SceneObject } from "./scene-object";
+import { mat4Multiply } from "../../../math/src/mat4";
 
 // ---- WGSL Shaders ─────────────────────────────────────────────────────
 
@@ -76,7 +76,7 @@ const UNIFORM_SIZE = 96;
 // ---- Pipeline ─────────────────────────────────────────────────────────
 
 export class WebGPUPipeline implements RenderPipeline {
-  readonly name = 'webgpu';
+  readonly name = "webgpu";
 
   private device: GPUDevice | null = null;
   private context: GPUCanvasContext | null = null;
@@ -99,62 +99,78 @@ export class WebGPUPipeline implements RenderPipeline {
     this._canvas = canvas;
 
     const gpu = (navigator as any).gpu as GPU | undefined;
-    if (!gpu) throw new Error('WebGPU not available');
+    if (!gpu) throw new Error("WebGPU not available");
 
     const adapter = await gpu.requestAdapter();
-    if (!adapter) throw new Error('No WebGPU adapter found');
+    if (!adapter) throw new Error("No WebGPU adapter found");
 
     this.device = await adapter.requestDevice();
 
-    this.context = canvas.getContext('webgpu') as GPUCanvasContext | null;
-    if (!this.context) throw new Error('Could not get WebGPU canvas context');
+    this.context = canvas.getContext("webgpu") as GPUCanvasContext | null;
+    if (!this.context) throw new Error("Could not get WebGPU canvas context");
 
     const format = gpu.getPreferredCanvasFormat();
     this.context.configure({
       device: this.device,
       format,
-      alphaMode: 'premultiplied',
+      alphaMode: "premultiplied",
     });
 
     // Create render pipeline
-    const vertexModule = this.device.createShaderModule({ code: VERTEX_SHADER });
-    const fragmentModule = this.device.createShaderModule({ code: FRAGMENT_SHADER });
+    const vertexModule = this.device.createShaderModule({
+      code: VERTEX_SHADER,
+    });
+    const fragmentModule = this.device.createShaderModule({
+      code: FRAGMENT_SHADER,
+    });
 
     this.pipeline = this.device.createRenderPipeline({
-      layout: 'auto',
+      layout: "auto",
       vertex: {
         module: vertexModule,
-        entryPoint: 'main',
+        entryPoint: "main",
         buffers: [
           {
             // Position
             arrayStride: 12,
-            attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' as GPUVertexFormat }],
+            attributes: [
+              {
+                shaderLocation: 0,
+                offset: 0,
+                format: "float32x3" as GPUVertexFormat,
+              },
+            ],
           },
           {
             // Normals
             arrayStride: 12,
-            attributes: [{ shaderLocation: 1, offset: 0, format: 'float32x3' as GPUVertexFormat }],
+            attributes: [
+              {
+                shaderLocation: 1,
+                offset: 0,
+                format: "float32x3" as GPUVertexFormat,
+              },
+            ],
           },
         ],
       },
       fragment: {
         module: fragmentModule,
-        entryPoint: 'main',
+        entryPoint: "main",
         targets: [{ format }],
       },
-      primitive: { topology: 'triangle-list', cullMode: 'back' },
+      primitive: { topology: "triangle-list", cullMode: "back" },
       depthStencil: {
-        format: 'depth24plus',
+        format: "depth24plus",
         depthWriteEnabled: true,
-        depthCompare: 'less',
+        depthCompare: "less",
       },
     });
 
     // Create depth texture
     this.depthTexture = this.device.createTexture({
       size: { width: canvas.width, height: canvas.height },
-      format: 'depth24plus',
+      format: "depth24plus",
       usage: GPUTextureUsage.RENDER_ATTACHMENT,
     });
 
@@ -165,18 +181,18 @@ export class WebGPUPipeline implements RenderPipeline {
     });
 
     // Create label overlay canvas
-    this.overlayCanvas = document.createElement('canvas');
+    this.overlayCanvas = document.createElement("canvas");
     this.overlayCanvas.width = canvas.width;
     this.overlayCanvas.height = canvas.height;
-    this.overlayCanvas.style.position = 'absolute';
-    this.overlayCanvas.style.top = '0';
-    this.overlayCanvas.style.left = '0';
-    this.overlayCanvas.style.pointerEvents = 'none';
+    this.overlayCanvas.style.position = "absolute";
+    this.overlayCanvas.style.top = "0";
+    this.overlayCanvas.style.left = "0";
+    this.overlayCanvas.style.pointerEvents = "none";
     if (canvas.parentElement) {
-      canvas.parentElement.style.position = 'relative';
+      canvas.parentElement.style.position = "relative";
       canvas.parentElement.appendChild(this.overlayCanvas);
     }
-    this.overlayCtx = this.overlayCanvas.getContext('2d');
+    this.overlayCtx = this.overlayCanvas.getContext("2d");
   }
 
   dispose(): void {
@@ -205,7 +221,8 @@ export class WebGPUPipeline implements RenderPipeline {
     const pipeline = this.pipeline;
     const depthTexture = this.depthTexture;
     const uniformBuffer = this.uniformBuffer;
-    if (!device || !context || !pipeline || !depthTexture || !uniformBuffer) return;
+    if (!device || !context || !pipeline || !depthTexture || !uniformBuffer)
+      return;
 
     const viewMat = camera.getViewMatrix();
     const projMat = camera.getProjectionMatrix();
@@ -217,17 +234,19 @@ export class WebGPUPipeline implements RenderPipeline {
     const textureView = context.getCurrentTexture().createView();
 
     const renderPass = commandEncoder.beginRenderPass({
-      colorAttachments: [{
-        view: textureView,
-        clearValue: { r: cc.r, g: cc.g, b: cc.b, a: cc.a },
-        loadOp: 'clear' as GPULoadOp,
-        storeOp: 'store' as GPUStoreOp,
-      }],
+      colorAttachments: [
+        {
+          view: textureView,
+          clearValue: { r: cc.r, g: cc.g, b: cc.b, a: cc.a },
+          loadOp: "clear" as GPULoadOp,
+          storeOp: "store" as GPUStoreOp,
+        },
+      ],
       depthStencilAttachment: {
         view: depthTexture.createView(),
         depthClearValue: 1.0,
-        depthLoadOp: 'clear' as GPULoadOp,
-        depthStoreOp: 'store' as GPUStoreOp,
+        depthLoadOp: "clear" as GPULoadOp,
+        depthStoreOp: "store" as GPUStoreOp,
       },
     });
 
@@ -237,9 +256,8 @@ export class WebGPUPipeline implements RenderPipeline {
 
     // Default light direction
     const defaultLightDir = { x: 0.5, y: 1.0, z: 0.3 };
-    const lightDir = lights && lights.length > 0
-      ? lights[0]!.position
-      : defaultLightDir;
+    const lightDir =
+      lights && lights.length > 0 ? lights[0]!.position : defaultLightDir;
 
     // Clear label overlay
     const overlayCtx = this.overlayCtx;
@@ -251,7 +269,14 @@ export class WebGPUPipeline implements RenderPipeline {
     for (const obj of objects) {
       // Handle label objects (no mesh)
       if (obj.label && !obj.mesh && obj.material && overlayCtx && canvas) {
-        this.renderLabel(obj, viewProj, viewport, overlayCtx, canvas.width, canvas.height);
+        this.renderLabel(
+          obj,
+          viewProj,
+          viewport,
+          overlayCtx,
+          canvas.width,
+          canvas.height,
+        );
         continue;
       }
 
@@ -307,7 +332,7 @@ export class WebGPUPipeline implements RenderPipeline {
       renderPass.setBindGroup(0, bindGroup);
       renderPass.setVertexBuffer(0, vertexBuffer);
       renderPass.setVertexBuffer(1, normalBuffer);
-      renderPass.setIndexBuffer(indexBuffer, 'uint32');
+      renderPass.setIndexBuffer(indexBuffer, "uint32");
       renderPass.drawIndexed(mesh.indexCount);
     }
 
@@ -329,9 +354,15 @@ export class WebGPUPipeline implements RenderPipeline {
     const wy = modelMat[13]!;
     const wz = modelMat[14]!;
 
-    const clipX = viewProj[0]! * wx + viewProj[4]! * wy + viewProj[8]! * wz + viewProj[12]!;
-    const clipY = viewProj[1]! * wx + viewProj[5]! * wy + viewProj[9]! * wz + viewProj[13]!;
-    const clipW = viewProj[3]! * wx + viewProj[7]! * wy + viewProj[11]! * wz + viewProj[15]!;
+    const clipX =
+      viewProj[0]! * wx + viewProj[4]! * wy + viewProj[8]! * wz + viewProj[12]!;
+    const clipY =
+      viewProj[1]! * wx + viewProj[5]! * wy + viewProj[9]! * wz + viewProj[13]!;
+    const clipW =
+      viewProj[3]! * wx +
+      viewProj[7]! * wy +
+      viewProj[11]! * wz +
+      viewProj[15]!;
     if (clipW <= 0) return;
 
     const ndcX = clipX / clipW;
@@ -344,9 +375,9 @@ export class WebGPUPipeline implements RenderPipeline {
     const g = (color.g * 255) | 0;
     const b = (color.b * 255) | 0;
 
-    ctx.font = '10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillStyle = `rgba(${r},${g},${b},${color.a})`;
     ctx.fillText(obj.label!, screenX, screenY);
   }

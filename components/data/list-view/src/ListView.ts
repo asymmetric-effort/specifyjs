@@ -6,8 +6,9 @@
  * selection, hover effects, and optional header/footer.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useCallback } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface ListViewProps {
   /** Array of items to render */
@@ -33,45 +34,46 @@ export interface ListViewProps {
 }
 
 const listStyle: Record<string, string> = {
-  listStyle: 'none',
-  margin: '0',
-  padding: '0',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  fontSize: '14px',
+  listStyle: "none",
+  margin: "0",
+  padding: "0",
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontSize: "14px",
 };
 
 const itemBaseStyle: Record<string, string> = {
-  padding: '10px 14px',
-  color: 'var(--color-text, #1f2937)',
+  padding: "10px 14px",
+  color: "var(--color-text, #1f2937)",
 };
 
 const dividerStyle: Record<string, string> = {
-  borderBottom: '1px solid var(--color-border, #e5e7eb)',
+  borderBottom: "1px solid var(--color-border, #e5e7eb)",
 };
 
 const hoverableStyle: Record<string, string> = {
-  cursor: 'pointer',
-  transition: 'background-color 0.15s ease',
+  cursor: "pointer",
+  transition: "background-color 0.15s ease",
 };
 
 const selectedStyle: Record<string, string> = {
-  backgroundColor: 'var(--color-bg-muted, #eff6ff)',
+  backgroundColor: "var(--color-bg-muted, #eff6ff)",
 };
 
 const emptyStyle: Record<string, string> = {
-  padding: '24px',
-  textAlign: 'center',
-  color: 'var(--color-text-muted, #9ca3af)',
-  fontSize: '14px',
+  padding: "24px",
+  textAlign: "center",
+  color: "var(--color-text-muted, #9ca3af)",
+  fontSize: "14px",
 };
 
 const sectionStyle: Record<string, string> = {
-  padding: '10px 14px',
-  borderBottom: '1px solid var(--color-border, #e5e7eb)',
-  backgroundColor: 'var(--color-bg-subtle, #f9fafb)',
-  fontWeight: '600',
-  fontSize: '13px',
-  color: 'var(--color-text-muted, #6b7280)',
+  padding: "10px 14px",
+  borderBottom: "1px solid var(--color-border, #e5e7eb)",
+  backgroundColor: "var(--color-bg-subtle, #f9fafb)",
+  fontWeight: "600",
+  fontSize: "13px",
+  color: "var(--color-text-muted, #6b7280)",
 };
 
 export function ListView(props: ListViewProps) {
@@ -83,17 +85,31 @@ export function ListView(props: ListViewProps) {
     hoverable = false,
     selectedIndex,
     onSelect,
-    emptyMessage = 'No items',
+    emptyMessage = "No items",
     header,
     footer,
   } = props;
 
   // Empty state
   if (items.length === 0) {
-    return createElement('div', null,
-      header ? createElement('div', { style: sectionStyle }, header) : null,
-      createElement('div', { style: emptyStyle }, emptyMessage),
-      footer ? createElement('div', { style: { ...sectionStyle, borderBottom: 'none', borderTop: '1px solid #e5e7eb' } }, footer) : null,
+    return createElement(
+      "div",
+      null,
+      header ? createElement("div", { style: sectionStyle }, header) : null,
+      createElement("div", { style: emptyStyle }, emptyMessage),
+      footer
+        ? createElement(
+            "div",
+            {
+              style: {
+                ...sectionStyle,
+                borderBottom: "none",
+                borderTop: `1px solid ${cssVar("border")}`,
+              },
+            },
+            footer,
+          )
+        : null,
     );
   }
 
@@ -113,30 +129,54 @@ export function ListView(props: ListViewProps) {
     };
 
     listItems.push(
-      createElement('li', {
-        key,
-        style,
-        onClick: onSelect ? () => onSelect(i) : undefined,
-        onKeyDown: onSelect ? (e: Event) => {
-          const k = (e as KeyboardEvent).key;
-          if (k === 'Enter' || k === ' ') {
-            e.preventDefault();
-            onSelect(i);
-          }
-        } : undefined,
-        role: onSelect ? 'option' : undefined,
-        tabIndex: onSelect ? 0 : undefined,
-        'aria-selected': onSelect ? String(isSelected) : undefined,
-      }, renderItem(item, i)),
+      createElement(
+        "li",
+        {
+          key,
+          style,
+          onClick: onSelect ? () => onSelect(i) : undefined,
+          onKeyDown: onSelect
+            ? (e: Event) => {
+                const k = (e as KeyboardEvent).key;
+                if (k === "Enter" || k === " ") {
+                  e.preventDefault();
+                  onSelect(i);
+                }
+              }
+            : undefined,
+          role: onSelect ? "option" : undefined,
+          tabIndex: onSelect ? 0 : undefined,
+          "aria-selected": onSelect ? String(isSelected) : undefined,
+        },
+        renderItem(item, i),
+      ),
     );
   }
 
-  return createElement('div', null,
-    header ? createElement('div', { style: sectionStyle }, header) : null,
-    createElement('ul', {
-      style: listStyle,
-      role: onSelect ? 'listbox' : 'list',
-    }, ...listItems),
-    footer ? createElement('div', { style: { ...sectionStyle, borderBottom: 'none', borderTop: '1px solid #e5e7eb' } }, footer) : null,
+  return createElement(
+    "div",
+    null,
+    header ? createElement("div", { style: sectionStyle }, header) : null,
+    createElement(
+      "ul",
+      {
+        style: listStyle,
+        role: onSelect ? "listbox" : "list",
+      },
+      ...listItems,
+    ),
+    footer
+      ? createElement(
+          "div",
+          {
+            style: {
+              ...sectionStyle,
+              borderBottom: "none",
+              borderTop: `1px solid ${cssVar("border")}`,
+            },
+          },
+          footer,
+        )
+      : null,
   );
 }

@@ -5,8 +5,9 @@
  * ContextMenu — Right-click context menu with nested submenus and keyboard navigation.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useEffect, useRef, useCallback } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useEffect, useRef, useCallback } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface ContextMenuItem {
   /** Display label */
@@ -56,31 +57,32 @@ function MenuList(props: {
 
     const handler = (e: Event) => {
       const ke = e as KeyboardEvent;
-      const actionableItems = items.map((item, i) => ({ item, i })).filter(
-        ({ item }) => !item.divider,
-      );
+      const actionableItems = items
+        .map((item, i) => ({ item, i }))
+        .filter(({ item }) => !item.divider);
 
-      if (ke.key === 'ArrowDown') {
+      if (ke.key === "ArrowDown") {
         ke.preventDefault();
         setActiveIndex((prev: number) => {
           const currentIdx = actionableItems.findIndex(({ i }) => i === prev);
           const nextIdx = (currentIdx + 1) % actionableItems.length;
           return actionableItems[nextIdx].i;
         });
-      } else if (ke.key === 'ArrowUp') {
+      } else if (ke.key === "ArrowUp") {
         ke.preventDefault();
         setActiveIndex((prev: number) => {
           const currentIdx = actionableItems.findIndex(({ i }) => i === prev);
-          const nextIdx = currentIdx <= 0 ? actionableItems.length - 1 : currentIdx - 1;
+          const nextIdx =
+            currentIdx <= 0 ? actionableItems.length - 1 : currentIdx - 1;
           return actionableItems[nextIdx].i;
         });
-      } else if (ke.key === 'ArrowRight') {
+      } else if (ke.key === "ArrowRight") {
         if (activeIndex >= 0 && items[activeIndex]?.children) {
           setSubmenuOpen(activeIndex);
         }
-      } else if (ke.key === 'ArrowLeft') {
+      } else if (ke.key === "ArrowLeft") {
         if (depth > 0) onClose();
-      } else if (ke.key === 'Enter') {
+      } else if (ke.key === "Enter") {
         ke.preventDefault();
         if (activeIndex >= 0) {
           const item = items[activeIndex];
@@ -91,39 +93,39 @@ function MenuList(props: {
             onClose();
           }
         }
-      } else if (ke.key === 'Escape') {
+      } else if (ke.key === "Escape") {
         onClose();
       }
     };
 
-    menuRef.current.addEventListener('keydown', handler);
+    menuRef.current.addEventListener("keydown", handler);
     const el = menuRef.current;
-    return () => el.removeEventListener('keydown', handler);
+    return () => el.removeEventListener("keydown", handler);
   }, [items, activeIndex, depth, onClose]);
 
   const menuStyle: Record<string, string> = {
-    position: 'fixed',
+    position: "fixed",
     left: `${position.x}px`,
     top: `${position.y}px`,
-    backgroundColor: '#fff',
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
-    padding: '4px 0',
-    minWidth: '180px',
+    backgroundColor: cssVar("surface"),
+    border: "1px solid #e5e7eb",
+    borderRadius: "8px",
+    boxShadow: "0 8px 24px rgba(0, 0, 0, 0.15)",
+    padding: "4px 0",
+    minWidth: "180px",
     zIndex: `${10200 + depth}`,
-    outline: 'none',
-    overflow: 'visible',
+    outline: "none",
+    overflow: "visible",
   };
 
   const menuElements = items.map((item: ContextMenuItem, index: number) => {
     if (item.divider) {
-      return createElement('div', {
+      return createElement("div", {
         key: `divider-${index}`,
         style: {
-          height: '1px',
-          backgroundColor: '#e5e7eb',
-          margin: '4px 0',
+          height: "1px",
+          backgroundColor: cssVar("border"),
+          margin: "4px 0",
         },
       });
     }
@@ -133,16 +135,17 @@ function MenuList(props: {
     const hasChildren = !!(item.children && item.children.length > 0);
 
     const itemStyle: Record<string, string> = {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-      padding: '8px 12px',
-      fontSize: '14px',
-      color: isDisabled ? '#9ca3af' : '#1f2937',
-      cursor: isDisabled ? 'default' : 'pointer',
-      backgroundColor: isActive && !isDisabled ? '#f3f4f6' : 'transparent',
-      userSelect: 'none',
-      position: 'relative',
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      padding: "8px 12px",
+      fontSize: "14px",
+      color: isDisabled ? cssVar("textDisabled") : cssVar("text"),
+      cursor: isDisabled ? "default" : "pointer",
+      backgroundColor:
+        isActive && !isDisabled ? cssVar("hover") : "transparent",
+      userSelect: "none",
+      position: "relative",
     };
 
     const handleMouseEnter = () => {
@@ -169,28 +172,42 @@ function MenuList(props: {
     const itemChildren: unknown[] = [];
     if (item.icon) {
       itemChildren.push(
-        createElement('span', { style: { width: '20px', textAlign: 'center', flexShrink: '0' } }, item.icon),
+        createElement(
+          "span",
+          { style: { width: "20px", textAlign: "center", flexShrink: "0" } },
+          item.icon,
+        ),
       );
     }
     itemChildren.push(
-      createElement('span', { style: { flex: '1' } }, item.label ?? ''),
+      createElement("span", { style: { flex: "1" } }, item.label ?? ""),
     );
     if (hasChildren) {
       itemChildren.push(
-        createElement('span', { style: { fontSize: '10px', color: '#9ca3af', marginLeft: '8px' } }, '\u25B6'),
+        createElement(
+          "span",
+          {
+            style: {
+              fontSize: "10px",
+              color: cssVar("textDisabled"),
+              marginLeft: "8px",
+            },
+          },
+          "\u25B6",
+        ),
       );
     }
 
     const itemElements: unknown[] = [
       createElement(
-        'div',
+        "div",
         {
           key: `item-${index}`,
           style: itemStyle,
           onMouseEnter: handleMouseEnter,
           onClick: handleClick,
-          role: 'menuitem',
-          'aria-disabled': isDisabled ? 'true' : undefined,
+          role: "menuitem",
+          "aria-disabled": isDisabled ? "true" : undefined,
         },
         ...itemChildren,
       ),
@@ -209,16 +226,20 @@ function MenuList(props: {
       );
     }
 
-    return createElement('div', { key: `wrap-${index}`, style: { position: 'relative' } }, ...itemElements);
+    return createElement(
+      "div",
+      { key: `wrap-${index}`, style: { position: "relative" } },
+      ...itemElements,
+    );
   });
 
   return createElement(
-    'div',
+    "div",
     {
       ref: menuRef,
       style: menuStyle,
       tabIndex: -1,
-      role: 'menu',
+      role: "menu",
     },
     ...menuElements,
   );
@@ -246,11 +267,11 @@ export function ContextMenu(props: ContextMenuProps) {
     };
     // Delay to avoid closing immediately
     const timer = setTimeout(() => {
-      document.addEventListener('mousedown', handler);
+      document.addEventListener("mousedown", handler);
     }, 0);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener('mousedown', handler);
+      document.removeEventListener("mousedown", handler);
     };
   }, [menuPos, closeMenu]);
 
@@ -258,18 +279,22 @@ export function ContextMenu(props: ContextMenuProps) {
   useEffect(() => {
     if (!menuPos) return;
     const handler = (e: Event) => {
-      if ((e as KeyboardEvent).key === 'Escape') closeMenu();
+      if ((e as KeyboardEvent).key === "Escape") closeMenu();
     };
-    document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
   }, [menuPos, closeMenu]);
 
   const triggerStyle: Record<string, string> = {
-    display: 'contents',
+    display: "contents",
   };
 
   const elements: unknown[] = [
-    createElement('div', { onContextMenu: handleContextMenu, style: triggerStyle }, children),
+    createElement(
+      "div",
+      { onContextMenu: handleContextMenu, style: triggerStyle },
+      children,
+    ),
   ];
 
   if (menuPos) {
@@ -283,5 +308,5 @@ export function ContextMenu(props: ContextMenuProps) {
     );
   }
 
-  return createElement('div', null, ...elements);
+  return createElement("div", null, ...elements);
 }

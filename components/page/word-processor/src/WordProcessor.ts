@@ -12,8 +12,8 @@
  * elements.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useState, useCallback, useRef } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useMemo, useState, useCallback, useRef } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,62 +30,92 @@ export interface WordProcessorProps {
 // Constants
 // ---------------------------------------------------------------------------
 
-const MENUS = ['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Help'];
+const MENUS = ["File", "Edit", "View", "Insert", "Format", "Tools", "Help"];
 
 const MENU_ITEMS: Record<string, Array<{ label: string; action: string }>> = {
   File: [
-    { label: 'New', action: 'new' },
-    { label: 'Open', action: 'open' },
-    { label: 'Save', action: 'save' },
-    { label: 'Print', action: 'print' },
+    { label: "New", action: "new" },
+    { label: "Open", action: "open" },
+    { label: "Save", action: "save" },
+    { label: "Print", action: "print" },
   ],
   Edit: [
-    { label: 'Undo', action: 'undo' },
-    { label: 'Redo', action: 'redo' },
-    { label: 'Cut', action: 'cut' },
-    { label: 'Copy', action: 'copy' },
-    { label: 'Paste', action: 'paste' },
+    { label: "Undo", action: "undo" },
+    { label: "Redo", action: "redo" },
+    { label: "Cut", action: "cut" },
+    { label: "Copy", action: "copy" },
+    { label: "Paste", action: "paste" },
   ],
   View: [
-    { label: 'Zoom In', action: 'zoomIn' },
-    { label: 'Zoom Out', action: 'zoomOut' },
-    { label: 'Full Screen', action: 'fullScreen' },
+    { label: "Zoom In", action: "zoomIn" },
+    { label: "Zoom Out", action: "zoomOut" },
+    { label: "Full Screen", action: "fullScreen" },
   ],
   Insert: [
-    { label: 'Image', action: 'insertImage' },
-    { label: 'Table', action: 'insertTable' },
-    { label: 'Link', action: 'insertLink' },
+    { label: "Image", action: "insertImage" },
+    { label: "Table", action: "insertTable" },
+    { label: "Link", action: "insertLink" },
   ],
   Format: [
-    { label: 'Bold', action: 'bold' },
-    { label: 'Italic', action: 'italic' },
-    { label: 'Underline', action: 'underline' },
+    { label: "Bold", action: "bold" },
+    { label: "Italic", action: "italic" },
+    { label: "Underline", action: "underline" },
   ],
   Tools: [
-    { label: 'Word Count', action: 'wordCount' },
-    { label: 'Spell Check', action: 'spellCheck' },
+    { label: "Word Count", action: "wordCount" },
+    { label: "Spell Check", action: "spellCheck" },
   ],
   Help: [
-    { label: 'About', action: 'about' },
-    { label: 'Keyboard Shortcuts', action: 'shortcuts' },
+    { label: "About", action: "about" },
+    { label: "Keyboard Shortcuts", action: "shortcuts" },
   ],
 };
 
-const FORMAT_BUTTONS: Array<{ id: string; label: string; text: string; shortcut?: string; style?: Record<string, string> }> = [
-  { id: 'bold', label: 'Bold', text: 'B', shortcut: 'Ctrl+B', style: { fontWeight: '700' } },
-  { id: 'italic', label: 'Italic', text: 'I', shortcut: 'Ctrl+I', style: { fontStyle: 'italic' } },
-  { id: 'underline', label: 'Underline', text: 'U', shortcut: 'Ctrl+U', style: { textDecoration: 'underline' } },
+const FORMAT_BUTTONS: Array<{
+  id: string;
+  label: string;
+  text: string;
+  shortcut?: string;
+  style?: Record<string, string>;
+}> = [
+  {
+    id: "bold",
+    label: "Bold",
+    text: "B",
+    shortcut: "Ctrl+B",
+    style: { fontWeight: "700" },
+  },
+  {
+    id: "italic",
+    label: "Italic",
+    text: "I",
+    shortcut: "Ctrl+I",
+    style: { fontStyle: "italic" },
+  },
+  {
+    id: "underline",
+    label: "Underline",
+    text: "U",
+    shortcut: "Ctrl+U",
+    style: { textDecoration: "underline" },
+  },
 ];
 
 const ALIGN_BUTTONS: Array<{ label: string; text: string; command: string }> = [
-  { label: 'Align left', text: '\u2261', command: 'justifyLeft' },
-  { label: 'Align center', text: '\u2263', command: 'justifyCenter' },
-  { label: 'Align right', text: '\u2262', command: 'justifyRight' },
+  { label: "Align left", text: "\u2261", command: "justifyLeft" },
+  { label: "Align center", text: "\u2263", command: "justifyCenter" },
+  { label: "Align right", text: "\u2262", command: "justifyRight" },
 ];
 
-const FONT_SIZES = ['1', '2', '3', '4', '5', '6', '7'];
+const FONT_SIZES = ["1", "2", "3", "4", "5", "6", "7"];
 const FONT_SIZE_LABELS: Record<string, string> = {
-  '1': '8', '2': '10', '3': '12', '4': '14', '5': '18', '6': '24', '7': '36',
+  "1": "8",
+  "2": "10",
+  "3": "12",
+  "4": "14",
+  "5": "18",
+  "6": "24",
+  "7": "36",
 };
 
 // ---------------------------------------------------------------------------
@@ -97,31 +127,35 @@ function buildRulerTicks(): Array<unknown> {
   for (let i = 0; i <= 20; i++) {
     const isMajor = i % 2 === 0;
     ticks.push(
-      createElement('div', {
+      createElement("div", {
         key: String(i),
         style: {
-          position: 'absolute',
+          position: "absolute",
           left: `${(i / 20) * 100}%`,
-          bottom: '0',
-          width: '1px',
-          height: isMajor ? '10px' : '5px',
-          backgroundColor: '#999',
+          bottom: "0",
+          width: "1px",
+          height: isMajor ? "10px" : "5px",
+          backgroundColor: "#999",
         },
       }),
     );
     if (isMajor) {
       ticks.push(
-        createElement('span', {
-          key: `l${i}`,
-          style: {
-            position: 'absolute',
-            left: `${(i / 20) * 100}%`,
-            top: '1px',
-            fontSize: '8px',
-            color: '#666',
-            transform: 'translateX(-50%)',
+        createElement(
+          "span",
+          {
+            key: `l${i}`,
+            style: {
+              position: "absolute",
+              left: `${(i / 20) * 100}%`,
+              top: "1px",
+              fontSize: "8px",
+              color: "#666",
+              transform: "translateX(-50%)",
+            },
           },
-        }, String(i / 2)),
+          String(i / 2),
+        ),
       );
     }
   }
@@ -129,7 +163,10 @@ function buildRulerTicks(): Array<unknown> {
 }
 
 function computeWordCount(text: string): number {
-  return text.trim().split(/\s+/).filter((w: string) => w.length > 0).length;
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter((w: string) => w.length > 0).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -141,15 +178,15 @@ export function WordProcessor(props: WordProcessorProps) {
   const [italicActive, setItalicActive] = useState<boolean>(false);
   const [underlineActive, setUnderlineActive] = useState<boolean>(false);
   const [hoveredMenuIndex, setHoveredMenuIndex] = useState<number>(-1);
-  const [hoveredToolBtn, setHoveredToolBtn] = useState<string>('');
+  const [hoveredToolBtn, setHoveredToolBtn] = useState<string>("");
   const [activeMenu, setActiveMenu] = useState<number>(-1);
   const [wordCount, setWordCount] = useState<number>(0);
-  const [fontSize, setFontSize] = useState<string>('3');
+  const [fontSize, setFontSize] = useState<string>("3");
 
   const editorRef = useRef<HTMLDivElement | null>(null);
 
   const handleBoldClick = useCallback(() => {
-    document.execCommand('bold', false);
+    document.execCommand("bold", false);
     setBoldActive((prev: boolean) => !prev);
     if (editorRef.current) {
       editorRef.current.focus();
@@ -157,7 +194,7 @@ export function WordProcessor(props: WordProcessorProps) {
   }, []);
 
   const handleItalicClick = useCallback(() => {
-    document.execCommand('italic', false);
+    document.execCommand("italic", false);
     setItalicActive((prev: boolean) => !prev);
     if (editorRef.current) {
       editorRef.current.focus();
@@ -165,7 +202,7 @@ export function WordProcessor(props: WordProcessorProps) {
   }, []);
 
   const handleUnderlineClick = useCallback(() => {
-    document.execCommand('underline', false);
+    document.execCommand("underline", false);
     setUnderlineActive((prev: boolean) => !prev);
     if (editorRef.current) {
       editorRef.current.focus();
@@ -192,7 +229,7 @@ export function WordProcessor(props: WordProcessorProps) {
   }, []);
 
   const handleFontSizeChange = useCallback((size: string) => {
-    document.execCommand('fontSize', false, size);
+    document.execCommand("fontSize", false, size);
     setFontSize(size);
     if (editorRef.current) {
       editorRef.current.focus();
@@ -200,43 +237,43 @@ export function WordProcessor(props: WordProcessorProps) {
   }, []);
 
   const handleMenuClick = useCallback((index: number) => {
-    setActiveMenu((prev: number) => prev === index ? -1 : index);
+    setActiveMenu((prev: number) => (prev === index ? -1 : index));
   }, []);
 
   const handleMenuAction = useCallback((action: string) => {
     switch (action) {
-      case 'undo':
-        document.execCommand('undo', false);
+      case "undo":
+        document.execCommand("undo", false);
         break;
-      case 'redo':
-        document.execCommand('redo', false);
+      case "redo":
+        document.execCommand("redo", false);
         break;
-      case 'cut':
-        document.execCommand('cut', false);
+      case "cut":
+        document.execCommand("cut", false);
         break;
-      case 'copy':
-        document.execCommand('copy', false);
+      case "copy":
+        document.execCommand("copy", false);
         break;
-      case 'paste':
-        document.execCommand('paste', false);
+      case "paste":
+        document.execCommand("paste", false);
         break;
-      case 'bold':
-        document.execCommand('bold', false);
+      case "bold":
+        document.execCommand("bold", false);
         break;
-      case 'italic':
-        document.execCommand('italic', false);
+      case "italic":
+        document.execCommand("italic", false);
         break;
-      case 'underline':
-        document.execCommand('underline', false);
+      case "underline":
+        document.execCommand("underline", false);
         break;
-      case 'print':
-        if (typeof window !== 'undefined' && window.print) {
+      case "print":
+        if (typeof window !== "undefined" && window.print) {
           window.print();
         }
         break;
-      case 'new':
+      case "new":
         if (editorRef.current) {
-          editorRef.current.innerHTML = '';
+          editorRef.current.innerHTML = "";
           setWordCount(0);
         }
         break;
@@ -251,7 +288,7 @@ export function WordProcessor(props: WordProcessorProps) {
 
   const handleInput = useCallback(() => {
     if (editorRef.current) {
-      const text = editorRef.current.textContent ?? '';
+      const text = editorRef.current.textContent ?? "";
       setWordCount(computeWordCount(text));
     }
   }, []);
@@ -261,93 +298,96 @@ export function WordProcessor(props: WordProcessorProps) {
     setActiveMenu(-1);
   }, []);
 
-  const containerStyle = useMemo<Record<string, string>>(() => ({
-    width: '100%',
-    height: '100%',
-    minHeight: '500px',
-    display: 'flex',
-    flexDirection: 'column',
-    fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
-    fontSize: '13px',
-    color: 'var(--color-text, #333)',
-    backgroundColor: '#f0f0f0',
-    overflow: 'hidden',
-  }), []);
+  const containerStyle = useMemo<Record<string, string>>(
+    () => ({
+      width: "100%",
+      height: "100%",
+      minHeight: "500px",
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
+      fontSize: "13px",
+      color: "var(--color-text, #333)",
+      backgroundColor: "#f0f0f0",
+      overflow: "hidden",
+    }),
+    [],
+  );
 
   const menuBarStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    height: '30px',
-    backgroundColor: 'var(--color-bg-subtle, #ffffff)',
-    borderBottom: '1px solid var(--color-border, #d0d0d0)',
-    padding: '0 8px',
-    gap: '2px',
-    flexShrink: '0',
-    position: 'relative',
+    display: "flex",
+    alignItems: "center",
+    height: "30px",
+    backgroundColor: "var(--color-bg-subtle, #ffffff)",
+    borderBottom: "1px solid var(--color-border, #d0d0d0)",
+    padding: "0 8px",
+    gap: "2px",
+    flexShrink: "0",
+    position: "relative",
   };
 
   const toolbarStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    height: '36px',
-    backgroundColor: 'var(--color-bg-subtle, #f8f9fa)',
-    borderBottom: '1px solid var(--color-border, #d0d0d0)',
-    padding: '0 12px',
-    gap: '12px',
-    flexShrink: '0',
+    display: "flex",
+    alignItems: "center",
+    height: "36px",
+    backgroundColor: "var(--color-bg-subtle, #f8f9fa)",
+    borderBottom: "1px solid var(--color-border, #d0d0d0)",
+    padding: "0 12px",
+    gap: "12px",
+    flexShrink: "0",
   };
 
   const rulerStyle: Record<string, string> = {
-    height: '20px',
-    backgroundColor: '#e8e8e8',
-    borderBottom: '1px solid #ccc',
-    position: 'relative',
-    flexShrink: '0',
-    margin: '0 60px',
+    height: "20px",
+    backgroundColor: "#e8e8e8",
+    borderBottom: "1px solid #ccc",
+    position: "relative",
+    flexShrink: "0",
+    margin: "0 60px",
   };
 
   const documentAreaStyle: Record<string, string> = {
-    flex: '1',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-    padding: '30px 40px',
-    overflow: 'auto',
-    backgroundColor: '#e0e0e0',
-    cursor: 'text',
+    flex: "1",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "flex-start",
+    padding: "30px 40px",
+    overflow: "auto",
+    backgroundColor: "#e0e0e0",
+    cursor: "text",
   };
 
   const pageStyle: Record<string, string> = {
-    width: '680px',
-    minHeight: '880px',
-    backgroundColor: '#ffffff',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.18), 0 0 1px rgba(0,0,0,0.1)',
-    padding: '72px 72px 96px 72px',
-    boxSizing: 'border-box',
-    fontSize: '14px',
-    lineHeight: '1.6',
-    color: '#222',
+    width: "680px",
+    minHeight: "880px",
+    backgroundColor: "#ffffff",
+    boxShadow: "0 2px 12px rgba(0,0,0,0.18), 0 0 1px rgba(0,0,0,0.1)",
+    padding: "72px 72px 96px 72px",
+    boxSizing: "border-box",
+    fontSize: "14px",
+    lineHeight: "1.6",
+    color: "#222",
     fontFamily: '"Times New Roman", Georgia, serif',
-    cursor: 'text',
-    outline: 'none',
+    cursor: "text",
+    outline: "none",
   };
 
   const statusBarStyle: Record<string, string> = {
-    height: '24px',
-    backgroundColor: 'var(--color-bg-subtle, #f0f0f0)',
-    borderTop: '1px solid var(--color-border, #ccc)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '0 16px',
-    fontSize: '11px',
-    color: '#666',
-    flexShrink: '0',
+    height: "24px",
+    backgroundColor: "var(--color-bg-subtle, #f0f0f0)",
+    borderTop: "1px solid var(--color-border, #ccc)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "0 16px",
+    fontSize: "11px",
+    color: "#666",
+    flexShrink: "0",
   };
 
   const rulerTicks = useMemo(() => buildRulerTicks(), []);
 
-  const displayContent = props.content ?? 'Start typing...';
+  const displayContent = props.content ?? "Start typing...";
 
   // Compute initial word count from content prop
   const initialWordCount = computeWordCount(displayContent);
@@ -357,89 +397,100 @@ export function WordProcessor(props: WordProcessorProps) {
     const isHovered = hoveredMenuIndex === index;
     const isActive = activeMenu === index;
     return {
-      padding: '4px 10px',
-      cursor: 'pointer',
-      borderRadius: '3px',
-      fontSize: '13px',
-      color: 'var(--color-text, #333)',
-      backgroundColor: isActive ? 'rgba(0,0,0,0.12)' : (isHovered ? 'rgba(0,0,0,0.08)' : 'transparent'),
-      border: 'none',
-      lineHeight: '1',
-      transition: 'background 0.15s',
-      position: 'relative',
+      padding: "4px 10px",
+      cursor: "pointer",
+      borderRadius: "3px",
+      fontSize: "13px",
+      color: "var(--color-text, #333)",
+      backgroundColor: isActive
+        ? "rgba(0,0,0,0.12)"
+        : isHovered
+          ? "rgba(0,0,0,0.08)"
+          : "transparent",
+      border: "none",
+      lineHeight: "1",
+      transition: "background 0.15s",
+      position: "relative",
     };
   }
 
   const dropdownStyle: Record<string, string> = {
-    position: 'absolute',
-    top: '100%',
-    left: '0',
-    minWidth: '160px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #d0d0d0',
-    borderRadius: '4px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-    padding: '4px 0',
-    zIndex: '1000',
+    position: "absolute",
+    top: "100%",
+    left: "0",
+    minWidth: "160px",
+    backgroundColor: "#ffffff",
+    border: "1px solid #d0d0d0",
+    borderRadius: "4px",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+    padding: "4px 0",
+    zIndex: "1000",
   };
 
   const dropdownItemStyle: Record<string, string> = {
-    display: 'block',
-    width: '100%',
-    padding: '6px 16px',
-    fontSize: '13px',
-    color: '#333',
-    backgroundColor: 'transparent',
-    border: 'none',
-    textAlign: 'left',
-    cursor: 'pointer',
-    transition: 'background 0.1s',
+    display: "block",
+    width: "100%",
+    padding: "6px 16px",
+    fontSize: "13px",
+    color: "#333",
+    backgroundColor: "transparent",
+    border: "none",
+    textAlign: "left",
+    cursor: "pointer",
+    transition: "background 0.1s",
   };
 
-  function makeToolBtnStyle(id: string, extraStyle?: Record<string, string>): Record<string, string> {
+  function makeToolBtnStyle(
+    id: string,
+    extraStyle?: Record<string, string>,
+  ): Record<string, string> {
     const isActive = activeStates[id] ?? false;
     const isHovered = hoveredToolBtn === id;
     return {
-      width: '28px',
-      height: '28px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      border: '1px solid transparent',
-      borderRadius: '3px',
-      cursor: 'pointer',
-      fontSize: '13px',
-      backgroundColor: isActive ? 'rgba(0,0,0,0.12)' : (isHovered ? 'rgba(0,0,0,0.06)' : 'transparent'),
-      color: 'var(--color-text, #444)',
-      transition: 'background 0.15s',
+      width: "28px",
+      height: "28px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      border: "1px solid transparent",
+      borderRadius: "3px",
+      cursor: "pointer",
+      fontSize: "13px",
+      backgroundColor: isActive
+        ? "rgba(0,0,0,0.12)"
+        : isHovered
+          ? "rgba(0,0,0,0.06)"
+          : "transparent",
+      color: "var(--color-text, #444)",
+      transition: "background 0.15s",
       ...(extraStyle ?? {}),
     };
   }
 
   const fontDropdownStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '2px 8px',
-    border: '1px solid var(--color-border, #ccc)',
-    borderRadius: '3px',
-    fontSize: '12px',
-    color: 'var(--color-text, #444)',
-    backgroundColor: 'transparent',
-    cursor: 'default',
-    height: '24px',
-    gap: '4px',
+    display: "flex",
+    alignItems: "center",
+    padding: "2px 8px",
+    border: "1px solid var(--color-border, #ccc)",
+    borderRadius: "3px",
+    fontSize: "12px",
+    color: "var(--color-text, #444)",
+    backgroundColor: "transparent",
+    cursor: "default",
+    height: "24px",
+    gap: "4px",
   };
 
   const fontSizeSelectStyle: Record<string, string> = {
-    padding: '2px 4px',
-    border: '1px solid var(--color-border, #ccc)',
-    borderRadius: '3px',
-    fontSize: '12px',
-    color: 'var(--color-text, #444)',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    height: '24px',
-    outline: 'none',
+    padding: "2px 4px",
+    border: "1px solid var(--color-border, #ccc)",
+    borderRadius: "3px",
+    fontSize: "12px",
+    color: "var(--color-text, #444)",
+    backgroundColor: "transparent",
+    cursor: "pointer",
+    height: "24px",
+    outline: "none",
   };
 
   // Build menu items with dropdowns
@@ -449,15 +500,15 @@ export function WordProcessor(props: WordProcessorProps) {
     if (activeMenu === i && MENU_ITEMS[menu]) {
       children.push(
         createElement(
-          'div',
+          "div",
           {
-            key: 'dropdown',
+            key: "dropdown",
             style: dropdownStyle,
-            className: 'word-processor__menu-dropdown',
+            className: "word-processor__menu-dropdown",
           },
           ...MENU_ITEMS[menu].map((item, j) =>
             createElement(
-              'button',
+              "button",
               {
                 key: String(j),
                 style: dropdownItemStyle,
@@ -465,7 +516,7 @@ export function WordProcessor(props: WordProcessorProps) {
                   e.stopPropagation();
                   handleMenuAction(item.action);
                 },
-                role: 'menuitem',
+                role: "menuitem",
               },
               item.label,
             ),
@@ -475,12 +526,12 @@ export function WordProcessor(props: WordProcessorProps) {
     }
 
     return createElement(
-      'button',
+      "button",
       {
         key: String(i),
         style: makeMenuItemStyle(i),
-        role: 'menuitem',
-        'aria-label': menu,
+        role: "menuitem",
+        "aria-label": menu,
         onClick: () => handleMenuClick(i),
         onMouseEnter: () => {
           setHoveredMenuIndex(i);
@@ -493,55 +544,70 @@ export function WordProcessor(props: WordProcessorProps) {
   });
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `word-processor ${props.className ?? ''}`.trim(),
+      className: `word-processor ${props.className ?? ""}`.trim(),
       style: containerStyle,
     },
     // Menu Bar
     createElement(
-      'div',
-      { className: 'word-processor__menu-bar', style: menuBarStyle, role: 'menubar' },
+      "div",
+      {
+        className: "word-processor__menu-bar",
+        style: menuBarStyle,
+        role: "menubar",
+      },
       ...menuElements,
     ),
     // Toolbar
     createElement(
-      'div',
-      { className: 'word-processor__toolbar', style: toolbarStyle, role: 'toolbar', 'aria-label': 'Formatting toolbar' },
+      "div",
+      {
+        className: "word-processor__toolbar",
+        style: toolbarStyle,
+        role: "toolbar",
+        "aria-label": "Formatting toolbar",
+      },
       // Font family mock dropdown
       createElement(
-        'div',
+        "div",
         {
           style: fontDropdownStyle,
-          'aria-label': 'Font family',
+          "aria-label": "Font family",
         },
-        createElement('span', null, 'Arial'),
-        createElement('span', { style: { fontSize: '10px', color: '#999' } }, '\u25BC'),
+        createElement("span", null, "Arial"),
+        createElement(
+          "span",
+          { style: { fontSize: "10px", color: "#999" } },
+          "\u25BC",
+        ),
       ),
       // Format buttons group (Bold, Italic, Underline)
       createElement(
-        'div',
+        "div",
         {
-          key: '0',
+          key: "0",
           style: {
-            display: 'flex',
-            gap: '2px',
-            borderLeft: '1px solid var(--color-border, #ccc)',
-            paddingLeft: '10px',
+            display: "flex",
+            gap: "2px",
+            borderLeft: "1px solid var(--color-border, #ccc)",
+            paddingLeft: "10px",
           },
         },
         ...FORMAT_BUTTONS.map((btn) =>
           createElement(
-            'button',
+            "button",
             {
               key: btn.id,
               style: makeToolBtnStyle(btn.id, btn.style),
-              title: btn.shortcut ? `${btn.label} (${btn.shortcut})` : btn.label,
-              'aria-label': btn.label,
-              'aria-pressed': String(activeStates[btn.id] ?? false),
+              title: btn.shortcut
+                ? `${btn.label} (${btn.shortcut})`
+                : btn.label,
+              "aria-label": btn.label,
+              "aria-pressed": String(activeStates[btn.id] ?? false),
               onClick: togglers[btn.id],
               onMouseEnter: () => setHoveredToolBtn(btn.id),
-              onMouseLeave: () => setHoveredToolBtn(''),
+              onMouseLeave: () => setHoveredToolBtn(""),
             },
             btn.text,
           ),
@@ -549,22 +615,22 @@ export function WordProcessor(props: WordProcessorProps) {
       ),
       // Font size selector
       createElement(
-        'div',
+        "div",
         {
-          key: '1',
+          key: "1",
           style: {
-            display: 'flex',
-            gap: '2px',
-            borderLeft: '1px solid var(--color-border, #ccc)',
-            paddingLeft: '10px',
-            alignItems: 'center',
+            display: "flex",
+            gap: "2px",
+            borderLeft: "1px solid var(--color-border, #ccc)",
+            paddingLeft: "10px",
+            alignItems: "center",
           },
         },
         createElement(
-          'select',
+          "select",
           {
             style: fontSizeSelectStyle,
-            'aria-label': 'Font size',
+            "aria-label": "Font size",
             value: fontSize,
             onChange: (e: Event) => {
               const target = e.target as HTMLSelectElement;
@@ -573,7 +639,7 @@ export function WordProcessor(props: WordProcessorProps) {
           },
           ...FONT_SIZES.map((size) =>
             createElement(
-              'option',
+              "option",
               { key: size, value: size },
               FONT_SIZE_LABELS[size],
             ),
@@ -582,27 +648,27 @@ export function WordProcessor(props: WordProcessorProps) {
       ),
       // Align buttons
       createElement(
-        'div',
+        "div",
         {
-          key: '2',
+          key: "2",
           style: {
-            display: 'flex',
-            gap: '2px',
-            borderLeft: '1px solid var(--color-border, #ccc)',
-            paddingLeft: '10px',
+            display: "flex",
+            gap: "2px",
+            borderLeft: "1px solid var(--color-border, #ccc)",
+            paddingLeft: "10px",
           },
         },
         ...ALIGN_BUTTONS.map((btn, bi) =>
           createElement(
-            'button',
+            "button",
             {
               key: String(bi),
               style: makeToolBtnStyle(`align-${bi}`),
               title: btn.label,
-              'aria-label': btn.label,
+              "aria-label": btn.label,
               onClick: () => handleAlignClick(btn.command),
               onMouseEnter: () => setHoveredToolBtn(`align-${bi}`),
-              onMouseLeave: () => setHoveredToolBtn(''),
+              onMouseLeave: () => setHoveredToolBtn(""),
             },
             btn.text,
           ),
@@ -611,24 +677,28 @@ export function WordProcessor(props: WordProcessorProps) {
     ),
     // Ruler
     createElement(
-      'div',
-      { className: 'word-processor__ruler', style: rulerStyle, 'aria-hidden': 'true' },
+      "div",
+      {
+        className: "word-processor__ruler",
+        style: rulerStyle,
+        "aria-hidden": "true",
+      },
       ...rulerTicks,
     ),
     // Document Area
     createElement(
-      'main',
+      "main",
       {
-        className: 'word-processor__document-area',
+        className: "word-processor__document-area",
         style: documentAreaStyle,
         onClick: handleDocumentAreaClick,
       },
       createElement(
-        'div',
+        "div",
         {
-          className: 'word-processor__page',
+          className: "word-processor__page",
           style: pageStyle,
-          contentEditable: 'true',
+          contentEditable: "true",
           ref: editorRef,
           onInput: handleInput,
           suppressContentEditableWarning: true,
@@ -638,11 +708,11 @@ export function WordProcessor(props: WordProcessorProps) {
     ),
     // Status Bar
     createElement(
-      'div',
-      { className: 'word-processor__status-bar', style: statusBarStyle },
-      createElement('span', null, 'Page 1 of 1'),
-      createElement('span', null, `${displayWordCount} words`),
-      createElement('span', null, '100%'),
+      "div",
+      { className: "word-processor__status-bar", style: statusBarStyle },
+      createElement("span", null, "Page 1 of 1"),
+      createElement("span", null, `${displayWordCount} words`),
+      createElement("span", null, "100%"),
     ),
   );
 }

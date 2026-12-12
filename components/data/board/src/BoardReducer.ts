@@ -6,30 +6,41 @@
  * Uses useReducer with undo/redo via a history stack (last 50 states).
  */
 
-import { useCallback, useReducer } from '../../../../core/src/hooks/index';
-import type { BoardState, BoardItem, Card, Container, CardLink, CardType } from './types';
-import { isCard, isContainer, generateUUID, getItemId } from './types';
+import { useCallback, useReducer } from "../../../../core/src/hooks/index";
+import type {
+  BoardState,
+  BoardItem,
+  Card,
+  Container,
+  CardLink,
+  CardType,
+} from "./types";
+import { isCard, isContainer, generateUUID, getItemId } from "./types";
 
 // ---------------------------------------------------------------------------
 // Actions
 // ---------------------------------------------------------------------------
 
 export type BoardAction =
-  | { type: 'ADD_ITEM'; item: BoardItem; containerId?: string }
-  | { type: 'REMOVE_ITEM'; itemId: string }
-  | { type: 'MOVE_ITEM'; itemId: string; position: { x: number; y: number } }
-  | { type: 'RESIZE_ITEM'; itemId: string; size: { width: number; height: number } }
-  | { type: 'UPDATE_CARD'; cardId: string; updates: Partial<Card> }
-  | { type: 'CHANGE_CARD_TYPE'; cardId: string; newType: CardType }
-  | { type: 'ADD_CONTAINER'; container: Container; parentContainerId?: string }
-  | { type: 'NEST_ITEM'; itemId: string; containerId: string }
-  | { type: 'UNNEST_ITEM'; itemId: string; containerId: string }
-  | { type: 'ADD_LINK'; cardId: string; link: CardLink }
-  | { type: 'REMOVE_LINK'; cardId: string; linkId: string }
-  | { type: 'PAN'; panX: number; panY: number }
-  | { type: 'ZOOM'; zoom: number }
-  | { type: 'SET_BOARD'; state: BoardState }
-  | { type: 'RENAME_BOARD'; name: string };
+  | { type: "ADD_ITEM"; item: BoardItem; containerId?: string }
+  | { type: "REMOVE_ITEM"; itemId: string }
+  | { type: "MOVE_ITEM"; itemId: string; position: { x: number; y: number } }
+  | {
+      type: "RESIZE_ITEM";
+      itemId: string;
+      size: { width: number; height: number };
+    }
+  | { type: "UPDATE_CARD"; cardId: string; updates: Partial<Card> }
+  | { type: "CHANGE_CARD_TYPE"; cardId: string; newType: CardType }
+  | { type: "ADD_CONTAINER"; container: Container; parentContainerId?: string }
+  | { type: "NEST_ITEM"; itemId: string; containerId: string }
+  | { type: "UNNEST_ITEM"; itemId: string; containerId: string }
+  | { type: "ADD_LINK"; cardId: string; link: CardLink }
+  | { type: "REMOVE_LINK"; cardId: string; linkId: string }
+  | { type: "PAN"; panX: number; panY: number }
+  | { type: "ZOOM"; zoom: number }
+  | { type: "SET_BOARD"; state: BoardState }
+  | { type: "RENAME_BOARD"; name: string };
 
 // ---------------------------------------------------------------------------
 // History wrapper
@@ -45,7 +56,7 @@ const MAX_HISTORY = 50;
 
 export const DEFAULT_BOARD_STATE: BoardState = {
   id: generateUUID(),
-  name: 'Untitled',
+  name: "Untitled",
   collection: [],
   viewport: { panX: 0, panY: 0, zoom: 1 },
 };
@@ -204,16 +215,16 @@ function removeItemFromContainer(
 /**
  * Get default content for a card type.
  */
-function getDefaultContent(cardType: CardType): Card['content'] {
+function getDefaultContent(cardType: CardType): Card["content"] {
   switch (cardType) {
-    case 'text':
-      return { text: '' };
-    case 'json':
+    case "text":
+      return { text: "" };
+    case "json":
       return {};
-    case 'task':
+    case "task":
       return {};
-    case 'project':
-      return { project_id: '', project_name: '' };
+    case "project":
+      return { project_id: "", project_name: "" };
   }
 }
 
@@ -221,13 +232,20 @@ function getDefaultContent(cardType: CardType): Card['content'] {
 // Board reducer (pure state transitions)
 // ---------------------------------------------------------------------------
 
-export function boardReducer(state: BoardState, action: BoardAction): BoardState {
+export function boardReducer(
+  state: BoardState,
+  action: BoardAction,
+): BoardState {
   switch (action.type) {
-    case 'ADD_ITEM': {
+    case "ADD_ITEM": {
       if (action.containerId) {
         return {
           ...state,
-          collection: addItemToContainer(state.collection, action.containerId, action.item),
+          collection: addItemToContainer(
+            state.collection,
+            action.containerId,
+            action.item,
+          ),
         };
       }
       return {
@@ -236,66 +254,85 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       };
     }
 
-    case 'REMOVE_ITEM': {
-      const [newCollection] = removeItemFromTree(state.collection, action.itemId);
+    case "REMOVE_ITEM": {
+      const [newCollection] = removeItemFromTree(
+        state.collection,
+        action.itemId,
+      );
       return {
         ...state,
         collection: newCollection,
       };
     }
 
-    case 'MOVE_ITEM': {
+    case "MOVE_ITEM": {
       return {
         ...state,
-        collection: updateItemInTree(state.collection, action.itemId, (item) => {
-          // Move the item itself — children have container-relative positions
-          // so they move automatically with the container (no offset needed)
-          return {
+        collection: updateItemInTree(
+          state.collection,
+          action.itemId,
+          (item) => {
+            // Move the item itself — children have container-relative positions
+            // so they move automatically with the container (no offset needed)
+            return {
+              ...item,
+              position: action.position,
+              ...(isCard(item) ? { updatedAt: Date.now() } : {}),
+            };
+          },
+        ),
+      };
+    }
+
+    case "RESIZE_ITEM": {
+      return {
+        ...state,
+        collection: updateItemInTree(
+          state.collection,
+          action.itemId,
+          (item) => ({
             ...item,
-            position: action.position,
+            size: action.size,
             ...(isCard(item) ? { updatedAt: Date.now() } : {}),
-          };
-        }),
+          }),
+        ),
       };
     }
 
-    case 'RESIZE_ITEM': {
+    case "UPDATE_CARD": {
       return {
         ...state,
-        collection: updateItemInTree(state.collection, action.itemId, (item) => ({
-          ...item,
-          size: action.size,
-          ...(isCard(item) ? { updatedAt: Date.now() } : {}),
-        })),
+        collection: updateItemInTree(
+          state.collection,
+          action.cardId,
+          (item) => {
+            if (!isCard(item)) return item;
+            return { ...item, ...action.updates, updatedAt: Date.now() };
+          },
+        ),
       };
     }
 
-    case 'UPDATE_CARD': {
+    case "CHANGE_CARD_TYPE": {
       return {
         ...state,
-        collection: updateItemInTree(state.collection, action.cardId, (item) => {
-          if (!isCard(item)) return item;
-          return { ...item, ...action.updates, updatedAt: Date.now() };
-        }),
+        collection: updateItemInTree(
+          state.collection,
+          action.cardId,
+          (item) => {
+            if (!isCard(item)) return item;
+            return {
+              ...item,
+              card_type: action.newType,
+              content: getDefaultContent(action.newType),
+              updatedAt: Date.now(),
+            };
+          },
+        ),
       };
     }
 
-    case 'CHANGE_CARD_TYPE': {
-      return {
-        ...state,
-        collection: updateItemInTree(state.collection, action.cardId, (item) => {
-          if (!isCard(item)) return item;
-          return {
-            ...item,
-            card_type: action.newType,
-            content: getDefaultContent(action.newType),
-            updatedAt: Date.now(),
-          };
-        }),
-      };
-    }
-
-    case 'ADD_CONTAINER': {
+    case "ADD_CONTAINER": {
       if (action.parentContainerId) {
         return {
           ...state,
@@ -312,9 +349,12 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       };
     }
 
-    case 'NEST_ITEM': {
+    case "NEST_ITEM": {
       // Find the target container to get its position for coordinate conversion
-      const targetContainer = findContainerById(state.collection, action.containerId);
+      const targetContainer = findContainerById(
+        state.collection,
+        action.containerId,
+      );
       if (!targetContainer) return state;
 
       const [withoutItem, movedItem] = removeItemFromTree(
@@ -335,13 +375,20 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
 
       return {
         ...state,
-        collection: addItemToContainer(withoutItem, action.containerId, relativeItem),
+        collection: addItemToContainer(
+          withoutItem,
+          action.containerId,
+          relativeItem,
+        ),
       };
     }
 
-    case 'UNNEST_ITEM': {
+    case "UNNEST_ITEM": {
       // Find the source container to convert position back to canvas-absolute
-      const sourceContainer = findContainerById(state.collection, action.containerId);
+      const sourceContainer = findContainerById(
+        state.collection,
+        action.containerId,
+      );
 
       const [withoutItem, movedItem] = removeItemFromContainer(
         state.collection,
@@ -351,13 +398,15 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       if (!movedItem) return state;
 
       // Convert container-relative position back to canvas-absolute
-      const absoluteItem: BoardItem = sourceContainer ? {
-        ...movedItem,
-        position: {
-          x: movedItem.position.x + sourceContainer.position.x,
-          y: movedItem.position.y + sourceContainer.position.y + 30,
-        },
-      } : movedItem;
+      const absoluteItem: BoardItem = sourceContainer
+        ? {
+            ...movedItem,
+            position: {
+              x: movedItem.position.x + sourceContainer.position.x,
+              y: movedItem.position.y + sourceContainer.position.y + 30,
+            },
+          }
+        : movedItem;
 
       return {
         ...state,
@@ -365,41 +414,51 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       };
     }
 
-    case 'ADD_LINK': {
+    case "ADD_LINK": {
       return {
         ...state,
-        collection: updateItemInTree(state.collection, action.cardId, (item) => {
-          if (!isCard(item)) return item;
-          return {
-            ...item,
-            card_link: [...item.card_link, action.link],
-            updatedAt: Date.now(),
-          };
-        }),
+        collection: updateItemInTree(
+          state.collection,
+          action.cardId,
+          (item) => {
+            if (!isCard(item)) return item;
+            return {
+              ...item,
+              card_link: [...item.card_link, action.link],
+              updatedAt: Date.now(),
+            };
+          },
+        ),
       };
     }
 
-    case 'REMOVE_LINK': {
+    case "REMOVE_LINK": {
       return {
         ...state,
-        collection: updateItemInTree(state.collection, action.cardId, (item) => {
-          if (!isCard(item)) return item;
-          return {
-            ...item,
-            card_link: item.card_link.filter((l: CardLink) => l.link_id !== action.linkId),
-            updatedAt: Date.now(),
-          };
-        }),
+        collection: updateItemInTree(
+          state.collection,
+          action.cardId,
+          (item) => {
+            if (!isCard(item)) return item;
+            return {
+              ...item,
+              card_link: item.card_link.filter(
+                (l: CardLink) => l.link_id !== action.linkId,
+              ),
+              updatedAt: Date.now(),
+            };
+          },
+        ),
       };
     }
 
-    case 'PAN':
+    case "PAN":
       return {
         ...state,
         viewport: { ...state.viewport, panX: action.panX, panY: action.panY },
       };
 
-    case 'ZOOM': {
+    case "ZOOM": {
       const clamped = Math.max(0.25, Math.min(4.0, action.zoom));
       return {
         ...state,
@@ -407,10 +466,10 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       };
     }
 
-    case 'SET_BOARD':
+    case "SET_BOARD":
       return action.state;
 
-    case 'RENAME_BOARD':
+    case "RENAME_BOARD":
       return { ...state, name: action.name };
 
     default:
@@ -423,17 +482,20 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
 // ---------------------------------------------------------------------------
 
 type HistoryAction =
-  | { type: 'UNDO' }
-  | { type: 'REDO' }
-  | { type: 'BOARD_ACTION'; action: BoardAction };
+  | { type: "UNDO" }
+  | { type: "REDO" }
+  | { type: "BOARD_ACTION"; action: BoardAction };
 
 function isViewportOnly(action: BoardAction): boolean {
-  return action.type === 'PAN' || action.type === 'ZOOM';
+  return action.type === "PAN" || action.type === "ZOOM";
 }
 
-export function historyReducer(state: HistoryState, action: HistoryAction): HistoryState {
+export function historyReducer(
+  state: HistoryState,
+  action: HistoryAction,
+): HistoryState {
   switch (action.type) {
-    case 'UNDO': {
+    case "UNDO": {
       if (state.past.length === 0) return state;
       const previous = state.past[state.past.length - 1];
       const newPast = state.past.slice(0, state.past.length - 1);
@@ -444,7 +506,7 @@ export function historyReducer(state: HistoryState, action: HistoryAction): Hist
       };
     }
 
-    case 'REDO': {
+    case "REDO": {
       if (state.future.length === 0) return state;
       const next = state.future[0];
       const newFuture = state.future.slice(1);
@@ -455,7 +517,7 @@ export function historyReducer(state: HistoryState, action: HistoryAction): Hist
       };
     }
 
-    case 'BOARD_ACTION': {
+    case "BOARD_ACTION": {
       const newPresent = boardReducer(state.present, action.action);
       if (newPresent === state.present) return state;
 
@@ -465,7 +527,7 @@ export function historyReducer(state: HistoryState, action: HistoryAction): Hist
       }
 
       // SET_BOARD replaces entirely, no history push
-      if (action.action.type === 'SET_BOARD') {
+      if (action.action.type === "SET_BOARD") {
         return { past: [], present: newPresent, future: [] };
       }
 
@@ -500,7 +562,9 @@ export interface UseBoardReducerResult {
   canRedo: boolean;
 }
 
-export function useBoardReducer(initialState?: BoardState): UseBoardReducerResult {
+export function useBoardReducer(
+  initialState?: BoardState,
+): UseBoardReducerResult {
   const initialHistory: HistoryState = {
     past: [],
     present: initialState || DEFAULT_BOARD_STATE,
@@ -509,16 +573,19 @@ export function useBoardReducer(initialState?: BoardState): UseBoardReducerResul
 
   const [history, historyDispatch] = useReducer(historyReducer, initialHistory);
 
-  const dispatch = useCallback((action: BoardAction) => {
-    historyDispatch({ type: 'BOARD_ACTION', action });
-  }, [historyDispatch]);
+  const dispatch = useCallback(
+    (action: BoardAction) => {
+      historyDispatch({ type: "BOARD_ACTION", action });
+    },
+    [historyDispatch],
+  );
 
   const undo = useCallback(() => {
-    historyDispatch({ type: 'UNDO' });
+    historyDispatch({ type: "UNDO" });
   }, [historyDispatch]);
 
   const redo = useCallback(() => {
-    historyDispatch({ type: 'REDO' });
+    historyDispatch({ type: "REDO" });
   }, [historyDispatch]);
 
   return {

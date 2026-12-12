@@ -10,10 +10,10 @@
  * 3. CPU (canvas.getContext('2d'))
  */
 
-import type { RenderPipeline } from './render-pipeline';
-import { CpuPipeline } from './cpu-pipeline';
-import { WebGLPipeline } from './webgl-pipeline';
-import { WebGPUPipeline } from './webgpu-pipeline';
+import type { RenderPipeline } from "./render-pipeline";
+import { CpuPipeline } from "./cpu-pipeline";
+import { WebGLPipeline } from "./webgl-pipeline";
+import { WebGPUPipeline } from "./webgpu-pipeline";
 
 /**
  * Create the best available render pipeline for the given canvas.
@@ -22,7 +22,9 @@ import { WebGPUPipeline } from './webgpu-pipeline';
  * @param canvas - The target canvas element.
  * @returns The initialized pipeline (ready to call render()).
  */
-export async function createPipeline(canvas: HTMLCanvasElement): Promise<RenderPipeline> {
+export async function createPipeline(
+  canvas: HTMLCanvasElement,
+): Promise<RenderPipeline> {
   // 1. Try WebGPU
   try {
     const gpu = (navigator as any).gpu as GPU | undefined;
@@ -40,7 +42,7 @@ export async function createPipeline(canvas: HTMLCanvasElement): Promise<RenderP
 
   // 2. Try WebGL
   try {
-    const testCtx = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    const testCtx = canvas.getContext("webgl2") || canvas.getContext("webgl");
     if (testCtx) {
       // Return the context so WebGLPipeline can use it
       // But WebGLPipeline.initialize acquires its own context, so we need to

@@ -6,21 +6,24 @@
  * AM/PM toggle for 12-hour format, and optional timezone selector.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useMemo, useId } from 'specifyjs/hooks';
-import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
-import { cssVar } from '../../../theme/src/ColorTokens';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useMemo, useId } from "specifyjs/hooks";
+import {
+  FormFieldWrapper,
+  buildInputStyle,
+} from "../../wrapper/src/FormFieldWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 /** Default timezone options for the timezone selector */
 const DEFAULT_TIMEZONES = [
-  'UTC',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'Europe/London',
-  'Europe/Paris',
-  'Asia/Tokyo',
+  "UTC",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "Europe/London",
+  "Europe/Paris",
+  "Asia/Tokyo",
 ];
 
 export interface TimePickerProps {
@@ -29,7 +32,7 @@ export interface TimePickerProps {
   /** Change handler, receives 'HH:MM' or 'HH:MM:SS' string in 24h format */
   onChange: (value: string) => void;
   /** Display format */
-  format?: '12h' | '24h';
+  format?: "12h" | "24h";
   /** Minute increment step */
   minuteStep?: number;
   /** Disabled state */
@@ -53,11 +56,15 @@ export interface TimePickerProps {
 }
 
 function pad2(n: number): string {
-  return String(n).padStart(2, '0');
+  return String(n).padStart(2, "0");
 }
 
-function parseTime(val: string): { hour: number; minute: number; second: number } {
-  const parts = val.split(':');
+function parseTime(val: string): {
+  hour: number;
+  minute: number;
+  second: number;
+} {
+  const parts = val.split(":");
   return {
     hour: parseInt(parts[0], 10) || 0,
     minute: parseInt(parts[1], 10) || 0,
@@ -66,12 +73,12 @@ function parseTime(val: string): { hour: number; minute: number; second: number 
 }
 
 export function TimePicker(props: TimePickerProps) {
-  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = props.id ?? autoId;
   const {
     value,
     onChange,
-    format = '24h',
+    format = "24h",
     minuteStep = 1,
     disabled = false,
     label,
@@ -86,9 +93,9 @@ export function TimePicker(props: TimePickerProps) {
   const [focused, setFocused] = useState(false);
   const parsed = useMemo(() => parseTime(value), [value]);
 
-  const is12h = format === '12h';
+  const is12h = format === "12h";
   const isPM = parsed.hour >= 12;
-  const display12Hour = is12h ? (parsed.hour % 12 || 12) : parsed.hour;
+  const display12Hour = is12h ? parsed.hour % 12 || 12 : parsed.hour;
 
   const emit = useCallback(
     (h: number, m: number, s?: number) => {
@@ -171,172 +178,241 @@ export function TimePicker(props: TimePickerProps) {
   );
 
   const containerStyle: Record<string, string> = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "4px",
     ...buildInputStyle({}, { focused, error: !!error }),
   };
 
   const spinnerGroupStyle: Record<string, string> = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
   };
 
   const arrowBtnStyle: Record<string, string> = {
-    background: 'none',
-    border: 'none',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    fontSize: '10px',
-    padding: '0 4px',
-    color: cssVar('textMuted'),
-    lineHeight: '1',
+    background: "none",
+    border: "none",
+    cursor: disabled ? "not-allowed" : "pointer",
+    fontSize: "10px",
+    padding: "0 4px",
+    color: cssVar("textMuted"),
+    lineHeight: "1",
   };
 
   const inputStyle: Record<string, string> = {
-    width: '32px',
-    textAlign: 'center',
-    border: 'none',
-    outline: 'none',
-    fontSize: '14px',
-    fontFamily: 'monospace',
-    backgroundColor: 'transparent',
-    color: cssVar('text'),
-    padding: '0',
+    width: "32px",
+    textAlign: "center",
+    border: "none",
+    outline: "none",
+    fontSize: "14px",
+    fontFamily: "monospace",
+    backgroundColor: "transparent",
+    color: cssVar("text"),
+    padding: "0",
   };
 
   const ampmBtnStyle: Record<string, string> = {
-    marginLeft: '4px',
-    padding: '4px 8px',
-    border: `1px solid ${cssVar('border')}`,
-    borderRadius: '4px',
-    backgroundColor: cssVar('surfaceSubtle'),
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    fontSize: '12px',
-    fontWeight: '600',
-    color: cssVar('text'),
+    marginLeft: "4px",
+    padding: "4px 8px",
+    border: `1px solid ${cssVar("border")}`,
+    borderRadius: "4px",
+    backgroundColor: cssVar("surfaceSubtle"),
+    cursor: disabled ? "not-allowed" : "pointer",
+    fontSize: "12px",
+    fontWeight: "600",
+    color: cssVar("text"),
   };
 
   const hourSpinner = createElement(
-    'div',
+    "div",
     { style: spinnerGroupStyle },
-    createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleHourIncrement(1), disabled }, '\u25B2'),
-    createElement('input', {
-      type: 'text',
+    createElement(
+      "button",
+      {
+        type: "button",
+        style: arrowBtnStyle,
+        onClick: () => handleHourIncrement(1),
+        disabled,
+      },
+      "\u25B2",
+    ),
+    createElement("input", {
+      type: "text",
       value: pad2(display12Hour),
       onChange: handleHourChange,
       style: inputStyle,
       disabled,
-      'aria-label': 'Hour',
+      "aria-label": "Hour",
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
     }),
-    createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleHourIncrement(-1), disabled }, '\u25BC'),
+    createElement(
+      "button",
+      {
+        type: "button",
+        style: arrowBtnStyle,
+        onClick: () => handleHourIncrement(-1),
+        disabled,
+      },
+      "\u25BC",
+    ),
   );
 
   const separator = createElement(
-    'span',
-    { style: { fontSize: '16px', fontWeight: '700', color: cssVar('text'), padding: '0 2px' } },
-    ':',
+    "span",
+    {
+      style: {
+        fontSize: "16px",
+        fontWeight: "700",
+        color: cssVar("text"),
+        padding: "0 2px",
+      },
+    },
+    ":",
   );
 
   const minuteSpinner = createElement(
-    'div',
+    "div",
     { style: spinnerGroupStyle },
-    createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleMinuteIncrement(1), disabled }, '\u25B2'),
-    createElement('input', {
-      type: 'text',
+    createElement(
+      "button",
+      {
+        type: "button",
+        style: arrowBtnStyle,
+        onClick: () => handleMinuteIncrement(1),
+        disabled,
+      },
+      "\u25B2",
+    ),
+    createElement("input", {
+      type: "text",
       value: pad2(parsed.minute),
       onChange: handleMinuteChange,
       style: inputStyle,
       disabled,
-      'aria-label': 'Minute',
+      "aria-label": "Minute",
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
     }),
-    createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleMinuteIncrement(-1), disabled }, '\u25BC'),
+    createElement(
+      "button",
+      {
+        type: "button",
+        style: arrowBtnStyle,
+        onClick: () => handleMinuteIncrement(-1),
+        disabled,
+      },
+      "\u25BC",
+    ),
   );
 
   const secondsSeparator = showSeconds
     ? createElement(
-        'span',
-        { style: { fontSize: '16px', fontWeight: '700', color: cssVar('text'), padding: '0 2px' } },
-        ':',
+        "span",
+        {
+          style: {
+            fontSize: "16px",
+            fontWeight: "700",
+            color: cssVar("text"),
+            padding: "0 2px",
+          },
+        },
+        ":",
       )
     : null;
 
   const secondsSpinner = showSeconds
     ? createElement(
-        'div',
+        "div",
         { style: spinnerGroupStyle },
-        createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleSecondIncrement(1), disabled }, '\u25B2'),
-        createElement('input', {
-          type: 'text',
+        createElement(
+          "button",
+          {
+            type: "button",
+            style: arrowBtnStyle,
+            onClick: () => handleSecondIncrement(1),
+            disabled,
+          },
+          "\u25B2",
+        ),
+        createElement("input", {
+          type: "text",
           value: pad2(parsed.second),
           onChange: handleSecondChange,
           style: inputStyle,
           disabled,
-          'aria-label': 'Second',
+          "aria-label": "Second",
           onFocus: () => setFocused(true),
           onBlur: () => setFocused(false),
         }),
-        createElement('button', { type: 'button', style: arrowBtnStyle, onClick: () => handleSecondIncrement(-1), disabled }, '\u25BC'),
+        createElement(
+          "button",
+          {
+            type: "button",
+            style: arrowBtnStyle,
+            onClick: () => handleSecondIncrement(-1),
+            disabled,
+          },
+          "\u25BC",
+        ),
       )
     : null;
 
   const ampmToggle = is12h
     ? createElement(
-        'button',
+        "button",
         {
-          type: 'button',
+          type: "button",
           style: ampmBtnStyle,
           onClick: handleAMPMToggle,
           disabled,
-          'aria-label': 'Toggle AM/PM',
+          "aria-label": "Toggle AM/PM",
         },
-        isPM ? 'PM' : 'AM',
+        isPM ? "PM" : "AM",
       )
     : null;
 
   const timezoneSelectStyle: Record<string, string> = {
-    marginLeft: '4px',
-    padding: '4px 8px',
-    border: `1px solid ${cssVar('border')}`,
-    borderRadius: '4px',
-    backgroundColor: cssVar('surfaceSubtle'),
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    fontSize: '12px',
-    fontWeight: '600',
-    color: cssVar('text'),
+    marginLeft: "4px",
+    padding: "4px 8px",
+    border: `1px solid ${cssVar("border")}`,
+    borderRadius: "4px",
+    backgroundColor: cssVar("surfaceSubtle"),
+    cursor: disabled ? "not-allowed" : "pointer",
+    fontSize: "12px",
+    fontWeight: "600",
+    color: cssVar("text"),
   };
 
-  const timezoneLabelEl = (timezone && !showTimezone)
-    ? createElement(
-        'span',
-        {
-          style: {
-            marginLeft: '8px',
-            fontSize: '12px',
-            fontWeight: '600',
-            color: cssVar('textMuted'),
+  const timezoneLabelEl =
+    timezone && !showTimezone
+      ? createElement(
+          "span",
+          {
+            style: {
+              marginLeft: "8px",
+              fontSize: "12px",
+              fontWeight: "600",
+              color: cssVar("textMuted"),
+            },
           },
-        },
-        timezone,
-      )
-    : null;
+          timezone,
+        )
+      : null;
 
   const timezoneSelect = showTimezone
     ? createElement(
-        'select',
+        "select",
         {
           style: timezoneSelectStyle,
           value: timezone ?? timezones[0],
           onChange: handleTimezoneChange,
           disabled,
-          'aria-label': 'Timezone',
+          "aria-label": "Timezone",
         },
         ...timezones.map((tz: string) =>
-          createElement('option', { key: tz, value: tz }, tz),
+          createElement("option", { key: tz, value: tz }, tz),
         ),
       )
     : null;
@@ -348,14 +424,16 @@ export function TimePicker(props: TimePickerProps) {
   if (timezoneLabelEl) children.push(timezoneLabelEl);
   if (timezoneSelect) children.push(timezoneSelect);
 
-  return createElement(FormFieldWrapper, {
-    label,
-    error,
-    disabled,
-    htmlFor: inputId,
-  },
+  return createElement(
+    FormFieldWrapper,
+    {
+      label,
+      error,
+      disabled,
+      htmlFor: inputId,
+    },
     createElement(
-      'div',
+      "div",
       {
         id: inputId,
         style: containerStyle,

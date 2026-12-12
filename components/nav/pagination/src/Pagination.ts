@@ -8,9 +8,10 @@
  * Next, and Last controls for navigating paginated data.
  */
 
-import { createElement } from 'specifyjs';
-import { useCallback } from 'specifyjs/hooks';
-import { NavWrapper } from '../../wrapper/src/NavWrapper';
+import { createElement } from "specifyjs";
+import { useCallback } from "specifyjs/hooks";
+import { NavWrapper } from "../../wrapper/src/NavWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Types ------------------------------------------------------------------
 
@@ -45,7 +46,7 @@ function computePageRange(
   totalPages: number,
   currentPage: number,
   siblingCount: number,
-): (number | 'ellipsis')[] {
+): (number | "ellipsis")[] {
   // Total slots: first + last + current + 2*siblings + 2 ellipsis
   const totalSlots = siblingCount * 2 + 5;
 
@@ -61,62 +62,68 @@ function computePageRange(
 
   if (!showLeftEllipsis && showRightEllipsis) {
     const leftRange = range(1, siblingCount * 2 + 3);
-    return [...leftRange, 'ellipsis', totalPages];
+    return [...leftRange, "ellipsis", totalPages];
   }
 
   if (showLeftEllipsis && !showRightEllipsis) {
     const rightRange = range(totalPages - siblingCount * 2 - 2, totalPages);
-    return [1, 'ellipsis', ...rightRange];
+    return [1, "ellipsis", ...rightRange];
   }
 
-  return [1, 'ellipsis', ...range(leftSibling, rightSibling), 'ellipsis', totalPages];
+  return [
+    1,
+    "ellipsis",
+    ...range(leftSibling, rightSibling),
+    "ellipsis",
+    totalPages,
+  ];
 }
 
 // -- Styles -----------------------------------------------------------------
 
 const baseButtonStyle: Record<string, string> = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minWidth: '36px',
-  height: '36px',
-  padding: '4px 8px',
-  border: '1px solid #d1d5db',
-  borderRadius: '6px',
-  backgroundColor: '#ffffff',
-  color: '#374151',
-  fontSize: '14px',
-  fontFamily: 'inherit',
-  cursor: 'pointer',
-  transition: 'background-color 0.15s, color 0.15s',
-  outline: 'none',
-  userSelect: 'none',
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minWidth: "36px",
+  height: "36px",
+  padding: "4px 8px",
+  border: "1px solid #d1d5db",
+  borderRadius: "6px",
+  backgroundColor: cssVar("surface"),
+  color: cssVar("text"),
+  fontSize: "14px",
+  fontFamily: "inherit",
+  cursor: "pointer",
+  transition: "background-color 0.15s, color 0.15s",
+  outline: "none",
+  userSelect: "none",
 };
 
 const activeButtonStyle: Record<string, string> = {
   ...baseButtonStyle,
-  backgroundColor: '#2563eb',
-  color: '#ffffff',
-  borderColor: '#2563eb',
-  fontWeight: '600',
+  backgroundColor: cssVar("primaryHover"),
+  color: "#ffffff",
+  borderColor: cssVar("primaryHover"),
+  fontWeight: "600",
 };
 
 const disabledButtonStyle: Record<string, string> = {
   ...baseButtonStyle,
-  color: '#9ca3af',
-  cursor: 'default',
-  opacity: '0.5',
+  color: cssVar("textDisabled"),
+  cursor: "default",
+  opacity: "0.5",
 };
 
 const ellipsisStyle: Record<string, string> = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minWidth: '36px',
-  height: '36px',
-  color: '#6b7280',
-  fontSize: '14px',
-  userSelect: 'none',
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  minWidth: "36px",
+  height: "36px",
+  color: cssVar("textMuted"),
+  fontSize: "14px",
+  userSelect: "none",
 };
 
 // -- Component --------------------------------------------------------------
@@ -146,14 +153,18 @@ export function Pagination(props: PaginationProps) {
   );
 
   const navButton = (label: string, targetPage: number, ariaLabel: string) => {
-    const isDisabled = disabled || targetPage < 1 || targetPage > totalPages || targetPage === page;
+    const isDisabled =
+      disabled ||
+      targetPage < 1 ||
+      targetPage > totalPages ||
+      targetPage === page;
     return createElement(
-      'button',
+      "button",
       {
-        type: 'button',
+        type: "button",
         onClick: () => goTo(targetPage),
         disabled: isDisabled || undefined,
-        'aria-label': ariaLabel,
+        "aria-label": ariaLabel,
         style: isDisabled ? disabledButtonStyle : baseButtonStyle,
       },
       label,
@@ -166,29 +177,33 @@ export function Pagination(props: PaginationProps) {
   const children: unknown[] = [];
 
   if (showFirstLast) {
-    children.push(navButton('\u00AB', 1, 'Go to first page'));
+    children.push(navButton("\u00AB", 1, "Go to first page"));
   }
   if (showPrevNext) {
-    children.push(navButton('\u2039', page - 1, 'Go to previous page'));
+    children.push(navButton("\u2039", page - 1, "Go to previous page"));
   }
 
   for (const p of pages) {
-    if (p === 'ellipsis') {
+    if (p === "ellipsis") {
       children.push(
-        createElement('span', { key: `ellipsis-${ellipsisKey++}`, style: ellipsisStyle }, '...'),
+        createElement(
+          "span",
+          { key: `ellipsis-${ellipsisKey++}`, style: ellipsisStyle },
+          "...",
+        ),
       );
     } else {
       const isCurrent = p === page;
       children.push(
         createElement(
-          'button',
+          "button",
           {
             key: String(p),
-            type: 'button',
+            type: "button",
             onClick: () => goTo(p),
             disabled: disabled || undefined,
-            'aria-label': `Page ${p}`,
-            'aria-current': isCurrent ? 'page' : undefined,
+            "aria-label": `Page ${p}`,
+            "aria-current": isCurrent ? "page" : undefined,
             style: disabled
               ? disabledButtonStyle
               : isCurrent
@@ -202,25 +217,25 @@ export function Pagination(props: PaginationProps) {
   }
 
   if (showPrevNext) {
-    children.push(navButton('\u203A', page + 1, 'Go to next page'));
+    children.push(navButton("\u203A", page + 1, "Go to next page"));
   }
   if (showFirstLast) {
-    children.push(navButton('\u00BB', totalPages, 'Go to last page'));
+    children.push(navButton("\u00BB", totalPages, "Go to last page"));
   }
 
   return createElement(
     NavWrapper,
     {
-      orientation: 'horizontal',
-      role: 'navigation',
-      ariaLabel: 'Pagination',
+      orientation: "horizontal",
+      role: "navigation",
+      ariaLabel: "Pagination",
       keyboardNav: true,
       styling: {
-        border: 'none',
-        borderRadius: '0',
-        backgroundColor: 'transparent',
-        padding: '0',
-        custom: { gap: '4px' },
+        border: "none",
+        borderRadius: "0",
+        backgroundColor: "transparent",
+        padding: "0",
+        custom: { gap: "4px" },
       },
     },
     ...children,

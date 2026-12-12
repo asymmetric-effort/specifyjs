@@ -13,10 +13,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useState } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo, useState } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -55,8 +58,16 @@ export interface SunburstProps {
 // -- Constants ----------------------------------------------------------------
 
 const DEFAULT_COLORS = [
-  '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#22c55e",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 const TWO_PI = 2 * Math.PI;
@@ -99,7 +110,9 @@ function computeNodeValue(node: SunburstNode): number {
 /** Compute max depth of tree iteratively. */
 function computeMaxDepth(root: SunburstNode): number {
   let maxDepth = 0;
-  const stack: { node: SunburstNode; depth: number }[] = [{ node: root, depth: 0 }];
+  const stack: { node: SunburstNode; depth: number }[] = [
+    { node: root, depth: 0 },
+  ];
   while (stack.length > 0) {
     const { node, depth } = stack.pop()!;
     if (depth > maxDepth) maxDepth = depth;
@@ -113,7 +126,14 @@ function computeMaxDepth(root: SunburstNode): number {
 }
 
 /** Convert polar to SVG arc path. */
-function describeArc(cx: number, cy: number, innerR: number, outerR: number, startAngle: number, endAngle: number): string {
+function describeArc(
+  cx: number,
+  cy: number,
+  innerR: number,
+  outerR: number,
+  startAngle: number,
+  endAngle: number,
+): string {
   const angleDiff = endAngle - startAngle;
   const largeArc = angleDiff > Math.PI ? 1 : 0;
 
@@ -144,8 +164,8 @@ function describeArc(cx: number, cy: number, innerR: number, outerR: number, sta
       `L ${innerEndX} ${innerEndY}`,
       `A ${innerR} ${innerR} 0 1 0 ${innerMidX} ${innerMidY}`,
       `A ${innerR} ${innerR} 0 1 0 ${innerEndX} ${innerEndY}`,
-      'Z',
-    ].join(' ');
+      "Z",
+    ].join(" ");
   }
 
   return [
@@ -153,8 +173,8 @@ function describeArc(cx: number, cy: number, innerR: number, outerR: number, sta
     `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEndX} ${outerEndY}`,
     `L ${innerStartX} ${innerStartY}`,
     `A ${innerR} ${innerR} 0 ${largeArc} 0 ${innerEndX} ${innerEndY}`,
-    'Z',
-  ].join(' ');
+    "Z",
+  ].join(" ");
 }
 
 // -- Layout computation (iterative) -------------------------------------------
@@ -170,7 +190,10 @@ function computeLayout(
   if (rootValue <= 0) return segments;
 
   const maxDepth = computeMaxDepth(root);
-  const ringWidth = maxDepth > 0 ? (maxRadius - innerRadius) / (maxDepth + 1) : maxRadius - innerRadius;
+  const ringWidth =
+    maxDepth > 0
+      ? (maxRadius - innerRadius) / (maxDepth + 1)
+      : maxRadius - innerRadius;
 
   // BFS queue: each item has node, startAngle, endAngle, depth, colorIndex
   const queue: {
@@ -268,7 +291,7 @@ export function Sunburst(props: SunburstProps) {
     innerRadius = 40,
     showLabels = true,
     colors = DEFAULT_COLORS,
-    strokeColor = '#ffffff',
+    strokeColor = "#ffffff",
     strokeWidth = theme.segments.strokeWidth,
     title,
     colorblindPatterns = false,
@@ -284,26 +307,26 @@ export function Sunburst(props: SunburstProps) {
 
   if (totalValue <= 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Empty sunburst chart',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Empty sunburst chart",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(cx),
           y: String(cy),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: '#9ca3af',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "#9ca3af",
         },
-        'No data to display',
+        "No data to display",
       ),
     );
   }
@@ -314,7 +337,7 @@ export function Sunburst(props: SunburstProps) {
   );
 
   // Crisp theme: 3D rounded-edge flat surface shading on arcs
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
@@ -329,22 +352,42 @@ export function Sunburst(props: SunburstProps) {
   if (isCrisp) {
     const uniqueColors = new Set(segments.map((s) => s.color));
     for (const color of uniqueColors) {
-      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, "");
       defsChildren.push(
         createElement(
-          'radialGradient',
+          "radialGradient",
           {
             key: `sb3d-${safeId}`,
             id: `sb3d-${safeId}`,
             cx: String(cx),
             cy: String(effectiveCy),
             r: String(maxRadius),
-            gradientUnits: 'userSpaceOnUse',
+            gradientUnits: "userSpaceOnUse",
           },
-          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-          createElement('stop', { key: 's1', offset: '15%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
-          createElement('stop', { key: 's2', offset: '35%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+          createElement("stop", {
+            key: "s0",
+            offset: "0%",
+            "stop-color": "#ffffff",
+            "stop-opacity": "0.2",
+          }),
+          createElement("stop", {
+            key: "s1",
+            offset: "15%",
+            "stop-color": "#ffffff",
+            "stop-opacity": "0.3",
+          }),
+          createElement("stop", {
+            key: "s2",
+            offset: "35%",
+            "stop-color": color,
+            "stop-opacity": "1",
+          }),
+          createElement("stop", {
+            key: "s3",
+            offset: "100%",
+            "stop-color": "#000000",
+            "stop-opacity": "0.12",
+          }),
         ),
       );
     }
@@ -352,25 +395,29 @@ export function Sunburst(props: SunburstProps) {
 
   if (defsChildren.length > 0 || colorblindPatterns) {
     if (colorblindPatterns) {
-      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+      defsChildren.push(
+        createPatternDefs() as ReturnType<typeof createElement>,
+      );
     }
-    elements.push(createElement('defs', { key: 'sunburst-defs' }, ...defsChildren));
+    elements.push(
+      createElement("defs", { key: "sunburst-defs" }, ...defsChildren),
+    );
   }
 
   // Title
   if (title) {
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(cx),
           y: String(20),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -379,26 +426,33 @@ export function Sunburst(props: SunburstProps) {
 
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i]!;
-    const d = describeArc(cx, effectiveCy, seg.innerR, seg.outerR, seg.startAngle, seg.endAngle);
+    const d = describeArc(
+      cx,
+      effectiveCy,
+      seg.innerR,
+      seg.outerR,
+      seg.startAngle,
+      seg.endAngle,
+    );
 
-    const safeColorId = seg.color.replace(/[^a-zA-Z0-9]/g, '');
+    const safeColorId = seg.color.replace(/[^a-zA-Z0-9]/g, "");
     const arcFill = isCrisp ? `url(#sb3d-${safeColorId})` : seg.color;
 
     elements.push(
-      createElement('path', {
+      createElement("path", {
         key: `arc-${i}`,
         d,
         fill: arcFill,
-        stroke: strokeWidth > 0 ? strokeColor : 'none',
-        'stroke-width': strokeWidth > 0 ? String(strokeWidth) : undefined,
-        role: 'graphics-symbol',
-        'aria-label': `${seg.label}: ${seg.value}`,
+        stroke: strokeWidth > 0 ? strokeColor : "none",
+        "stroke-width": strokeWidth > 0 ? String(strokeWidth) : undefined,
+        role: "graphics-symbol",
+        "aria-label": `${seg.label}: ${seg.value}`,
         onMouseEnter: () => setHoveredIdx(i),
         onMouseLeave: () => setHoveredIdx(null),
         style: {
-          cursor: 'pointer',
-          filter: hoveredIdx === i ? 'brightness(1.2)' : 'none',
-          transition: 'filter 0.15s',
+          cursor: "pointer",
+          filter: hoveredIdx === i ? "brightness(1.2)" : "none",
+          transition: "filter 0.15s",
         },
       }),
     );
@@ -406,11 +460,11 @@ export function Sunburst(props: SunburstProps) {
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {
       elements.push(
-        createElement('path', {
+        createElement("path", {
           key: `arc-pattern-${i}`,
           d,
           fill: getPatternFill(i),
-          'pointer-events': 'none',
+          "pointer-events": "none",
         }),
       );
     }
@@ -428,22 +482,23 @@ export function Sunburst(props: SunburstProps) {
         const lx = cx + midR * Math.cos(midAngle);
         const ly = effectiveCy + midR * Math.sin(midAngle);
         const maxChars = Math.floor(Math.min(arcLen, ringW) / 7);
-        const displayLabel = seg.label.length > maxChars
-          ? seg.label.substring(0, Math.max(1, maxChars - 1)) + '..'
-          : seg.label;
+        const displayLabel =
+          seg.label.length > maxChars
+            ? seg.label.substring(0, Math.max(1, maxChars - 1)) + ".."
+            : seg.label;
 
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `label-${i}`,
               x: String(lx),
               y: String(ly + 4),
-              'text-anchor': 'middle',
-              'font-size': '10',
-              'font-family': theme.fontFamily,
-              fill: '#ffffff',
-              'pointer-events': 'none',
+              "text-anchor": "middle",
+              "font-size": "10",
+              "font-family": theme.fontFamily,
+              fill: "#ffffff",
+              "pointer-events": "none",
             },
             displayLabel,
           ),
@@ -453,14 +508,14 @@ export function Sunburst(props: SunburstProps) {
   }
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Sunburst chart',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Sunburst chart",
       style: { fontFamily: theme.fontFamily },
     },
     ...elements,

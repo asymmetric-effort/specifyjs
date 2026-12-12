@@ -1,8 +1,8 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Camera } from './camera';
-import type { Color } from './types';
+import type { Camera } from "./camera";
+import type { Color } from "./types";
 
 /** A viewport defines the screen rectangle and associated camera. */
 export class Viewport {

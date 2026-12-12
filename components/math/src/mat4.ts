@@ -1,9 +1,9 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from './vec';
-import { vec3, vec3Normalize, vec3Sub, vec3Cross, vec3Dot } from './vec';
-import type { Quaternion } from './quaternion';
+import type { Vec3 } from "./vec";
+import { vec3, vec3Normalize, vec3Sub, vec3Cross, vec3Dot } from "./vec";
+import type { Quaternion } from "./quaternion";
 
 /**
  * A 4x4 matrix stored as a Float64Array of 16 elements in column-major order
@@ -61,10 +61,22 @@ export function mat4Transpose(m: Mat4): Mat4 {
  * Returns null if the matrix is singular (determinant is zero).
  */
 export function mat4Inverse(m: Mat4): Mat4 | null {
-  const a00 = m[0]!, a01 = m[1]!, a02 = m[2]!, a03 = m[3]!;
-  const a10 = m[4]!, a11 = m[5]!, a12 = m[6]!, a13 = m[7]!;
-  const a20 = m[8]!, a21 = m[9]!, a22 = m[10]!, a23 = m[11]!;
-  const a30 = m[12]!, a31 = m[13]!, a32 = m[14]!, a33 = m[15]!;
+  const a00 = m[0]!,
+    a01 = m[1]!,
+    a02 = m[2]!,
+    a03 = m[3]!;
+  const a10 = m[4]!,
+    a11 = m[5]!,
+    a12 = m[6]!,
+    a13 = m[7]!;
+  const a20 = m[8]!,
+    a21 = m[9]!,
+    a22 = m[10]!,
+    a23 = m[11]!;
+  const a30 = m[12]!,
+    a31 = m[13]!,
+    a32 = m[14]!,
+    a33 = m[15]!;
 
   const b00 = a00 * a11 - a01 * a10;
   const b01 = a00 * a12 - a02 * a10;
@@ -79,7 +91,8 @@ export function mat4Inverse(m: Mat4): Mat4 | null {
   const b10 = a21 * a33 - a23 * a31;
   const b11 = a22 * a33 - a23 * a32;
 
-  const det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  const det =
+    b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
 
   if (Math.abs(det) < 1e-15) return null;
 
@@ -127,10 +140,22 @@ export function mat4Translate(m: Mat4, v: Vec3): Mat4 {
  */
 export function mat4Scale(m: Mat4, v: Vec3): Mat4 {
   const out = new Float64Array(16);
-  out[0] = m[0]! * v.x;  out[1] = m[1]! * v.x;  out[2] = m[2]! * v.x;  out[3] = m[3]! * v.x;
-  out[4] = m[4]! * v.y;  out[5] = m[5]! * v.y;  out[6] = m[6]! * v.y;  out[7] = m[7]! * v.y;
-  out[8] = m[8]! * v.z;  out[9] = m[9]! * v.z;  out[10] = m[10]! * v.z; out[11] = m[11]! * v.z;
-  out[12] = m[12]!;      out[13] = m[13]!;       out[14] = m[14]!;       out[15] = m[15]!;
+  out[0] = m[0]! * v.x;
+  out[1] = m[1]! * v.x;
+  out[2] = m[2]! * v.x;
+  out[3] = m[3]! * v.x;
+  out[4] = m[4]! * v.y;
+  out[5] = m[5]! * v.y;
+  out[6] = m[6]! * v.y;
+  out[7] = m[7]! * v.y;
+  out[8] = m[8]! * v.z;
+  out[9] = m[9]! * v.z;
+  out[10] = m[10]! * v.z;
+  out[11] = m[11]! * v.z;
+  out[12] = m[12]!;
+  out[13] = m[13]!;
+  out[14] = m[14]!;
+  out[15] = m[15]!;
   return out;
 }
 
@@ -144,8 +169,14 @@ export function mat4RotateX(m: Mat4, radians: number): Mat4 {
   const c = Math.cos(radians);
   const out = new Float64Array(m);
 
-  const a10 = m[4]!, a11 = m[5]!, a12 = m[6]!, a13 = m[7]!;
-  const a20 = m[8]!, a21 = m[9]!, a22 = m[10]!, a23 = m[11]!;
+  const a10 = m[4]!,
+    a11 = m[5]!,
+    a12 = m[6]!,
+    a13 = m[7]!;
+  const a20 = m[8]!,
+    a21 = m[9]!,
+    a22 = m[10]!,
+    a23 = m[11]!;
 
   out[4] = a10 * c + a20 * s;
   out[5] = a11 * c + a21 * s;
@@ -169,8 +200,14 @@ export function mat4RotateY(m: Mat4, radians: number): Mat4 {
   const c = Math.cos(radians);
   const out = new Float64Array(m);
 
-  const a00 = m[0]!, a01 = m[1]!, a02 = m[2]!, a03 = m[3]!;
-  const a20 = m[8]!, a21 = m[9]!, a22 = m[10]!, a23 = m[11]!;
+  const a00 = m[0]!,
+    a01 = m[1]!,
+    a02 = m[2]!,
+    a03 = m[3]!;
+  const a20 = m[8]!,
+    a21 = m[9]!,
+    a22 = m[10]!,
+    a23 = m[11]!;
 
   out[0] = a00 * c - a20 * s;
   out[1] = a01 * c - a21 * s;
@@ -194,8 +231,14 @@ export function mat4RotateZ(m: Mat4, radians: number): Mat4 {
   const c = Math.cos(radians);
   const out = new Float64Array(m);
 
-  const a00 = m[0]!, a01 = m[1]!, a02 = m[2]!, a03 = m[3]!;
-  const a10 = m[4]!, a11 = m[5]!, a12 = m[6]!, a13 = m[7]!;
+  const a00 = m[0]!,
+    a01 = m[1]!,
+    a02 = m[2]!,
+    a03 = m[3]!;
+  const a10 = m[4]!,
+    a11 = m[5]!,
+    a12 = m[6]!,
+    a13 = m[7]!;
 
   out[0] = a00 * c + a10 * s;
   out[1] = a01 * c + a11 * s;
@@ -216,7 +259,12 @@ export function mat4RotateZ(m: Mat4, radians: number): Mat4 {
  * @param near - Distance to the near clipping plane.
  * @param far - Distance to the far clipping plane.
  */
-export function mat4Perspective(fovY: number, aspect: number, near: number, far: number): Mat4 {
+export function mat4Perspective(
+  fovY: number,
+  aspect: number,
+  near: number,
+  far: number,
+): Mat4 {
   const f = 1 / Math.tan(fovY / 2);
   const nf = 1 / (near - far);
   const out = new Float64Array(16);
@@ -240,9 +288,12 @@ export function mat4Perspective(fovY: number, aspect: number, near: number, far:
  * @param far - Far clipping plane.
  */
 export function mat4Orthographic(
-  left: number, right: number,
-  bottom: number, top: number,
-  near: number, far: number,
+  left: number,
+  right: number,
+  bottom: number,
+  top: number,
+  near: number,
+  far: number,
 ): Mat4 {
   const lr = 1 / (left - right);
   const bt = 1 / (bottom - top);
@@ -297,11 +348,22 @@ export function mat4LookAt(eye: Vec3, target: Vec3, up: Vec3): Mat4 {
  * @param q - The quaternion (should be normalized).
  */
 export function mat4FromQuaternion(q: Quaternion): Mat4 {
-  const x = q.x, y = q.y, z = q.z, w = q.w;
-  const x2 = x + x, y2 = y + y, z2 = z + z;
-  const xx = x * x2, xy = x * y2, xz = x * z2;
-  const yy = y * y2, yz = y * z2, zz = z * z2;
-  const wx = w * x2, wy = w * y2, wz = w * z2;
+  const x = q.x,
+    y = q.y,
+    z = q.z,
+    w = q.w;
+  const x2 = x + x,
+    y2 = y + y,
+    z2 = z + z;
+  const xx = x * x2,
+    xy = x * y2,
+    xz = x * z2;
+  const yy = y * y2,
+    yz = y * z2,
+    zz = z * z2;
+  const wx = w * x2,
+    wy = w * y2,
+    wz = w * z2;
 
   const out = new Float64Array(16);
   out[0] = 1 - (yy + zz);

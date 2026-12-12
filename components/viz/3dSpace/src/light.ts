@@ -1,11 +1,11 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { Color } from './types';
+import type { Vec3 } from "../../../math/src/vec";
+import type { Color } from "./types";
 
 /** Types of light source. */
-export type LightType = 'directional' | 'point' | 'spot';
+export type LightType = "directional" | "point" | "spot";
 
 /** A light source in the scene. */
 export class Light {

@@ -8,8 +8,15 @@
  * transition, and a trailing header-right slot. Configurable border and shadow.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import {
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,7 +36,7 @@ export interface PanelProps {
   /** Show border (default: true) */
   bordered?: boolean;
   /** Shadow: 'none' | 'sm' | 'md' (default: 'none') */
-  shadow?: 'none' | 'sm' | 'md';
+  shadow?: "none" | "sm" | "md";
   /** Extra inline styles */
   style?: Record<string, string>;
   /** Extra class name */
@@ -43,9 +50,9 @@ export interface PanelProps {
 // ---------------------------------------------------------------------------
 
 const SHADOW: Record<string, string> = {
-  none: 'none',
-  sm: '0 1px 3px rgba(0,0,0,0.12)',
-  md: '0 4px 6px rgba(0,0,0,0.1)',
+  none: "none",
+  sm: "0 1px 3px rgba(0,0,0,0.12)",
+  md: "0 4px 6px rgba(0,0,0,0.1)",
 };
 
 // ---------------------------------------------------------------------------
@@ -54,10 +61,10 @@ const SHADOW: Record<string, string> = {
 
 export function Panel(props: PanelProps) {
   const bordered = props.bordered !== false;
-  const shadowLevel = props.shadow ?? 'none';
+  const shadowLevel = props.shadow ?? "none";
   const [collapsed, setCollapsed] = useState(!!props.defaultCollapsed);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const [bodyHeight, setBodyHeight] = useState<string>('auto');
+  const [bodyHeight, setBodyHeight] = useState<string>("auto");
 
   // Measure body height for animated collapse
   useEffect(() => {
@@ -73,115 +80,137 @@ export function Panel(props: PanelProps) {
     setCollapsed((prev: boolean) => !prev);
   }, [props.collapsible]);
 
-  const handleHeaderKeyDown = useCallback((e: Event) => {
-    if (!props.collapsible) return;
-    const key = (e as KeyboardEvent).key;
-    if (key === 'Enter' || key === ' ') {
-      e.preventDefault();
-      toggle();
-    }
-  }, [props.collapsible, toggle]);
+  const handleHeaderKeyDown = useCallback(
+    (e: Event) => {
+      if (!props.collapsible) return;
+      const key = (e as KeyboardEvent).key;
+      if (key === "Enter" || key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    },
+    [props.collapsible, toggle],
+  );
 
   const containerStyle = useMemo<Record<string, string>>(() => {
     const s: Record<string, string> = {
-      borderRadius: '6px',
-      overflow: 'hidden',
-      backgroundColor: '#ffffff',
+      borderRadius: "6px",
+      overflow: "hidden",
+      backgroundColor: cssVar("surface"),
     };
     if (bordered) {
-      s.border = '1px solid #e5e7eb';
+      s.border = "1px solid #e5e7eb";
     }
     s.boxShadow = SHADOW[shadowLevel] ?? SHADOW.none;
     return { ...s, ...(props.style ?? {}) };
   }, [bordered, shadowLevel, props.style]);
 
   const headerStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '12px 16px',
-    gap: '8px',
-    backgroundColor: '#f9fafb',
-    userSelect: 'none',
-    cursor: props.collapsible ? 'pointer' : 'default',
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "12px 16px",
+    gap: "8px",
+    backgroundColor: cssVar("surfaceSunken"),
+    userSelect: "none",
+    cursor: props.collapsible ? "pointer" : "default",
   };
 
   const chevronStyle: Record<string, string> = {
-    display: 'inline-block',
-    width: '0',
-    height: '0',
-    borderLeft: '5px solid transparent',
-    borderRight: '5px solid transparent',
-    borderTop: '6px solid #6b7280',
-    transition: 'transform 0.2s',
-    transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-    marginRight: '8px',
-    flexShrink: '0',
+    display: "inline-block",
+    width: "0",
+    height: "0",
+    borderLeft: "5px solid transparent",
+    borderRight: "5px solid transparent",
+    borderTop: "6px solid #6b7280",
+    transition: "transform 0.2s",
+    transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
+    marginRight: "8px",
+    flexShrink: "0",
   };
 
   const bodyWrapperStyle: Record<string, string> = {
-    maxHeight: collapsed ? '0' : bodyHeight,
-    overflow: 'hidden',
-    transition: 'max-height 0.3s ease',
+    maxHeight: collapsed ? "0" : bodyHeight,
+    overflow: "hidden",
+    transition: "max-height 0.3s ease",
   };
 
   const bodyContentStyle: Record<string, string> = {
-    padding: '16px',
+    padding: "16px",
   };
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `panel ${props.className ?? ''}`.trim(),
+      className: `panel ${props.className ?? ""}`.trim(),
       style: containerStyle,
     },
     // Header
     createElement(
-      'div',
+      "div",
       {
-        className: 'panel__header',
+        className: "panel__header",
         style: headerStyle,
         onClick: toggle,
         onKeyDown: handleHeaderKeyDown,
-        role: props.collapsible ? 'button' : undefined,
+        role: props.collapsible ? "button" : undefined,
         tabIndex: props.collapsible ? 0 : undefined,
-        'aria-expanded': props.collapsible ? String(!collapsed) : undefined,
+        "aria-expanded": props.collapsible ? String(!collapsed) : undefined,
       },
       createElement(
-        'div',
-        { style: { display: 'flex', alignItems: 'center', flex: '1', minWidth: '0', gap: '8px' } },
+        "div",
+        {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            flex: "1",
+            minWidth: "0",
+            gap: "8px",
+          },
+        },
         props.collapsible
-          ? createElement('span', { className: 'panel__chevron', style: chevronStyle })
+          ? createElement("span", {
+              className: "panel__chevron",
+              style: chevronStyle,
+            })
           : null,
         props.icon
-          ? createElement('span', { className: 'panel__icon' }, props.icon)
+          ? createElement("span", { className: "panel__icon" }, props.icon)
           : null,
         props.title
           ? createElement(
-              'span',
+              "span",
               {
-                className: 'panel__title',
-                style: { fontSize: '14px', fontWeight: '600', color: '#111827' },
+                className: "panel__title",
+                style: {
+                  fontSize: "14px",
+                  fontWeight: "600",
+                  color: cssVar("text"),
+                },
               },
               props.title,
             )
           : null,
       ),
       props.headerRight
-        ? createElement('div', { className: 'panel__header-right' }, props.headerRight)
+        ? createElement(
+            "div",
+            { className: "panel__header-right" },
+            props.headerRight,
+          )
         : null,
     ),
     // Body
     createElement(
-      'div',
+      "div",
       {
-        className: 'panel__body-wrapper',
+        className: "panel__body-wrapper",
         style: props.collapsible ? bodyWrapperStyle : {},
         ref: bodyRef,
       },
       createElement(
-        'div',
-        { className: 'panel__body', style: bodyContentStyle },
+        "div",
+        { className: "panel__body", style: bodyContentStyle },
         props.children,
       ),
     ),

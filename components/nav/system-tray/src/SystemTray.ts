@@ -9,9 +9,15 @@
  * and name. Inspired by the Ubuntu Unity / GNOME top panel.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'specifyjs/hooks';
-import { useHover } from '../../wrapper/src/NavWrapper';
+import { createElement } from "specifyjs";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "specifyjs/hooks";
+import { useHover } from "../../wrapper/src/NavWrapper";
 
 // -- Types ------------------------------------------------------------------
 
@@ -69,7 +75,7 @@ export interface SystemTrayProps {
   appMenuBar?: AppMenuBarDef;
 
   /** Clock format. Default: '24h'. Options: '12h', '24h' */
-  clockFormat?: '12h' | '24h';
+  clockFormat?: "12h" | "24h";
 
   /** Whether to show seconds in the clock. Default: true */
   showSeconds?: boolean;
@@ -100,21 +106,37 @@ export interface SystemTrayProps {
 
 // -- Clock helpers ----------------------------------------------------------
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 function pad2(n: number): string {
-  return n < 10 ? '0' + String(n) : String(n);
+  return n < 10 ? "0" + String(n) : String(n);
 }
 
-function formatTime(date: Date, format: '12h' | '24h', showSeconds: boolean): string {
+function formatTime(
+  date: Date,
+  format: "12h" | "24h",
+  showSeconds: boolean,
+): string {
   let hours = date.getHours();
   const minutes = pad2(date.getMinutes());
   const seconds = pad2(date.getSeconds());
 
-  if (format === '12h') {
-    const ampm = hours >= 12 ? 'PM' : 'AM';
+  if (format === "12h") {
+    const ampm = hours >= 12 ? "PM" : "AM";
     hours = hours % 12;
     if (hours === 0) hours = 12;
     const time = showSeconds
@@ -124,9 +146,7 @@ function formatTime(date: Date, format: '12h' | '24h', showSeconds: boolean): st
   }
 
   const hh = pad2(hours);
-  return showSeconds
-    ? `${hh}:${minutes}:${seconds}`
-    : `${hh}:${minutes}`;
+  return showSeconds ? `${hh}:${minutes}:${seconds}` : `${hh}:${minutes}`;
 }
 
 function formatDate(date: Date): string {
@@ -146,45 +166,52 @@ function ActivitiesButton(props: { label: string; onClick: () => void }) {
     onClick();
   }, [onClick]);
 
-  const handleKeyDown = useCallback((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (ke.key === 'Enter' || ke.key === ' ') {
-      ke.preventDefault();
-      onClick();
-    }
-  }, [onClick]);
-
-  return createElement('button', {
-    type: 'button',
-    role: 'button',
-    'aria-label': label,
-    tabIndex: 0,
-    onClick: handleClick,
-    onKeyDown: handleKeyDown,
-    onMouseEnter,
-    onMouseLeave,
-    style: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      padding: '0 12px',
-      height: '100%',
-      border: 'none',
-      outline: 'none',
-      backgroundColor: hover ? 'rgba(255,255,255,0.15)' : 'transparent',
-      color: 'inherit',
-      fontFamily: 'inherit',
-      fontSize: '13px',
-      fontWeight: '700',
-      cursor: 'pointer',
-      transition: 'background-color 0.15s',
+  const handleKeyDown = useCallback(
+    (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        onClick();
+      }
     },
-  }, label);
+    [onClick],
+  );
+
+  return createElement(
+    "button",
+    {
+      type: "button",
+      role: "button",
+      "aria-label": label,
+      tabIndex: 0,
+      onClick: handleClick,
+      onKeyDown: handleKeyDown,
+      onMouseEnter,
+      onMouseLeave,
+      style: {
+        display: "inline-flex",
+        alignItems: "center",
+        padding: "0 12px",
+        height: "100%",
+        border: "none",
+        outline: "none",
+        backgroundColor: hover ? "rgba(255,255,255,0.15)" : "transparent",
+        color: "inherit",
+        fontFamily: "inherit",
+        fontSize: "13px",
+        fontWeight: "700",
+        cursor: "pointer",
+        transition: "background-color 0.15s",
+      },
+    },
+    label,
+  );
 }
 
 // -- Internal: Clock --------------------------------------------------------
 
 function Clock(props: {
-  format: '12h' | '24h';
+  format: "12h" | "24h";
   showSeconds: boolean;
   showDate: boolean;
 }) {
@@ -200,33 +227,46 @@ function Clock(props: {
     };
   }, []);
 
-  const timeStr = useMemo(() => formatTime(now, format, showSeconds), [now, format, showSeconds]);
+  const timeStr = useMemo(
+    () => formatTime(now, format, showSeconds),
+    [now, format, showSeconds],
+  );
   const dateStr = useMemo(() => formatDate(now), [now]);
 
   const dateEl = showDate
-    ? createElement('span', {
-        style: { fontSize: '11px', opacity: '0.85' },
-      }, dateStr)
+    ? createElement(
+        "span",
+        {
+          style: { fontSize: "11px", opacity: "0.85" },
+        },
+        dateStr,
+      )
     : null;
 
-  return createElement('div', {
-    role: 'timer',
-    'aria-live': 'polite',
-    'aria-label': 'System clock',
-    style: {
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: '6px',
-      lineHeight: '1',
-      padding: '0 8px',
+  return createElement(
+    "div",
+    {
+      role: "timer",
+      "aria-live": "polite",
+      "aria-label": "System clock",
+      style: {
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "6px",
+        lineHeight: "1",
+        padding: "0 8px",
+      },
     },
-  },
     dateEl,
-    createElement('span', {
-      style: { fontSize: '13px', fontWeight: '500' },
-    }, timeStr),
+    createElement(
+      "span",
+      {
+        style: { fontSize: "13px", fontWeight: "500" },
+      },
+      timeStr,
+    ),
   );
 }
 
@@ -240,62 +280,70 @@ function IndicatorButton(props: { indicator: SystemTrayIndicator }) {
     if (indicator.onClick) indicator.onClick();
   }, [indicator]);
 
-  const handleKeyDown = useCallback((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (ke.key === 'Enter' || ke.key === ' ') {
-      ke.preventDefault();
-      if (indicator.onClick) indicator.onClick();
-    }
-  }, [indicator]);
-
-  return createElement('button', {
-    type: 'button',
-    role: 'button',
-    'aria-label': indicator.label || indicator.icon,
-    tabIndex: 0,
-    onClick: handleClick,
-    onKeyDown: handleKeyDown,
-    onMouseEnter,
-    onMouseLeave,
-    style: {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '4px',
-      padding: '0 4px',
-      height: '100%',
-      border: 'none',
-      outline: 'none',
-      backgroundColor: hover ? 'rgba(255,255,255,0.15)' : 'transparent',
-      color: 'inherit',
-      fontFamily: 'inherit',
-      fontSize: '13px',
-      cursor: indicator.onClick ? 'pointer' : 'default',
-      transition: 'background-color 0.15s',
+  const handleKeyDown = useCallback(
+    (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        if (indicator.onClick) indicator.onClick();
+      }
     },
-  },
-    createElement('span', { 'aria-hidden': 'true' }, indicator.icon),
-    indicator.label
-      ? createElement('span', null, indicator.label)
-      : null,
+    [indicator],
+  );
+
+  return createElement(
+    "button",
+    {
+      type: "button",
+      role: "button",
+      "aria-label": indicator.label || indicator.icon,
+      tabIndex: 0,
+      onClick: handleClick,
+      onKeyDown: handleKeyDown,
+      onMouseEnter,
+      onMouseLeave,
+      style: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "4px",
+        padding: "0 4px",
+        height: "100%",
+        border: "none",
+        outline: "none",
+        backgroundColor: hover ? "rgba(255,255,255,0.15)" : "transparent",
+        color: "inherit",
+        fontFamily: "inherit",
+        fontSize: "13px",
+        cursor: indicator.onClick ? "pointer" : "default",
+        transition: "background-color 0.15s",
+      },
+    },
+    createElement("span", { "aria-hidden": "true" }, indicator.icon),
+    indicator.label ? createElement("span", null, indicator.label) : null,
   );
 }
 
 // -- Internal: UserMenuDropdown ---------------------------------------------
 
 function UserMenuDropdownItem(props: {
-  item: { label: string; icon?: string; onClick: () => void; divider?: boolean };
+  item: {
+    label: string;
+    icon?: string;
+    onClick: () => void;
+    divider?: boolean;
+  };
   onClose: () => void;
 }) {
   const { item, onClose } = props;
   const { hover, onMouseEnter, onMouseLeave } = useHover();
 
   if (item.divider) {
-    return createElement('div', {
-      role: 'separator',
+    return createElement("div", {
+      role: "separator",
       style: {
-        height: '1px',
-        backgroundColor: 'var(--panel-divider, #555555)',
-        margin: '4px 0',
+        height: "1px",
+        backgroundColor: "var(--panel-divider, #555555)",
+        margin: "4px 0",
       },
     });
   }
@@ -305,47 +353,59 @@ function UserMenuDropdownItem(props: {
     onClose();
   }, [item, onClose]);
 
-  const handleKeyDown = useCallback((e: Event) => {
-    const ke = e as KeyboardEvent;
-    if (ke.key === 'Enter' || ke.key === ' ') {
-      ke.preventDefault();
-      item.onClick();
-      onClose();
-    }
-  }, [item, onClose]);
-
-  return createElement('button', {
-    type: 'button',
-    role: 'menuitem',
-    tabIndex: -1,
-    onClick: handleClick,
-    onKeyDown: handleKeyDown,
-    onMouseEnter,
-    onMouseLeave,
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-      width: '100%',
-      padding: '6px 16px',
-      border: 'none',
-      outline: 'none',
-      backgroundColor: hover
-        ? 'var(--panel-hover, rgba(255,255,255,0.15))'
-        : 'transparent',
-      color: 'var(--panel-text, #ffffff)',
-      fontFamily: 'inherit',
-      fontSize: '13px',
-      textAlign: 'left',
-      cursor: 'pointer',
-      boxSizing: 'border-box',
-      transition: 'background-color 0.1s',
+  const handleKeyDown = useCallback(
+    (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        item.onClick();
+        onClose();
+      }
     },
-  },
+    [item, onClose],
+  );
+
+  return createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitem",
+      tabIndex: -1,
+      onClick: handleClick,
+      onKeyDown: handleKeyDown,
+      onMouseEnter,
+      onMouseLeave,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        width: "100%",
+        padding: "6px 16px",
+        border: "none",
+        outline: "none",
+        backgroundColor: hover
+          ? "var(--panel-hover, rgba(255,255,255,0.15))"
+          : "transparent",
+        color: "var(--panel-text, #ffffff)",
+        fontFamily: "inherit",
+        fontSize: "13px",
+        textAlign: "left",
+        cursor: "pointer",
+        boxSizing: "border-box",
+        transition: "background-color 0.1s",
+      },
+    },
     item.icon
-      ? createElement('span', { style: { width: '16px', textAlign: 'center' }, 'aria-hidden': 'true' }, item.icon)
+      ? createElement(
+          "span",
+          {
+            style: { width: "16px", textAlign: "center" },
+            "aria-hidden": "true",
+          },
+          item.icon,
+        )
       : null,
-    createElement('span', null, item.label),
+    createElement("span", null, item.label),
   );
 }
 
@@ -353,7 +413,7 @@ function UserMenuDropdownItem(props: {
 
 function UserMenu(props: {
   user: SystemTrayUser;
-  menuItems?: SystemTrayProps['userMenuItems'];
+  menuItems?: SystemTrayProps["userMenuItems"];
 }) {
   const { user, menuItems } = props;
   const { hover, onMouseEnter, onMouseLeave } = useHover();
@@ -370,11 +430,11 @@ function UserMenu(props: {
 
   const handleKeyDown = useCallback((e: Event) => {
     const ke = e as KeyboardEvent;
-    if (ke.key === 'Enter' || ke.key === ' ') {
+    if (ke.key === "Enter" || ke.key === " ") {
       ke.preventDefault();
       setOpen((prev: boolean) => !prev);
     }
-    if (ke.key === 'Escape') {
+    if (ke.key === "Escape") {
       setOpen(false);
     }
   }, []);
@@ -390,105 +450,127 @@ function UserMenu(props: {
       }
     };
 
-    document.addEventListener('click', handleDocClick, true);
+    document.addEventListener("click", handleDocClick, true);
     return () => {
-      document.removeEventListener('click', handleDocClick, true);
+      document.removeEventListener("click", handleDocClick, true);
     };
   }, [open]);
 
   // Avatar element
   const avatarStyle: Record<string, string> = {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '12px',
-    fontWeight: '700',
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    color: 'inherit',
-    overflow: 'hidden',
-    flexShrink: '0',
+    width: "24px",
+    height: "24px",
+    borderRadius: "50%",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "12px",
+    fontWeight: "700",
+    backgroundColor: "rgba(255,255,255,0.2)",
+    color: "inherit",
+    overflow: "hidden",
+    flexShrink: "0",
   };
 
   const avatarContent = user.avatar
-    ? createElement('img', {
+    ? createElement("img", {
         src: user.avatar,
         alt: user.name,
-        style: { width: '100%', height: '100%', objectFit: 'cover' },
+        style: { width: "100%", height: "100%", objectFit: "cover" },
       })
     : user.name.charAt(0).toUpperCase();
 
-  const avatarEl = createElement('span', {
-    style: avatarStyle,
-    'aria-hidden': 'true',
-  }, avatarContent);
+  const avatarEl = createElement(
+    "span",
+    {
+      style: avatarStyle,
+      "aria-hidden": "true",
+    },
+    avatarContent,
+  );
 
   // Dropdown menu
-  const dropdown = open && menuItems && menuItems.length > 0
-    ? createElement('div', {
-        role: 'menu',
-        'aria-label': 'User menu',
+  const dropdown =
+    open && menuItems && menuItems.length > 0
+      ? createElement(
+          "div",
+          {
+            role: "menu",
+            "aria-label": "User menu",
+            style: {
+              position: "absolute",
+              top: "100%",
+              right: "0",
+              marginTop: "2px",
+              backgroundColor: "var(--panel-bg, #2c2c2c)",
+              border: "1px solid var(--panel-divider, #555555)",
+              borderRadius: "6px",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+              padding: "4px 0",
+              minWidth: "180px",
+              zIndex: "1000",
+            },
+          },
+          ...menuItems.map(
+            (
+              item: {
+                label: string;
+                icon?: string;
+                onClick: () => void;
+                divider?: boolean;
+              },
+              i: number,
+            ) =>
+              createElement(UserMenuDropdownItem, {
+                key: String(i),
+                item,
+                onClose: handleClose,
+              }),
+          ),
+        )
+      : null;
+
+  return createElement(
+    "div",
+    {
+      ref: containerRef,
+      style: { position: "relative", display: "inline-flex", height: "100%" },
+    },
+    createElement(
+      "button",
+      {
+        type: "button",
+        "aria-haspopup": "true",
+        "aria-expanded": String(open),
+        tabIndex: 0,
+        onClick: handleToggle,
+        onKeyDown: handleKeyDown,
+        onMouseEnter,
+        onMouseLeave,
         style: {
-          position: 'absolute',
-          top: '100%',
-          right: '0',
-          marginTop: '2px',
-          backgroundColor: 'var(--panel-bg, #2c2c2c)',
-          border: '1px solid var(--panel-divider, #555555)',
-          borderRadius: '6px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-          padding: '4px 0',
-          minWidth: '180px',
-          zIndex: '1000',
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "6px",
+          padding: "0 8px",
+          height: "100%",
+          border: "none",
+          outline: "none",
+          backgroundColor:
+            hover || open ? "rgba(255,255,255,0.15)" : "transparent",
+          color: "inherit",
+          fontFamily: "inherit",
+          fontSize: "13px",
+          cursor: "pointer",
+          transition: "background-color 0.15s",
         },
       },
-        ...menuItems.map(
-          (item: { label: string; icon?: string; onClick: () => void; divider?: boolean }, i: number) =>
-            createElement(UserMenuDropdownItem, {
-              key: String(i),
-              item,
-              onClose: handleClose,
-            }),
-        ),
-      )
-    : null;
-
-  return createElement('div', {
-    ref: containerRef,
-    style: { position: 'relative', display: 'inline-flex', height: '100%' },
-  },
-    createElement('button', {
-      type: 'button',
-      'aria-haspopup': 'true',
-      'aria-expanded': String(open),
-      tabIndex: 0,
-      onClick: handleToggle,
-      onKeyDown: handleKeyDown,
-      onMouseEnter,
-      onMouseLeave,
-      style: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '0 8px',
-        height: '100%',
-        border: 'none',
-        outline: 'none',
-        backgroundColor: hover || open
-          ? 'rgba(255,255,255,0.15)'
-          : 'transparent',
-        color: 'inherit',
-        fontFamily: 'inherit',
-        fontSize: '13px',
-        cursor: 'pointer',
-        transition: 'background-color 0.15s',
-      },
-    },
       avatarEl,
-      createElement('span', null, user.name),
-      createElement('span', { 'aria-hidden': 'true', style: { fontSize: '10px' } }, '\u25BE'),
+      createElement("span", null, user.name),
+      createElement(
+        "span",
+        { "aria-hidden": "true", style: { fontSize: "10px" } },
+        "\u25BE",
+      ),
     ),
     dropdown,
   );
@@ -496,9 +578,7 @@ function UserMenu(props: {
 
 // -- Internal: AppMenuDropdown -----------------------------------------------
 
-function AppMenuDropdown(props: {
-  menu: AppMenuBarDef['menus'][0];
-}) {
+function AppMenuDropdown(props: { menu: AppMenuBarDef["menus"][0] }) {
   const { menu } = props;
   const { hover, onMouseEnter, onMouseLeave } = useHover();
   const [open, setOpen] = useState(false);
@@ -514,11 +594,11 @@ function AppMenuDropdown(props: {
 
   const handleKeyDown = useCallback((e: Event) => {
     const ke = e as KeyboardEvent;
-    if (ke.key === 'Enter' || ke.key === ' ') {
+    if (ke.key === "Enter" || ke.key === " ") {
       ke.preventDefault();
       setOpen((prev: boolean) => !prev);
     }
-    if (ke.key === 'Escape') {
+    if (ke.key === "Escape") {
       setOpen(false);
     }
   }, []);
@@ -532,117 +612,139 @@ function AppMenuDropdown(props: {
         setOpen(false);
       }
     };
-    document.addEventListener('click', handleDocClick, true);
+    document.addEventListener("click", handleDocClick, true);
     return () => {
-      document.removeEventListener('click', handleDocClick, true);
+      document.removeEventListener("click", handleDocClick, true);
     };
   }, [open]);
 
-  const dropdown = open && menu.items.length > 0
-    ? createElement('div', {
-        role: 'menu',
-        'aria-label': menu.label + ' menu',
+  const dropdown =
+    open && menu.items.length > 0
+      ? createElement(
+          "div",
+          {
+            role: "menu",
+            "aria-label": menu.label + " menu",
+            style: {
+              position: "absolute",
+              top: "100%",
+              left: "0",
+              marginTop: "2px",
+              backgroundColor: "var(--panel-bg, #2c2c2c)",
+              border: "1px solid var(--panel-divider, #555555)",
+              borderRadius: "6px",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+              padding: "4px 0",
+              minWidth: "180px",
+              zIndex: "1000",
+            },
+          },
+          ...menu.items.map(
+            (item: AppMenuBarDef["menus"][0]["items"][0], i: number) => {
+              if (item.divider) {
+                return createElement("div", {
+                  key: "div-" + String(i),
+                  role: "separator",
+                  style: {
+                    height: "1px",
+                    backgroundColor: "var(--panel-divider, #555555)",
+                    margin: "4px 0",
+                  },
+                });
+              }
+              return createElement(
+                "button",
+                {
+                  key: String(i),
+                  type: "button",
+                  role: "menuitem",
+                  tabIndex: -1,
+                  disabled: item.disabled ?? false,
+                  onClick: () => {
+                    if (item.onClick) item.onClick();
+                    handleClose();
+                  },
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    padding: "6px 16px",
+                    border: "none",
+                    outline: "none",
+                    backgroundColor: "transparent",
+                    color: item.disabled
+                      ? "rgba(255,255,255,0.4)"
+                      : "var(--panel-text, #ffffff)",
+                    fontFamily: "inherit",
+                    fontSize: "13px",
+                    textAlign: "left",
+                    cursor: item.disabled ? "default" : "pointer",
+                    boxSizing: "border-box",
+                  },
+                },
+                createElement(
+                  "span",
+                  null,
+                  item.checked ? "\u2713 " : "",
+                  item.label || "",
+                ),
+                item.shortcut
+                  ? createElement(
+                      "span",
+                      {
+                        style: {
+                          fontSize: "11px",
+                          opacity: "0.6",
+                          marginLeft: "16px",
+                        },
+                      },
+                      item.shortcut,
+                    )
+                  : null,
+              );
+            },
+          ),
+        )
+      : null;
+
+  return createElement(
+    "div",
+    {
+      ref: containerRef,
+      className: "system-tray__app-menu",
+      style: { position: "relative", display: "inline-flex", height: "100%" },
+    },
+    createElement(
+      "button",
+      {
+        type: "button",
+        "aria-haspopup": "true",
+        "aria-expanded": String(open),
+        tabIndex: 0,
+        onClick: handleToggle,
+        onKeyDown: handleKeyDown,
+        onMouseEnter,
+        onMouseLeave,
         style: {
-          position: 'absolute',
-          top: '100%',
-          left: '0',
-          marginTop: '2px',
-          backgroundColor: 'var(--panel-bg, #2c2c2c)',
-          border: '1px solid var(--panel-divider, #555555)',
-          borderRadius: '6px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-          padding: '4px 0',
-          minWidth: '180px',
-          zIndex: '1000',
+          display: "inline-flex",
+          alignItems: "center",
+          padding: "0 10px",
+          height: "100%",
+          border: "none",
+          outline: "none",
+          backgroundColor:
+            hover || open ? "rgba(255,255,255,0.15)" : "transparent",
+          color: "inherit",
+          fontFamily: "inherit",
+          fontSize: "13px",
+          fontWeight: "500",
+          cursor: "pointer",
+          transition: "background-color 0.15s",
         },
       },
-        ...menu.items.map(
-          (item: AppMenuBarDef['menus'][0]['items'][0], i: number) => {
-            if (item.divider) {
-              return createElement('div', {
-                key: 'div-' + String(i),
-                role: 'separator',
-                style: {
-                  height: '1px',
-                  backgroundColor: 'var(--panel-divider, #555555)',
-                  margin: '4px 0',
-                },
-              });
-            }
-            return createElement('button', {
-              key: String(i),
-              type: 'button',
-              role: 'menuitem',
-              tabIndex: -1,
-              disabled: item.disabled ?? false,
-              onClick: () => {
-                if (item.onClick) item.onClick();
-                handleClose();
-              },
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                width: '100%',
-                padding: '6px 16px',
-                border: 'none',
-                outline: 'none',
-                backgroundColor: 'transparent',
-                color: item.disabled ? 'rgba(255,255,255,0.4)' : 'var(--panel-text, #ffffff)',
-                fontFamily: 'inherit',
-                fontSize: '13px',
-                textAlign: 'left',
-                cursor: item.disabled ? 'default' : 'pointer',
-                boxSizing: 'border-box',
-              },
-            },
-              createElement('span', null,
-                item.checked ? '\u2713 ' : '',
-                item.label || '',
-              ),
-              item.shortcut
-                ? createElement('span', {
-                    style: { fontSize: '11px', opacity: '0.6', marginLeft: '16px' },
-                  }, item.shortcut)
-                : null,
-            );
-          },
-        ),
-      )
-    : null;
-
-  return createElement('div', {
-    ref: containerRef,
-    className: 'system-tray__app-menu',
-    style: { position: 'relative', display: 'inline-flex', height: '100%' },
-  },
-    createElement('button', {
-      type: 'button',
-      'aria-haspopup': 'true',
-      'aria-expanded': String(open),
-      tabIndex: 0,
-      onClick: handleToggle,
-      onKeyDown: handleKeyDown,
-      onMouseEnter,
-      onMouseLeave,
-      style: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        padding: '0 10px',
-        height: '100%',
-        border: 'none',
-        outline: 'none',
-        backgroundColor: hover || open
-          ? 'rgba(255,255,255,0.15)'
-          : 'transparent',
-        color: 'inherit',
-        fontFamily: 'inherit',
-        fontSize: '13px',
-        fontWeight: '500',
-        cursor: 'pointer',
-        transition: 'background-color 0.15s',
-      },
-    }, menu.label),
+      menu.label,
+    ),
     dropdown,
   );
 }
@@ -654,7 +756,7 @@ export function SystemTray(props: SystemTrayProps) {
     activeAppName,
     activitiesButton,
     appMenuBar,
-    clockFormat = '24h',
+    clockFormat = "24h",
     showSeconds = true,
     showDate = true,
     indicators,
@@ -664,7 +766,7 @@ export function SystemTray(props: SystemTrayProps) {
     children,
   } = props;
 
-  const heightPx = String(height) + 'px';
+  const heightPx = String(height) + "px";
 
   // -- Left section --
   const leftChildren: unknown[] = [];
@@ -672,7 +774,7 @@ export function SystemTray(props: SystemTrayProps) {
   if (activitiesButton) {
     leftChildren.push(
       createElement(ActivitiesButton, {
-        key: 'activities',
+        key: "activities",
         label: activitiesButton.label,
         onClick: activitiesButton.onClick,
       }),
@@ -681,18 +783,22 @@ export function SystemTray(props: SystemTrayProps) {
 
   if (activeAppName) {
     leftChildren.push(
-      createElement('span', {
-        key: 'appname',
-        style: {
-          padding: '0 12px',
-          fontSize: '13px',
-          fontWeight: '700',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          maxWidth: '200px',
+      createElement(
+        "span",
+        {
+          key: "appname",
+          style: {
+            padding: "0 12px",
+            fontSize: "13px",
+            fontWeight: "700",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            maxWidth: "200px",
+          },
         },
-      }, activeAppName),
+        activeAppName,
+      ),
     );
   }
 
@@ -701,29 +807,33 @@ export function SystemTray(props: SystemTrayProps) {
     for (let mi = 0; mi < appMenuBar.menus.length; mi++) {
       leftChildren.push(
         createElement(AppMenuDropdown, {
-          key: 'appmenu-' + String(mi),
+          key: "appmenu-" + String(mi),
           menu: appMenuBar.menus[mi],
         }),
       );
     }
   }
 
-  const leftSection = createElement('div', {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      height: '100%',
-      flex: '1',
-      minWidth: '0',
+  const leftSection = createElement(
+    "div",
+    {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        height: "100%",
+        flex: "1",
+        minWidth: "0",
+      },
     },
-  }, ...leftChildren);
+    ...leftChildren,
+  );
 
   // -- Center section (clock + children) --
   const centerChildren: unknown[] = [];
 
   centerChildren.push(
     createElement(Clock, {
-      key: 'clock',
+      key: "clock",
       format: clockFormat,
       showSeconds,
       showDate,
@@ -734,14 +844,18 @@ export function SystemTray(props: SystemTrayProps) {
     centerChildren.push(children);
   }
 
-  const centerSection = createElement('div', {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height: '100%',
+  const centerSection = createElement(
+    "div",
+    {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100%",
+      },
     },
-  }, ...centerChildren);
+    ...centerChildren,
+  );
 
   // -- Right section (indicators + user menu) --
   const rightChildren: unknown[] = [];
@@ -754,58 +868,68 @@ export function SystemTray(props: SystemTrayProps) {
       }),
     );
     rightChildren.push(
-      createElement('div', {
-        key: 'indicators',
-        style: {
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          height: '100%',
+      createElement(
+        "div",
+        {
+          key: "indicators",
+          style: {
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            height: "100%",
+          },
         },
-      }, ...indicatorEls),
+        ...indicatorEls,
+      ),
     );
   }
 
   if (user) {
     rightChildren.push(
       createElement(UserMenu, {
-        key: 'user',
+        key: "user",
         user,
         menuItems: userMenuItems,
       }),
     );
   }
 
-  const rightSection = createElement('div', {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'flex-end',
-      height: '100%',
-      flex: '1',
-      gap: '4px',
+  const rightSection = createElement(
+    "div",
+    {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        height: "100%",
+        flex: "1",
+        gap: "4px",
+      },
     },
-  }, ...rightChildren);
+    ...rightChildren,
+  );
 
   // -- Panel container --
-  return createElement('div', {
-    role: 'menubar',
-    'aria-label': 'System panel',
-    'data-theme': 'dark',
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      width: '100%',
-      height: heightPx,
-      backgroundColor: 'var(--panel-bg, #2c2c2c)',
-      color: 'var(--panel-text, #ffffff)',
-      fontFamily: 'inherit',
-      fontSize: '13px',
-      boxSizing: 'border-box',
-      position: 'relative',
+  return createElement(
+    "div",
+    {
+      role: "menubar",
+      "aria-label": "System panel",
+      "data-theme": "dark",
+      style: {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        height: heightPx,
+        backgroundColor: "var(--panel-bg, #2c2c2c)",
+        color: "var(--panel-text, #ffffff)",
+        fontFamily: "inherit",
+        fontSize: "13px",
+        boxSizing: "border-box",
+        position: "relative",
+      },
     },
-  },
     leftSection,
     centerSection,
     rightSection,

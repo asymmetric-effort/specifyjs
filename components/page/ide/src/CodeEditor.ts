@@ -8,8 +8,8 @@
  * Uses `tokenizeLine` from SyntaxHighlighter for syntax coloring.
  */
 
-import { createElement } from 'specifyjs';
-import { tokenizeLine } from './SyntaxHighlighter';
+import { createElement } from "specifyjs";
+import { tokenizeLine } from "./SyntaxHighlighter";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,33 +30,33 @@ export interface CodeEditorProps {
 // ---------------------------------------------------------------------------
 
 const editorContentStyle: Record<string, string> = {
-  flex: '1',
-  display: 'flex',
-  overflow: 'auto',
-  backgroundColor: '#1e1e1e',
+  flex: "1",
+  display: "flex",
+  overflow: "auto",
+  backgroundColor: "#1e1e1e",
   fontFamily: '"Cascadia Code", "Fira Code", "Consolas", monospace',
-  fontSize: '13px',
-  lineHeight: '20px',
+  fontSize: "13px",
+  lineHeight: "20px",
 };
 
 const lineNumbersStyle: Record<string, string> = {
-  padding: '8px 0',
-  textAlign: 'right',
-  color: '#858585',
-  userSelect: 'none',
-  minWidth: '48px',
-  paddingRight: '12px',
-  paddingLeft: '12px',
-  flexShrink: '0',
+  padding: "8px 0",
+  textAlign: "right",
+  color: "#858585",
+  userSelect: "none",
+  minWidth: "48px",
+  paddingRight: "12px",
+  paddingLeft: "12px",
+  flexShrink: "0",
 };
 
 const codeAreaStyle: Record<string, string> = {
-  padding: '8px 0',
-  flex: '1',
-  whiteSpace: 'pre',
-  overflowX: 'auto',
-  outline: 'none',
-  color: '#d4d4d4',
+  padding: "8px 0",
+  flex: "1",
+  whiteSpace: "pre",
+  overflowX: "auto",
+  outline: "none",
+  color: "#d4d4d4",
 };
 
 // ---------------------------------------------------------------------------
@@ -74,18 +74,22 @@ export function CodeEditor(props: CodeEditorProps) {
     let spanIdx = 0;
     for (const token of tokens) {
       spans.push(
-        createElement('span', {
-          key: String(spanIdx++),
-          style: { color: token.color },
-        }, token.text),
+        createElement(
+          "span",
+          {
+            key: String(spanIdx++),
+            style: { color: token.color },
+          },
+          token.text,
+        ),
       );
     }
 
     return createElement(
-      'div',
+      "div",
       {
         key: String(i),
-        style: { minHeight: '20px' },
+        style: { minHeight: "20px" },
       },
       ...spans,
     );
@@ -93,26 +97,32 @@ export function CodeEditor(props: CodeEditorProps) {
 
   const lineNumbers: Array<unknown> = [];
   for (let i = 0; i < props.content.length; i++) {
-    lineNumbers.push(createElement('div', {
-      key: String(i),
-    }, String(i + 1)));
+    lineNumbers.push(
+      createElement(
+        "div",
+        {
+          key: String(i),
+        },
+        String(i + 1),
+      ),
+    );
   }
 
   return createElement(
-    'div',
+    "div",
     { style: editorContentStyle },
     // Line Numbers
     createElement(
-      'div',
-      { style: lineNumbersStyle, 'aria-hidden': 'true' },
+      "div",
+      { style: lineNumbersStyle, "aria-hidden": "true" },
       ...lineNumbers,
     ),
     // Code - contentEditable
     createElement(
-      'code',
+      "code",
       {
         style: codeAreaStyle,
-        contentEditable: 'true',
+        contentEditable: "true",
         ref: props.editorRef,
         onInput: props.onInput,
         suppressContentEditableWarning: true,

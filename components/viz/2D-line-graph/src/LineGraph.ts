@@ -5,18 +5,28 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { scaleValue as logScaleValue, generateLogTicks } from '../../wrapper/src/log-scale';
-import type { ScaleType } from '../../wrapper/src/log-scale';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  scaleValue as logScaleValue,
+  generateLogTicks,
+} from "../../wrapper/src/log-scale";
+import type { ScaleType } from "../../wrapper/src/log-scale";
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
 /** Supported point marker shapes */
-export type PointShape = 'circle' | 'square' | 'diamond' | 'triangle' | 'triangle-down' | 'cross' | 'plus';
+export type PointShape =
+  | "circle"
+  | "square"
+  | "diamond"
+  | "triangle"
+  | "triangle-down"
+  | "cross"
+  | "plus";
 
 export interface Point {
   x: number;
@@ -97,7 +107,7 @@ function computeScales(
   width: number,
   height: number,
   padding: number,
-  scaleType: ScaleType = 'linear',
+  scaleType: ScaleType = "linear",
   logBase: number = 10,
 ): ScaleResult {
   if (allPoints.length === 0) {
@@ -144,13 +154,13 @@ function computeScales(
   let yScale: (v: number) => number;
   let yTicks: number[];
 
-  if (scaleType === 'log') {
-    const logYMin = logScaleValue(Math.max(yMin, 1), 'log', logBase);
-    const logYMax = logScaleValue(yMax, 'log', logBase);
+  if (scaleType === "log") {
+    const logYMin = logScaleValue(Math.max(yMin, 1), "log", logBase);
+    const logYMax = logScaleValue(yMax, "log", logBase);
     const logRange = logYMax - logYMin;
 
     yScale = (v: number): number => {
-      const logV = logScaleValue(Math.max(v, 1), 'log', logBase);
+      const logV = logScaleValue(Math.max(v, 1), "log", logBase);
       if (logRange === 0) return height - padding;
       return height - padding - ((logV - logYMin) / logRange) * plotHeight;
     };
@@ -179,7 +189,7 @@ export function useLineGraphScales(
   width: number,
   height: number,
   padding: number,
-  scaleType: ScaleType = 'linear',
+  scaleType: ScaleType = "linear",
   logBase: number = 10,
 ): ScaleResult {
   return useMemo(
@@ -216,39 +226,53 @@ function renderPointShape(
 ): ReturnType<typeof createElement> {
   const base = { fill, key, ...extraProps };
   switch (shape) {
-    case 'square':
-      return createElement('rect', { ...base, x: cx - r, y: cy - r, width: r * 2, height: r * 2 });
-    case 'diamond': {
+    case "square":
+      return createElement("rect", {
+        ...base,
+        x: cx - r,
+        y: cy - r,
+        width: r * 2,
+        height: r * 2,
+      });
+    case "diamond": {
       const pts = `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`;
-      return createElement('polygon', { ...base, points: pts });
+      return createElement("polygon", { ...base, points: pts });
     }
-    case 'triangle': {
+    case "triangle": {
       const h = r * 1.15;
       const pts = `${cx},${cy - h} ${cx + r},${cy + r * 0.6} ${cx - r},${cy + r * 0.6}`;
-      return createElement('polygon', { ...base, points: pts });
+      return createElement("polygon", { ...base, points: pts });
     }
-    case 'triangle-down': {
+    case "triangle-down": {
       const h = r * 1.15;
       const pts = `${cx - r},${cy - r * 0.6} ${cx + r},${cy - r * 0.6} ${cx},${cy + h}`;
-      return createElement('polygon', { ...base, points: pts });
+      return createElement("polygon", { ...base, points: pts });
     }
-    case 'cross': {
+    case "cross": {
       const w = r * 0.35;
-      return createElement('path', {
-        ...base, fill: 'none', stroke: fill, 'stroke-width': String(w * 2), 'stroke-linecap': 'round',
+      return createElement("path", {
+        ...base,
+        fill: "none",
+        stroke: fill,
+        "stroke-width": String(w * 2),
+        "stroke-linecap": "round",
         d: `M${cx - r},${cy - r}L${cx + r},${cy + r}M${cx + r},${cy - r}L${cx - r},${cy + r}`,
       });
     }
-    case 'plus': {
+    case "plus": {
       const w = r * 0.35;
-      return createElement('path', {
-        ...base, fill: 'none', stroke: fill, 'stroke-width': String(w * 2), 'stroke-linecap': 'round',
+      return createElement("path", {
+        ...base,
+        fill: "none",
+        stroke: fill,
+        "stroke-width": String(w * 2),
+        "stroke-linecap": "round",
         d: `M${cx},${cy - r}L${cx},${cy + r}M${cx - r},${cy}L${cx + r},${cy}`,
       });
     }
-    case 'circle':
+    case "circle":
     default:
-      return createElement('circle', { ...base, cx, cy, r });
+      return createElement("circle", { ...base, cx, cy, r });
   }
 }
 
@@ -262,22 +286,22 @@ export function LineGraph(props: LineGraphProps) {
     data,
     width = 600,
     height = 400,
-    lineColor = '#3b82f6',
+    lineColor = "#3b82f6",
     lineWidth = theme.lineWidth.series,
     pointRadius = theme.points.radius,
-    pointColor = '#3b82f6',
-    pointShape = 'circle' as PointShape,
+    pointColor = "#3b82f6",
+    pointShape = "circle" as PointShape,
     showPoints = theme.points.show,
     showGrid = true,
     showArea = false,
-    areaColor = 'rgba(59,130,246,0.15)',
+    areaColor = "rgba(59,130,246,0.15)",
     xLabel,
     yLabel,
     title,
     padding = 50,
     animate = false,
     multiLine,
-    scaleType = 'linear' as ScaleType,
+    scaleType = "linear" as ScaleType,
     logBase = 10,
   } = props;
 
@@ -292,7 +316,14 @@ export function LineGraph(props: LineGraphProps) {
     return pts;
   }, [data, multiLine]);
 
-  const scales = useLineGraphScales(allPoints, width, height, padding, scaleType, logBase);
+  const scales = useLineGraphScales(
+    allPoints,
+    width,
+    height,
+    padding,
+    scaleType,
+    logBase,
+  );
   const { xScale, yScale, xTicks, yTicks } = scales;
 
   // ---- Build children array ----
@@ -300,12 +331,12 @@ export function LineGraph(props: LineGraphProps) {
 
   // Background
   children.push(
-    createElement('rect', {
+    createElement("rect", {
       x: 0,
       y: 0,
-      width: '100%',
-      fill: 'white',
-      key: 'bg',
+      width: "100%",
+      fill: "white",
+      key: "bg",
     }),
   );
 
@@ -314,13 +345,13 @@ export function LineGraph(props: LineGraphProps) {
     for (let i = 0; i < xTicks.length; i++) {
       const px = xScale(xTicks[i]);
       children.push(
-        createElement('line', {
+        createElement("line", {
           x1: px,
           y1: padding,
           x2: px,
           y2: height - padding,
-          stroke: '#e5e7eb',
-          'stroke-dasharray': '4,4',
+          stroke: "#e5e7eb",
+          "stroke-dasharray": "4,4",
           key: `grid-x-${i}`,
         }),
       );
@@ -328,13 +359,13 @@ export function LineGraph(props: LineGraphProps) {
     for (let i = 0; i < yTicks.length; i++) {
       const py = yScale(yTicks[i]);
       children.push(
-        createElement('line', {
+        createElement("line", {
           x1: padding,
           y1: py,
           x2: width - padding,
           y2: py,
-          stroke: '#e5e7eb',
-          'stroke-dasharray': '4,4',
+          stroke: "#e5e7eb",
+          "stroke-dasharray": "4,4",
           key: `grid-y-${i}`,
         }),
       );
@@ -344,26 +375,26 @@ export function LineGraph(props: LineGraphProps) {
   // Axes
   // X axis
   children.push(
-    createElement('line', {
+    createElement("line", {
       x1: padding,
       y1: height - padding,
       x2: width - padding,
       y2: height - padding,
-      stroke: '#374151',
-      'stroke-width': theme.lineWidth.axis,
-      key: 'x-axis',
+      stroke: "#374151",
+      "stroke-width": theme.lineWidth.axis,
+      key: "x-axis",
     }),
   );
   // Y axis
   children.push(
-    createElement('line', {
+    createElement("line", {
       x1: padding,
       y1: padding,
       x2: padding,
       y2: height - padding,
-      stroke: '#374151',
-      'stroke-width': theme.lineWidth.axis,
-      key: 'y-axis',
+      stroke: "#374151",
+      "stroke-width": theme.lineWidth.axis,
+      key: "y-axis",
     }),
   );
 
@@ -371,24 +402,24 @@ export function LineGraph(props: LineGraphProps) {
   for (let i = 0; i < xTicks.length; i++) {
     const px = xScale(xTicks[i]);
     children.push(
-      createElement('line', {
+      createElement("line", {
         x1: px,
         y1: height - padding,
         x2: px,
         y2: height - padding + 5,
-        stroke: '#374151',
+        stroke: "#374151",
         key: `xtick-${i}`,
       }),
     );
     children.push(
       createElement(
-        'text',
+        "text",
         {
           x: px,
           y: height - padding + 18,
-          'text-anchor': 'end',
-          'font-size': theme.fontSize.axis,
-          fill: '#6b7280',
+          "text-anchor": "end",
+          "font-size": theme.fontSize.axis,
+          fill: "#6b7280",
           transform: `rotate(-45, ${px}, ${height - padding + 18})`,
           key: `xlabel-${i}`,
         },
@@ -401,24 +432,24 @@ export function LineGraph(props: LineGraphProps) {
   for (let i = 0; i < yTicks.length; i++) {
     const py = yScale(yTicks[i]);
     children.push(
-      createElement('line', {
+      createElement("line", {
         x1: padding - 5,
         y1: py,
         x2: padding,
         y2: py,
-        stroke: '#374151',
+        stroke: "#374151",
         key: `ytick-${i}`,
       }),
     );
     children.push(
       createElement(
-        'text',
+        "text",
         {
           x: padding - 10,
           y: py + 4,
-          'text-anchor': 'end',
-          'font-size': theme.fontSize.axis,
-          fill: '#6b7280',
+          "text-anchor": "end",
+          "font-size": theme.fontSize.axis,
+          fill: "#6b7280",
           key: `ylabel-${i}`,
         },
         formatTick(yTicks[i]),
@@ -448,13 +479,13 @@ export function LineGraph(props: LineGraphProps) {
       const baseY = yScale(scales.yMin);
       const areaPoints = sorted
         .map((p) => `${xScale(p.x)},${yScale(p.y)}`)
-        .join(' ');
+        .join(" ");
       const firstX = xScale(sorted[0].x);
       const lastX = xScale(sorted[sorted.length - 1].x);
       const polygonPoints = `${firstX},${baseY} ${areaPoints} ${lastX},${baseY}`;
 
       children.push(
-        createElement('polygon', {
+        createElement("polygon", {
           points: polygonPoints,
           fill: seriesAreaColor,
           key: `${keyPrefix}-area`,
@@ -465,36 +496,36 @@ export function LineGraph(props: LineGraphProps) {
     // Line path
     const linePoints = sorted
       .map((p) => `${xScale(p.x)},${yScale(p.y)}`)
-      .join(' ');
+      .join(" ");
 
     const polylineProps: Record<string, unknown> = {
       points: linePoints,
-      fill: 'none',
+      fill: "none",
       stroke: color,
-      'stroke-width': seriesLineWidth,
-      'stroke-linejoin': 'round',
-      'stroke-linecap': theme.lineCap,
+      "stroke-width": seriesLineWidth,
+      "stroke-linejoin": "round",
+      "stroke-linecap": theme.lineCap,
       key: `${keyPrefix}-line`,
     };
 
     if (animate) {
-      polylineProps['stroke-dasharray'] = '1000';
-      polylineProps['stroke-dashoffset'] = '1000';
+      polylineProps["stroke-dasharray"] = "1000";
+      polylineProps["stroke-dashoffset"] = "1000";
       children.push(
         createElement(
-          'polyline',
+          "polyline",
           polylineProps,
-          createElement('animate', {
-            attributeName: 'stroke-dashoffset',
+          createElement("animate", {
+            attributeName: "stroke-dashoffset",
             from: 1000,
             to: 0,
-            dur: '1.5s',
-            fill: 'freeze',
+            dur: "1.5s",
+            fill: "freeze",
           }),
         ),
       );
     } else {
-      children.push(createElement('polyline', polylineProps));
+      children.push(createElement("polyline", polylineProps));
     }
 
     // Data points — supports per-point shape and radius overrides
@@ -507,18 +538,41 @@ export function LineGraph(props: LineGraphProps) {
         const ptKey = `${keyPrefix}-pt-${i}`;
 
         if (animate) {
-          const marker = renderPointShape(ptShape, px, py, ptRadius, seriesPointColor, ptKey, { opacity: 0 });
+          const marker = renderPointShape(
+            ptShape,
+            px,
+            py,
+            ptRadius,
+            seriesPointColor,
+            ptKey,
+            { opacity: 0 },
+          );
           children.push(
-            createElement('g', { key: `${ptKey}-g` },
+            createElement(
+              "g",
+              { key: `${ptKey}-g` },
               marker,
-              createElement('animate', {
-                attributeName: 'opacity',
-                from: 0, to: 1, dur: '0.3s', begin: '1.2s', fill: 'freeze',
+              createElement("animate", {
+                attributeName: "opacity",
+                from: 0,
+                to: 1,
+                dur: "0.3s",
+                begin: "1.2s",
+                fill: "freeze",
               }),
             ),
           );
         } else {
-          children.push(renderPointShape(ptShape, px, py, ptRadius, seriesPointColor, ptKey));
+          children.push(
+            renderPointShape(
+              ptShape,
+              px,
+              py,
+              ptRadius,
+              seriesPointColor,
+              ptKey,
+            ),
+          );
         }
       }
     }
@@ -535,7 +589,7 @@ export function LineGraph(props: LineGraphProps) {
     pointColor,
     pointRadius,
     pointShape,
-    'primary',
+    "primary",
   );
 
   // Render additional multiLine series
@@ -547,7 +601,7 @@ export function LineGraph(props: LineGraphProps) {
         series.color,
         lineWidth,
         false,
-        'transparent',
+        "transparent",
         showPoints,
         series.color,
         series.pointRadius ?? pointRadius,
@@ -561,7 +615,7 @@ export function LineGraph(props: LineGraphProps) {
   if (multiLine && multiLine.length > 0) {
     const legendItems: unknown[] = [];
     const allSeries: { color: string; label: string }[] = [
-      { color: lineColor, label: 'Primary' },
+      { color: lineColor, label: "Primary" },
       ...multiLine.map((s, i) => ({
         color: s.color,
         label: s.label ?? `Series ${i + 1}`,
@@ -593,7 +647,7 @@ export function LineGraph(props: LineGraphProps) {
       const ly = padding - 30 - cursorY; // grow upward for additional rows
 
       legendItems.push(
-        createElement('rect', {
+        createElement("rect", {
           x: lx,
           y: ly,
           width: swatchWidth,
@@ -605,12 +659,12 @@ export function LineGraph(props: LineGraphProps) {
       );
       legendItems.push(
         createElement(
-          'text',
+          "text",
           {
             x: lx + swatchWidth + swatchTextGap,
             y: ly + 12,
-            'font-size': theme.fontSize.label,
-            fill: '#374151',
+            "font-size": theme.fontSize.label,
+            fill: "#374151",
             key: `legend-text-${i}`,
           },
           allSeries[i].label,
@@ -620,23 +674,21 @@ export function LineGraph(props: LineGraphProps) {
       cursorX += itemWidth + legendGap;
     }
 
-    children.push(
-      createElement('g', { key: 'legend' }, ...legendItems),
-    );
+    children.push(createElement("g", { key: "legend" }, ...legendItems));
   }
 
   // Axis labels
   if (xLabel) {
     children.push(
       createElement(
-        'text',
+        "text",
         {
           x: width / 2,
           y: height - 8,
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.label,
-          fill: '#374151',
-          key: 'x-axis-label',
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.label,
+          fill: "#374151",
+          key: "x-axis-label",
         },
         xLabel,
       ),
@@ -646,15 +698,15 @@ export function LineGraph(props: LineGraphProps) {
   if (yLabel) {
     children.push(
       createElement(
-        'text',
+        "text",
         {
           x: 14,
           y: height / 2,
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.label,
-          fill: '#374151',
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.label,
+          fill: "#374151",
           transform: `rotate(-90, 14, ${height / 2})`,
-          key: 'y-axis-label',
+          key: "y-axis-label",
         },
         yLabel,
       ),
@@ -665,15 +717,15 @@ export function LineGraph(props: LineGraphProps) {
   if (title) {
     children.push(
       createElement(
-        'text',
+        "text",
         {
           x: width / 2,
           y: 20,
-          'text-anchor': 'middle',
-          'font-size': 16,
-          'font-weight': 'bold',
-          fill: '#111827',
-          key: 'title',
+          "text-anchor": "middle",
+          "font-size": 16,
+          "font-weight": "bold",
+          fill: "#111827",
+          key: "title",
         },
         title,
       ),
@@ -682,12 +734,12 @@ export function LineGraph(props: LineGraphProps) {
 
   // Root SVG element
   return createElement(
-    'svg',
+    "svg",
     {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: '100%',
+      xmlns: "http://www.w3.org/2000/svg",
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
+      preserveAspectRatio: "xMidYMid meet",
     },
     ...children,
   );

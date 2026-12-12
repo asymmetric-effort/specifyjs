@@ -14,22 +14,22 @@
  *  - Depth-sorted rendering (painter's algorithm)
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 import {
   useState,
   useEffect,
   useRef,
   useMemo,
   useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+} from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
   generateHypercube,
   numRotationAngles,
   generatePalette,
   type HypercubeData,
   type Vertex,
-} from './hypercube';
+} from "./hypercube";
 
 // -- Props ------------------------------------------------------------------
 
@@ -47,7 +47,7 @@ export interface HypercubeGraphProps {
   /** Edge color (default: '#111') */
   edgeColor?: string;
   /** Array of vertex colors, or 'auto' for generated palette (default: 'auto') */
-  vertexColors?: string[] | 'auto';
+  vertexColors?: string[] | "auto";
   /** Perspective strength, 0 = orthographic (default: 0.25) */
   perspective?: number;
   /** Auto-rotation speed (radians/frame). 0 = no rotation (default: 0.008) */
@@ -69,11 +69,11 @@ export function HypercubeGraph(props: HypercubeGraphProps) {
   const height = props.height ?? 600;
   const vertexRadius = props.vertexRadius ?? 10;
   const edgeWidth = props.edgeWidth ?? 3;
-  const edgeColor = props.edgeColor ?? '#111';
+  const edgeColor = props.edgeColor ?? "#111";
   const perspective = props.perspective ?? 0.25;
   const rotationSpeed = props.rotationSpeed ?? 0.008;
   const showLabels = props.showLabels ?? false;
-  const backgroundColor = props.backgroundColor ?? 'transparent';
+  const backgroundColor = props.backgroundColor ?? "transparent";
   const scale = props.scale ?? Math.min(width, height) * 0.3;
 
   const numAngles = numRotationAngles(dim);
@@ -81,7 +81,7 @@ export function HypercubeGraph(props: HypercubeGraphProps) {
 
   // Vertex colors
   const colors = useMemo(() => {
-    if (props.vertexColors === 'auto' || props.vertexColors === undefined) {
+    if (props.vertexColors === "auto" || props.vertexColors === undefined) {
       return generatePalette(vertexCount);
     }
     return props.vertexColors;
@@ -204,50 +204,50 @@ export function HypercubeGraph(props: HypercubeGraphProps) {
   // Build SVG elements
   const edgeElements = sortedEdges.map((e, i) => {
     const opacity = edgeOpacity(e.avgDepth);
-    return createElement('line', {
+    return createElement("line", {
       key: `e-${e.source}-${e.target}`,
       x1: String(cx + e.sv.x),
       y1: String(cy + e.sv.y),
       x2: String(cx + e.tv.x),
       y2: String(cy + e.tv.y),
       stroke: edgeColor,
-      'stroke-width': String(edgeWidth),
-      'stroke-opacity': String(opacity),
-      'stroke-linecap': theme.lineCap,
+      "stroke-width": String(edgeWidth),
+      "stroke-opacity": String(opacity),
+      "stroke-linecap": theme.lineCap,
     });
   });
 
   const vertexElements = sortedVertices.map((v) => {
     const r = vertexRadius * vertexScale(v.depth);
-    const color = colors[v.id % colors.length] ?? '#3b82f6';
+    const color = colors[v.id % colors.length] ?? "#3b82f6";
 
     const children = [
-      createElement('circle', {
+      createElement("circle", {
         key: `v-${v.id}-circle`,
         cx: String(cx + v.x),
         cy: String(cy + v.y),
         r: String(r),
         fill: color,
-        stroke: '#000',
-        'stroke-width': '1.5',
-        style: { filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' },
+        stroke: "#000",
+        "stroke-width": "1.5",
+        style: { filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.3))" },
       }),
     ];
 
     if (showLabels) {
       children.push(
         createElement(
-          'text',
+          "text",
           {
             key: `v-${v.id}-label`,
             x: String(cx + v.x),
             y: String(cy + v.y + r + 14),
-            'text-anchor': 'middle',
-            'font-size': '11',
-            'font-family': 'monospace',
-            fill: '#555',
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-family": "monospace",
+            fill: "#555",
           },
-          v.id.toString(2).padStart(dim, '0'),
+          v.id.toString(2).padStart(dim, "0"),
         ),
       );
     }
@@ -256,15 +256,15 @@ export function HypercubeGraph(props: HypercubeGraphProps) {
   });
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
+      preserveAspectRatio: "xMidYMid meet",
       style: {
         backgroundColor,
-        cursor: dragging ? 'grabbing' : 'grab',
-        userSelect: 'none',
+        cursor: dragging ? "grabbing" : "grab",
+        userSelect: "none",
       },
       onMouseDown: handleMouseDown,
       onMouseMove: handleMouseMove,
@@ -298,7 +298,9 @@ export function useHypercube(opts: UseHypercubeOptions = {}) {
   const sc = opts.scale ?? 200;
   const numAngles = numRotationAngles(dim);
 
-  const [angles, setAngles] = useState<number[]>(() => new Array(numAngles).fill(0));
+  const [angles, setAngles] = useState<number[]>(() =>
+    new Array(numAngles).fill(0),
+  );
 
   useEffect(() => {
     if (speed === 0) return;
@@ -306,7 +308,9 @@ export function useHypercube(opts: UseHypercubeOptions = {}) {
     let frame = 0;
     const animate = () => {
       if (!running) return;
-      setAngles((prev: number[]) => prev.map((a, i) => a + speed * (1 + i * 0.3)));
+      setAngles((prev: number[]) =>
+        prev.map((a, i) => a + speed * (1 + i * 0.3)),
+      );
       frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);

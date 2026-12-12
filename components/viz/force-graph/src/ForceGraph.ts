@@ -17,8 +17,11 @@
  */
 
 import { createElement } from "../../../../core/src/index";
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 import {
   useState,
   useEffect,
@@ -424,9 +427,9 @@ export function ForceGraph(props: ForceGraphProps) {
     return createElement(
       "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
+        preserveAspectRatio: "xMidYMid meet",
         xmlns: "http://www.w3.org/2000/svg",
         role: "img",
         "aria-label": title ?? "Empty force-directed graph",
@@ -498,7 +501,9 @@ export function ForceGraph(props: ForceGraphProps) {
   };
 
   // Trail history — stored in ref to avoid re-render loops
-  const trailHistoryRef = useRef<Map<string, { x: number; y: number }[]>>(new Map());
+  const trailHistoryRef = useRef<Map<string, { x: number; y: number }[]>>(
+    new Map(),
+  );
 
   // Re-initialize when nodes change
   useEffect(() => {
@@ -519,21 +524,27 @@ export function ForceGraph(props: ForceGraphProps) {
 
       let next: SimNode[];
       if (forceFn) {
-        next = forceFn(simRef.current, edgesRef.current, cfg.width, cfg.height, mousePosRef.current);
+        next = forceFn(
+          simRef.current,
+          edgesRef.current,
+          cfg.width,
+          cfg.height,
+          mousePosRef.current,
+        );
         // Apply collision resolution after custom force if solidNodes enabled
         if (cfg.solidNodes) resolveCollisions(next, cfg.nodeRadius);
       } else {
         next = simulationTick(
-            simRef.current,
-            edgesRef.current,
-            cfg.width,
-            cfg.height,
-            cfg.repulsionForce,
-            cfg.attractionForce,
-            cfg.damping,
-            cfg.edgeLength,
-            cfg.nodeRadius,
-          );
+          simRef.current,
+          edgesRef.current,
+          cfg.width,
+          cfg.height,
+          cfg.repulsionForce,
+          cfg.attractionForce,
+          cfg.damping,
+          cfg.edgeLength,
+          cfg.nodeRadius,
+        );
       }
       simRef.current = next;
 
@@ -541,7 +552,7 @@ export function ForceGraph(props: ForceGraphProps) {
       if (trails) {
         for (let t = 0; t < trails.length; t++) {
           const tc = trails[t]!;
-          const node = next.find(n => n.id === tc.nodeId);
+          const node = next.find((n) => n.id === tc.nodeId);
           if (!node) continue;
           let history = trailHistoryRef.current.get(tc.nodeId);
           if (!history) {
@@ -594,16 +605,22 @@ export function ForceGraph(props: ForceGraphProps) {
   const draggingIdRef = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  const getSvgPoint = useCallback((e: Event): { x: number; y: number } => {
-    const me = e as MouseEvent;
-    const svg = svgRef.current;
-    if (!svg) return { x: me.clientX, y: me.clientY };
-    const rect = (svg as unknown as Element).getBoundingClientRect();
-    // Scale mouse coords to viewBox space
-    const scaleX = width / rect.width;
-    const scaleY = height / rect.height;
-    return { x: (me.clientX - rect.left) * scaleX, y: (me.clientY - rect.top) * scaleY };
-  }, [width, height]);
+  const getSvgPoint = useCallback(
+    (e: Event): { x: number; y: number } => {
+      const me = e as MouseEvent;
+      const svg = svgRef.current;
+      if (!svg) return { x: me.clientX, y: me.clientY };
+      const rect = (svg as unknown as Element).getBoundingClientRect();
+      // Scale mouse coords to viewBox space
+      const scaleX = width / rect.width;
+      const scaleY = height / rect.height;
+      return {
+        x: (me.clientX - rect.left) * scaleX,
+        y: (me.clientY - rect.top) * scaleY,
+      };
+    },
+    [width, height],
+  );
 
   // Track whether the node was already fixed before drag started
   const preDragFixedRef = useRef<boolean>(false);
@@ -611,40 +628,47 @@ export function ForceGraph(props: ForceGraphProps) {
   const handleNodeMouseDown = useCallback((id: string, e: Event) => {
     e.stopPropagation();
     draggingIdRef.current = id;
-    const node = simRef.current.find(n => n.id === id);
+    const node = simRef.current.find((n) => n.id === id);
     preDragFixedRef.current = node?.fixed ?? false;
     // Temporarily fix the node during drag
-    simRef.current = simRef.current.map(n =>
+    simRef.current = simRef.current.map((n) =>
       n.id === id ? { ...n, fixed: true, vx: 0, vy: 0 } : n,
     );
   }, []);
 
-  const handleMouseMove = useCallback((e: Event) => {
-    const pt = getSvgPoint(e);
-    // Always track mouse position for custom force functions
-    mousePosRef.current = { x: pt.x, y: pt.y };
+  const handleMouseMove = useCallback(
+    (e: Event) => {
+      const pt = getSvgPoint(e);
+      // Always track mouse position for custom force functions
+      mousePosRef.current = { x: pt.x, y: pt.y };
 
-    if (!draggingIdRef.current) return;
-    const id = draggingIdRef.current;
-    const margin = 20;
-    simRef.current = simRef.current.map(n =>
-      n.id === id
-        ? { ...n, x: Math.max(margin, Math.min(width - margin, pt.x)), y: Math.max(margin, Math.min(height - margin, pt.y)) }
-        : n,
-    );
-    // Restart simulation so other nodes react
-    if (settledRef.current) {
-      settledRef.current = false;
-      runningRef.current = true;
-    }
-    setTick((t: number) => t + 1);
-  }, [width, height, getSvgPoint]);
+      if (!draggingIdRef.current) return;
+      const id = draggingIdRef.current;
+      const margin = 20;
+      simRef.current = simRef.current.map((n) =>
+        n.id === id
+          ? {
+              ...n,
+              x: Math.max(margin, Math.min(width - margin, pt.x)),
+              y: Math.max(margin, Math.min(height - margin, pt.y)),
+            }
+          : n,
+      );
+      // Restart simulation so other nodes react
+      if (settledRef.current) {
+        settledRef.current = false;
+        runningRef.current = true;
+      }
+      setTick((t: number) => t + 1);
+    },
+    [width, height, getSvgPoint],
+  );
 
   const handleMouseUp = useCallback(() => {
     // Restore the node's pre-drag fixed state (drag doesn't permanently lock)
     const id = draggingIdRef.current;
     if (id) {
-      simRef.current = simRef.current.map(n =>
+      simRef.current = simRef.current.map((n) =>
         n.id === id ? { ...n, fixed: preDragFixedRef.current } : n,
       );
     }
@@ -668,7 +692,7 @@ export function ForceGraph(props: ForceGraphProps) {
   // ---- Arrow marker defs ----------------------------------------------------
 
   // Crisp theme: 3D sphere shading on nodes via radial gradients
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   const buildDefs = useCallback(() => {
     const defs: ReturnType<typeof createElement>[] = [];
@@ -701,7 +725,7 @@ export function ForceGraph(props: ForceGraphProps) {
     if (isCrisp) {
       const uniqueColors = new Set(simNodes.map((n) => n.color));
       for (const color of uniqueColors) {
-        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+        const safeId = color.replace(/[^a-zA-Z0-9]/g, "");
         defs.push(
           createElement(
             "radialGradient",
@@ -714,9 +738,24 @@ export function ForceGraph(props: ForceGraphProps) {
               fx: "30%",
               fy: "30%",
             },
-            createElement("stop", { key: "s0", offset: "0%", 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
-            createElement("stop", { key: "s1", offset: "40%", 'stop-color': color, 'stop-opacity': '1' }),
-            createElement("stop", { key: "s2", offset: "100%", 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+            createElement("stop", {
+              key: "s0",
+              offset: "0%",
+              "stop-color": "#ffffff",
+              "stop-opacity": "0.6",
+            }),
+            createElement("stop", {
+              key: "s1",
+              offset: "40%",
+              "stop-color": color,
+              "stop-opacity": "1",
+            }),
+            createElement("stop", {
+              key: "s2",
+              offset: "100%",
+              "stop-color": "#000000",
+              "stop-opacity": "0.3",
+            }),
           ),
         );
       }
@@ -774,7 +813,7 @@ export function ForceGraph(props: ForceGraphProps) {
       const n = simNodes[i]!;
 
       // Node circle — drag to move, double-click to lock/unlock
-      const safeColorId = n.color.replace(/[^a-zA-Z0-9]/g, '');
+      const safeColorId = n.color.replace(/[^a-zA-Z0-9]/g, "");
       const nodeFill = isCrisp ? `url(#sphere-${safeColorId})` : n.color;
       elements.push(
         createElement("circle", {
@@ -784,8 +823,14 @@ export function ForceGraph(props: ForceGraphProps) {
           r: String(nodeRadius),
           fill: nodeFill,
           stroke: nodeStrokeWidth > 0 ? (n.fixed ? "#0f172a" : "#fff") : "none",
-          "stroke-width": n.fixed ? "3" : (nodeStrokeWidth > 0 ? String(nodeStrokeWidth) : undefined),
-          style: { cursor: draggingIdRef.current === n.id ? "grabbing" : "grab" },
+          "stroke-width": n.fixed
+            ? "3"
+            : nodeStrokeWidth > 0
+              ? String(nodeStrokeWidth)
+              : undefined,
+          style: {
+            cursor: draggingIdRef.current === n.id ? "grabbing" : "grab",
+          },
           onMouseDown: (e: Event) => handleNodeMouseDown(n.id, e),
           onDblClick: () => toggleFixed(n.id),
           role: "button",
@@ -868,19 +913,21 @@ export function ForceGraph(props: ForceGraphProps) {
       const pathParts: string[] = [];
       for (let i = 0; i < history.length; i++) {
         const pt = history[i]!;
-        pathParts.push(`${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+        pathParts.push(
+          `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`,
+        );
       }
 
       elements.push(
-        createElement('path', {
+        createElement("path", {
           key: `trail-${tc.nodeId}`,
-          d: pathParts.join(' '),
-          fill: 'none',
-          stroke: tc.color ?? '#3b82f6',
-          'stroke-width': String(tc.width ?? 1),
+          d: pathParts.join(" "),
+          fill: "none",
+          stroke: tc.color ?? "#3b82f6",
+          "stroke-width": String(tc.width ?? 1),
           opacity: String(tc.opacity ?? 0.5),
-          'stroke-linecap': theme.lineCap,
-          'stroke-linejoin': 'round',
+          "stroke-linecap": theme.lineCap,
+          "stroke-linejoin": "round",
         }),
       );
     }
@@ -900,19 +947,26 @@ export function ForceGraph(props: ForceGraphProps) {
     "svg",
     {
       ref: svgRef,
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
+      preserveAspectRatio: "xMidYMid meet",
       xmlns: "http://www.w3.org/2000/svg",
       role: "img",
-      "aria-label": title ?? "Force-directed graph — drag nodes to move, double-click to lock",
-      style: { fontFamily: theme.fontFamily, cursor: draggingIdRef.current ? "grabbing" : "default" },
+      "aria-label":
+        title ??
+        "Force-directed graph — drag nodes to move, double-click to lock",
+      style: {
+        fontFamily: theme.fontFamily,
+        cursor: draggingIdRef.current ? "grabbing" : "default",
+      },
       onMouseMove: handleMouseMove,
       onMouseUp: handleMouseUp,
       onMouseLeave: handleMouseLeaveGraph,
     },
     ...defs,
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEl,
     ...trailElements,
     ...edgeElements,

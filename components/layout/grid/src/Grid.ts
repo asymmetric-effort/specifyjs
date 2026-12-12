@@ -9,8 +9,8 @@
  * Use GridItem to control individual child placement.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -78,14 +78,14 @@ export interface GridItemProps {
 export function Grid(props: GridProps) {
   const gridStyle = useMemo<Record<string, string>>(() => {
     const s: Record<string, string> = {
-      display: 'grid',
+      display: "grid",
     };
 
     if (props.minColWidth) {
       s.gridTemplateColumns = `repeat(auto-fit, minmax(${props.minColWidth}, 1fr))`;
     } else if (props.columns !== undefined) {
       s.gridTemplateColumns =
-        typeof props.columns === 'number'
+        typeof props.columns === "number"
           ? `repeat(${props.columns}, 1fr)`
           : props.columns;
     }
@@ -103,7 +103,7 @@ export function Grid(props: GridProps) {
       s.justifyItems = props.justifyItems;
     }
     if (props.areas && props.areas.length > 0) {
-      s.gridTemplateAreas = props.areas.map((a) => `"${a}"`).join(' ');
+      s.gridTemplateAreas = props.areas.map((a) => `"${a}"`).join(" ");
     }
 
     return { ...s, ...(props.style ?? {}) };
@@ -119,9 +119,9 @@ export function Grid(props: GridProps) {
   ]);
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `grid ${props.className ?? ''}`.trim(),
+      className: `grid ${props.className ?? ""}`.trim(),
       style: gridStyle,
     },
     props.children,
@@ -149,12 +149,19 @@ export function GridItem(props: GridItemProps) {
     }
 
     return { ...s, ...(props.style ?? {}) };
-  }, [props.gridColumn, props.gridRow, props.gridArea, props.alignSelf, props.justifySelf, props.style]);
+  }, [
+    props.gridColumn,
+    props.gridRow,
+    props.gridArea,
+    props.alignSelf,
+    props.justifySelf,
+    props.style,
+  ]);
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `grid-item ${props.className ?? ''}`.trim(),
+      className: `grid-item ${props.className ?? ""}`.trim(),
       style: itemStyle,
     },
     props.children,

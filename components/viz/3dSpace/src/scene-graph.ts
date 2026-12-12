@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { SceneObject } from './scene-object';
+import { SceneObject } from "./scene-object";
 
 /** Scene graph that manages a hierarchy of scene objects. */
 export class SceneGraph {
@@ -9,7 +9,7 @@ export class SceneGraph {
   readonly root: SceneObject;
 
   constructor() {
-    this.root = new SceneObject('__root__');
+    this.root = new SceneObject("__root__");
     this.root.visible = false;
   }
 

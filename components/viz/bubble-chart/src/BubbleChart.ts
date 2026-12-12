@@ -15,15 +15,18 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { scaleValue as logScaleValue, generateLogTicks } from '../../wrapper/src/log-scale';
-import type { ScaleType } from '../../wrapper/src/log-scale';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+  scaleValue as logScaleValue,
+  generateLogTicks,
+} from "../../wrapper/src/log-scale";
+import type { ScaleType } from "../../wrapper/src/log-scale";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -97,14 +100,14 @@ function clamp(value: number, min: number, max: number): number {
 
 /** Check if a number is finite and not NaN. */
 function isFiniteNum(n: number): boolean {
-  return typeof n === 'number' && isFinite(n) && !isNaN(n);
+  return typeof n === "number" && isFinite(n) && !isNaN(n);
 }
 
 // -- Component ----------------------------------------------------------------
 
 export function BubbleChart(props: BubbleChartProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     data = [],
     width = 600,
@@ -116,11 +119,11 @@ export function BubbleChart(props: BubbleChartProps) {
     showLabels = false,
     maxBubbleRadius = 40,
     minBubbleRadius = 4,
-    defaultColor = '#3b82f6',
+    defaultColor = "#3b82f6",
     opacity = 0.7,
     title,
     padding = 60,
-    scaleType = 'linear' as ScaleType,
+    scaleType = "linear" as ScaleType,
     logBase = 10,
     colorblindPatterns = false,
   } = props;
@@ -161,20 +164,29 @@ export function BubbleChart(props: BubbleChartProps) {
       if (d.r > rMax) rMax = d.r;
     }
     // Ensure non-zero ranges
-    if (xMin === xMax) { xMin -= 1; xMax += 1; }
-    if (yMin === yMax) { yMin -= 1; yMax += 1; }
-    if (rMin === rMax) { rMin = 0; rMax = rMax > 0 ? rMax : 1; }
+    if (xMin === xMax) {
+      xMin -= 1;
+      xMax += 1;
+    }
+    if (yMin === yMax) {
+      yMin -= 1;
+      yMax += 1;
+    }
+    if (rMin === rMax) {
+      rMin = 0;
+      rMax = rMax > 0 ? rMax : 1;
+    }
     return { xMin, xMax, yMin, yMax, rMin, rMax };
   }, [validData]);
 
   // Scale functions
   const scaleX = useCallback(
     (v: number): number => {
-      if (scaleType === 'log') {
-        const logMin = logScaleValue(Math.max(extents.xMin, 1), 'log', logBase);
-        const logMax = logScaleValue(extents.xMax, 'log', logBase);
+      if (scaleType === "log") {
+        const logMin = logScaleValue(Math.max(extents.xMin, 1), "log", logBase);
+        const logMax = logScaleValue(extents.xMax, "log", logBase);
         const logRange = logMax - logMin;
-        const logV = logScaleValue(Math.max(v, 1), 'log', logBase);
+        const logV = logScaleValue(Math.max(v, 1), "log", logBase);
         if (logRange === 0) return padding;
         return padding + ((logV - logMin) / logRange) * chartWidth;
       }
@@ -186,13 +198,15 @@ export function BubbleChart(props: BubbleChartProps) {
 
   const scaleY = useCallback(
     (v: number): number => {
-      if (scaleType === 'log') {
-        const logMin = logScaleValue(Math.max(extents.yMin, 1), 'log', logBase);
-        const logMax = logScaleValue(extents.yMax, 'log', logBase);
+      if (scaleType === "log") {
+        const logMin = logScaleValue(Math.max(extents.yMin, 1), "log", logBase);
+        const logMax = logScaleValue(extents.yMax, "log", logBase);
         const logRange = logMax - logMin;
-        const logV = logScaleValue(Math.max(v, 1), 'log', logBase);
+        const logV = logScaleValue(Math.max(v, 1), "log", logBase);
         if (logRange === 0) return padding + chartHeight;
-        return padding + chartHeight - ((logV - logMin) / logRange) * chartHeight;
+        return (
+          padding + chartHeight - ((logV - logMin) / logRange) * chartHeight
+        );
       }
       const range = extents.yMax - extents.yMin;
       return padding + chartHeight - ((v - extents.yMin) / range) * chartHeight;
@@ -227,8 +241,12 @@ export function BubbleChart(props: BubbleChartProps) {
 
     // X-axis grid lines
     let xGridValues: number[];
-    if (scaleType === 'log') {
-      xGridValues = generateLogTicks(Math.max(extents.xMin, 1), extents.xMax, logBase);
+    if (scaleType === "log") {
+      xGridValues = generateLogTicks(
+        Math.max(extents.xMin, 1),
+        extents.xMax,
+        logBase,
+      );
     } else {
       const xStep = niceStep(extents.xMax - extents.xMin);
       const xStart = Math.ceil(extents.xMin / xStep) * xStep;
@@ -241,28 +259,28 @@ export function BubbleChart(props: BubbleChartProps) {
       const v = xGridValues[vi]!;
       const x = scaleX(v);
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `grid-x-${vi}`,
           x1: String(x),
           y1: String(padding),
           x2: String(x),
           y2: String(padding + chartHeight),
-          stroke: '#e5e7eb',
-          'stroke-width': String(theme.lineWidth.grid),
-          'stroke-dasharray': '4 2',
+          stroke: "#e5e7eb",
+          "stroke-width": String(theme.lineWidth.grid),
+          "stroke-dasharray": "4 2",
         }),
       );
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `grid-xlabel-${vi}`,
             x: String(x),
             y: String(padding + chartHeight + 16),
-            'text-anchor': 'middle',
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            fill: '#6b7280',
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            fill: "#6b7280",
           },
           String(Math.round(v * 1000) / 1000),
         ),
@@ -271,8 +289,12 @@ export function BubbleChart(props: BubbleChartProps) {
 
     // Y-axis grid lines
     let yGridValues: number[];
-    if (scaleType === 'log') {
-      yGridValues = generateLogTicks(Math.max(extents.yMin, 1), extents.yMax, logBase);
+    if (scaleType === "log") {
+      yGridValues = generateLogTicks(
+        Math.max(extents.yMin, 1),
+        extents.yMax,
+        logBase,
+      );
     } else {
       const yStep = niceStep(extents.yMax - extents.yMin);
       const yStart = Math.ceil(extents.yMin / yStep) * yStep;
@@ -285,28 +307,28 @@ export function BubbleChart(props: BubbleChartProps) {
       const v = yGridValues[yi]!;
       const y = scaleY(v);
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `grid-y-${yi}`,
           x1: String(padding),
           y1: String(y),
           x2: String(padding + chartWidth),
           y2: String(y),
-          stroke: '#e5e7eb',
-          'stroke-width': String(theme.lineWidth.grid),
-          'stroke-dasharray': '4 2',
+          stroke: "#e5e7eb",
+          "stroke-width": String(theme.lineWidth.grid),
+          "stroke-dasharray": "4 2",
         }),
       );
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `grid-ylabel-${yi}`,
             x: String(padding - 6),
             y: String(y + 4),
-            'text-anchor': 'end',
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            fill: '#6b7280',
+            "text-anchor": "end",
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            fill: "#6b7280",
           },
           String(Math.round(v * 1000) / 1000),
         ),
@@ -314,7 +336,17 @@ export function BubbleChart(props: BubbleChartProps) {
     }
 
     return elements;
-  }, [showGrid, extents, scaleX, scaleY, padding, chartWidth, chartHeight, scaleType, logBase]);
+  }, [
+    showGrid,
+    extents,
+    scaleX,
+    scaleY,
+    padding,
+    chartWidth,
+    chartHeight,
+    scaleType,
+    logBase,
+  ]);
 
   // ---- Axes -----------------------------------------------------------------
 
@@ -324,27 +356,27 @@ export function BubbleChart(props: BubbleChartProps) {
 
     // Y axis
     elements.push(
-      createElement('line', {
-        key: 'axis-y',
+      createElement("line", {
+        key: "axis-y",
         x1: String(padding),
         y1: String(padding),
         x2: String(padding),
         y2: String(padding + chartHeight),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
 
     // X axis
     elements.push(
-      createElement('line', {
-        key: 'axis-x',
+      createElement("line", {
+        key: "axis-x",
         x1: String(padding),
         y1: String(padding + chartHeight),
         x2: String(padding + chartWidth),
         y2: String(padding + chartHeight),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
 
@@ -352,15 +384,15 @@ export function BubbleChart(props: BubbleChartProps) {
     if (xLabel) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'x-label',
+            key: "x-label",
             x: String(padding + chartWidth / 2),
             y: String(padding + chartHeight + 40),
-            'text-anchor': 'middle',
-            'font-size': '13',
-            'font-family': theme.fontFamily,
-            fill: '#374151',
+            "text-anchor": "middle",
+            "font-size": "13",
+            "font-family": theme.fontFamily,
+            fill: "#374151",
           },
           xLabel,
         ),
@@ -371,15 +403,15 @@ export function BubbleChart(props: BubbleChartProps) {
     if (yLabel) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'y-label',
+            key: "y-label",
             x: String(padding - 40),
             y: String(padding + chartHeight / 2),
-            'text-anchor': 'middle',
-            'font-size': '13',
-            'font-family': theme.fontFamily,
-            fill: '#374151',
+            "text-anchor": "middle",
+            "font-size": "13",
+            "font-family": theme.fontFamily,
+            fill: "#374151",
             transform: `rotate(-90, ${padding - 40}, ${padding + chartHeight / 2})`,
           },
           yLabel,
@@ -401,11 +433,11 @@ export function BubbleChart(props: BubbleChartProps) {
       const cy = scaleY(d.y);
       const r = clamp(scaleR(d.r), minBubbleRadius, maxBubbleRadius);
       const fill = d.color ?? defaultColor;
-      const safeColorId = fill.replace(/[^a-zA-Z0-9]/g, '');
+      const safeColorId = fill.replace(/[^a-zA-Z0-9]/g, "");
       const bubbleFill = isCrisp ? `url(#bb-sphere-${safeColorId})` : fill;
 
       elements.push(
-        createElement('circle', {
+        createElement("circle", {
           key: `bubble-${i}`,
           cx: String(cx),
           cy: String(cy),
@@ -413,22 +445,22 @@ export function BubbleChart(props: BubbleChartProps) {
           fill: bubbleFill,
           opacity: String(opacity),
           stroke: fill,
-          'stroke-width': '1',
-          'stroke-opacity': '0.8',
-          'aria-label': d.label ?? `Bubble at (${d.x}, ${d.y}) size ${d.r}`,
-          role: 'img',
+          "stroke-width": "1",
+          "stroke-opacity": "0.8",
+          "aria-label": d.label ?? `Bubble at (${d.x}, ${d.y}) size ${d.r}`,
+          role: "img",
         }),
       );
 
       if (colorblindPatterns) {
         elements.push(
-          createElement('circle', {
+          createElement("circle", {
             key: `bubble-pattern-${i}`,
             cx: String(cx),
             cy: String(cy),
             r: String(r),
             fill: getPatternFill(i),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
@@ -436,15 +468,15 @@ export function BubbleChart(props: BubbleChartProps) {
       if (showLabels && d.label) {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `label-${i}`,
               x: String(cx),
               y: String(cy - r - 4),
-              'text-anchor': 'middle',
-              'font-size': '10',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "middle",
+              "font-size": "10",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
             },
             d.label,
           ),
@@ -453,7 +485,17 @@ export function BubbleChart(props: BubbleChartProps) {
     }
 
     return elements;
-  }, [validData, scaleX, scaleY, scaleR, defaultColor, opacity, showLabels, minBubbleRadius, maxBubbleRadius]);
+  }, [
+    validData,
+    scaleX,
+    scaleY,
+    scaleR,
+    defaultColor,
+    opacity,
+    showLabels,
+    minBubbleRadius,
+    maxBubbleRadius,
+  ]);
 
   // ---- Title ----------------------------------------------------------------
 
@@ -461,16 +503,16 @@ export function BubbleChart(props: BubbleChartProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding / 2 + 4),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -485,37 +527,60 @@ export function BubbleChart(props: BubbleChartProps) {
   const titleElements = buildTitle();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Bubble chart',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Bubble chart",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(isCrisp ? [createElement('defs', { key: 'bb-sphere-defs' },
-      ...uniqueBubbleColors.map((color) => {
-        const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
-        return createElement(
-          'radialGradient',
-          {
-            key: `bb-sphere-${safeId}`,
-            id: `bb-sphere-${safeId}`,
-            cx: '35%',
-            cy: '35%',
-            r: '65%',
-            fx: '30%',
-            fy: '30%',
-          },
-          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
-          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
-        );
-      }),
-    )] : []),
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(isCrisp
+      ? [
+          createElement(
+            "defs",
+            { key: "bb-sphere-defs" },
+            ...uniqueBubbleColors.map((color) => {
+              const safeId = color.replace(/[^a-zA-Z0-9]/g, "");
+              return createElement(
+                "radialGradient",
+                {
+                  key: `bb-sphere-${safeId}`,
+                  id: `bb-sphere-${safeId}`,
+                  cx: "35%",
+                  cy: "35%",
+                  r: "65%",
+                  fx: "30%",
+                  fy: "30%",
+                },
+                createElement("stop", {
+                  key: "s0",
+                  offset: "0%",
+                  "stop-color": "#ffffff",
+                  "stop-opacity": "0.6",
+                }),
+                createElement("stop", {
+                  key: "s1",
+                  offset: "40%",
+                  "stop-color": color,
+                  "stop-opacity": "1",
+                }),
+                createElement("stop", {
+                  key: "s2",
+                  offset: "100%",
+                  "stop-color": "#000000",
+                  "stop-opacity": "0.3",
+                }),
+              );
+            }),
+          ),
+        ]
+      : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleElements,
     ...gridElements,
     ...axesElements,

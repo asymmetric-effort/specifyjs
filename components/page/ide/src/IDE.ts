@@ -8,18 +8,18 @@
  * CodeEditor, Minimap, and StatusBar sub-components.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useMemo, useCallback, useRef } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useMemo, useCallback, useRef } from "specifyjs/hooks";
 
-import { TitleBar } from './TitleBar';
-import { MenuBar } from './MenuBar';
-import type { MenuItem } from './MenuBar';
-import { FileExplorer } from './FileExplorer';
-import type { FileEntry } from './FileExplorer';
-import { TabBar } from './TabBar';
-import { CodeEditor } from './CodeEditor';
-import { Minimap } from './Minimap';
-import { StatusBar } from './StatusBar';
+import { TitleBar } from "./TitleBar";
+import { MenuBar } from "./MenuBar";
+import type { MenuItem } from "./MenuBar";
+import { FileExplorer } from "./FileExplorer";
+import type { FileEntry } from "./FileExplorer";
+import { TabBar } from "./TabBar";
+import { CodeEditor } from "./CodeEditor";
+import { Minimap } from "./Minimap";
+import { StatusBar } from "./StatusBar";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -34,178 +34,187 @@ export interface IDEProps {
 // Constants
 // ---------------------------------------------------------------------------
 
-const MENUS = ['File', 'Edit', 'Selection', 'View', 'Go', 'Run', 'Terminal', 'Help'];
+const MENUS = [
+  "File",
+  "Edit",
+  "Selection",
+  "View",
+  "Go",
+  "Run",
+  "Terminal",
+  "Help",
+];
 
 const MENU_ITEMS: Record<string, Array<MenuItem>> = {
   File: [
-    { label: 'New File', action: 'newFile' },
-    { label: 'Open', action: 'open' },
-    { label: 'Save', action: 'save' },
-    { label: 'Save As', action: 'saveAs' },
+    { label: "New File", action: "newFile" },
+    { label: "Open", action: "open" },
+    { label: "Save", action: "save" },
+    { label: "Save As", action: "saveAs" },
   ],
   Edit: [
-    { label: 'Undo', action: 'undo' },
-    { label: 'Redo', action: 'redo' },
-    { label: 'Cut', action: 'cut' },
-    { label: 'Copy', action: 'copy' },
-    { label: 'Paste', action: 'paste' },
+    { label: "Undo", action: "undo" },
+    { label: "Redo", action: "redo" },
+    { label: "Cut", action: "cut" },
+    { label: "Copy", action: "copy" },
+    { label: "Paste", action: "paste" },
   ],
   View: [
-    { label: 'Command Palette', action: 'commandPalette' },
-    { label: 'Explorer', action: 'explorer' },
-    { label: 'Search', action: 'search' },
+    { label: "Command Palette", action: "commandPalette" },
+    { label: "Explorer", action: "explorer" },
+    { label: "Search", action: "search" },
   ],
 };
 
 const FILE_TREE: Array<FileEntry> = [
-  { name: 'src', indent: 0, isFolder: true },
-  { name: 'components', indent: 1, isFolder: true, parent: 'src' },
-  { name: 'App.ts', indent: 2, isFolder: false, parent: 'components' },
-  { name: 'Header.ts', indent: 2, isFolder: false, parent: 'components' },
-  { name: 'hooks', indent: 1, isFolder: true, parent: 'src' },
-  { name: 'useAuth.ts', indent: 2, isFolder: false, parent: 'hooks' },
-  { name: 'index.ts', indent: 1, isFolder: false, parent: 'src' },
-  { name: 'main.ts', indent: 1, isFolder: false, parent: 'src' },
-  { name: 'types.ts', indent: 1, isFolder: false, parent: 'src' },
-  { name: 'package.json', indent: 0, isFolder: false },
-  { name: 'tsconfig.json', indent: 0, isFolder: false },
+  { name: "src", indent: 0, isFolder: true },
+  { name: "components", indent: 1, isFolder: true, parent: "src" },
+  { name: "App.ts", indent: 2, isFolder: false, parent: "components" },
+  { name: "Header.ts", indent: 2, isFolder: false, parent: "components" },
+  { name: "hooks", indent: 1, isFolder: true, parent: "src" },
+  { name: "useAuth.ts", indent: 2, isFolder: false, parent: "hooks" },
+  { name: "index.ts", indent: 1, isFolder: false, parent: "src" },
+  { name: "main.ts", indent: 1, isFolder: false, parent: "src" },
+  { name: "types.ts", indent: 1, isFolder: false, parent: "src" },
+  { name: "package.json", indent: 0, isFolder: false },
+  { name: "tsconfig.json", indent: 0, isFolder: false },
 ];
 
 const FILE_CONTENTS: Record<string, Array<string>> = {
-  'App.ts': [
+  "App.ts": [
     'import { createElement, useState } from "specifyjs";',
-    '',
-    'interface AppProps {',
-    '  title: string;',
-    '  version?: number;',
-    '}',
-    '',
-    'export function App(props: AppProps) {',
-    '  const [count, setCount] = useState(0);',
-    '',
-    '  const increment = () => {',
-    '    setCount((prev: number) => prev + 1);',
-    '  };',
-    '',
-    '  return createElement(',
+    "",
+    "interface AppProps {",
+    "  title: string;",
+    "  version?: number;",
+    "}",
+    "",
+    "export function App(props: AppProps) {",
+    "  const [count, setCount] = useState(0);",
+    "",
+    "  const increment = () => {",
+    "    setCount((prev: number) => prev + 1);",
+    "  };",
+    "",
+    "  return createElement(",
     '    "div",',
     '    { className: "app" },',
     '    createElement("h1", null, props.title),',
     '    createElement("p", null, `Count: ${count}`),',
-    '    createElement(',
+    "    createElement(",
     '      "button",',
-    '      { onClick: increment },',
+    "      { onClick: increment },",
     '      "Increment",',
-    '    ),',
-    '  );',
-    '}',
+    "    ),",
+    "  );",
+    "}",
   ],
-  'Header.ts': [
+  "Header.ts": [
     'import { createElement } from "specifyjs";',
-    '',
-    'interface HeaderProps {',
-    '  title: string;',
-    '  subtitle?: string;',
-    '}',
-    '',
-    'export function Header(props: HeaderProps) {',
-    '  return createElement(',
+    "",
+    "interface HeaderProps {",
+    "  title: string;",
+    "  subtitle?: string;",
+    "}",
+    "",
+    "export function Header(props: HeaderProps) {",
+    "  return createElement(",
     '    "header",',
     '    { className: "header" },',
     '    createElement("h1", null, props.title),',
-    '    props.subtitle',
+    "    props.subtitle",
     '      ? createElement("p", null, props.subtitle)',
-    '      : null,',
-    '  );',
-    '}',
+    "      : null,",
+    "  );",
+    "}",
   ],
-  'useAuth.ts': [
+  "useAuth.ts": [
     'import { useState, useCallback } from "specifyjs";',
-    '',
-    'interface AuthState {',
-    '  user: string | null;',
-    '  isLoggedIn: boolean;',
-    '}',
-    '',
-    'export function useAuth() {',
-    '  const [auth, setAuth] = useState<AuthState>({',
-    '    user: null,',
-    '    isLoggedIn: false,',
-    '  });',
-    '',
-    '  const login = useCallback((username: string) => {',
-    '    setAuth({ user: username, isLoggedIn: true });',
-    '  }, []);',
-    '',
-    '  const logout = useCallback(() => {',
-    '    setAuth({ user: null, isLoggedIn: false });',
-    '  }, []);',
-    '',
-    '  return { ...auth, login, logout };',
-    '}',
+    "",
+    "interface AuthState {",
+    "  user: string | null;",
+    "  isLoggedIn: boolean;",
+    "}",
+    "",
+    "export function useAuth() {",
+    "  const [auth, setAuth] = useState<AuthState>({",
+    "    user: null,",
+    "    isLoggedIn: false,",
+    "  });",
+    "",
+    "  const login = useCallback((username: string) => {",
+    "    setAuth({ user: username, isLoggedIn: true });",
+    "  }, []);",
+    "",
+    "  const logout = useCallback(() => {",
+    "    setAuth({ user: null, isLoggedIn: false });",
+    "  }, []);",
+    "",
+    "  return { ...auth, login, logout };",
+    "}",
   ],
-  'index.ts': [
+  "index.ts": [
     'export { App } from "./components/App";',
     'export { Header } from "./components/Header";',
     'export { useAuth } from "./hooks/useAuth";',
   ],
-  'main.ts': [
+  "main.ts": [
     'import { createElement, createRoot } from "specifyjs";',
     'import { App } from "./components/App";',
-    '',
-    'const root = createRoot(',
+    "",
+    "const root = createRoot(",
     '  document.getElementById("root")!',
-    ');',
-    '',
-    'root.render(',
-    '  createElement(App, {',
+    ");",
+    "",
+    "root.render(",
+    "  createElement(App, {",
     '    title: "My SpecifyJS App",',
-    '    version: 1,',
-    '  }),',
-    ');',
+    "    version: 1,",
+    "  }),",
+    ");",
   ],
-  'types.ts': [
-    'export interface User {',
-    '  id: string;',
-    '  name: string;',
-    '  email: string;',
+  "types.ts": [
+    "export interface User {",
+    "  id: string;",
+    "  name: string;",
+    "  email: string;",
     '  role: "admin" | "user" | "guest";',
-    '}',
-    '',
-    'export interface Config {',
-    '  apiUrl: string;',
-    '  debug: boolean;',
-    '  maxRetries: number;',
-    '}',
-    '',
-    'export type EventHandler<T = void> = (event: T) => void;',
+    "}",
+    "",
+    "export interface Config {",
+    "  apiUrl: string;",
+    "  debug: boolean;",
+    "  maxRetries: number;",
+    "}",
+    "",
+    "export type EventHandler<T = void> = (event: T) => void;",
   ],
-  'package.json': [
-    '{',
+  "package.json": [
+    "{",
     '  "name": "specifyjs-app",',
     '  "version": "1.0.0",',
     '  "scripts": {',
     '    "dev": "vite",',
     '    "build": "tsc && vite build",',
     '    "preview": "vite preview"',
-    '  }',
-    '}',
+    "  }",
+    "}",
   ],
-  'tsconfig.json': [
-    '{',
+  "tsconfig.json": [
+    "{",
     '  "compilerOptions": {',
     '    "target": "ES2020",',
     '    "module": "ESNext",',
     '    "strict": true,',
     '    "jsx": "preserve"',
-    '  },',
+    "  },",
     '  "include": ["src"]',
-    '}',
+    "}",
   ],
 };
 
 // Use App.ts as the default sample code
-const SAMPLE_CODE = FILE_CONTENTS['App.ts'];
+const SAMPLE_CODE = FILE_CONTENTS["App.ts"];
 
 // ---------------------------------------------------------------------------
 // Component
@@ -216,24 +225,47 @@ export function IDE(props: IDEProps) {
   // Mobile fallback — desktop-only layout
   // -------------------------------------------------------------------------
 
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
   if (isMobile) {
-    return createElement('div', {
-      style: {
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        height: '100%', minHeight: '300px', padding: '32px', textAlign: 'center',
-        backgroundColor: '#1e1e1e', color: '#cccccc', fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
+    return createElement(
+      "div",
+      {
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          height: "100%",
+          minHeight: "300px",
+          padding: "32px",
+          textAlign: "center",
+          backgroundColor: "#1e1e1e",
+          color: "#cccccc",
+          fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
+        },
       },
-    },
-      createElement('div', { style: { fontSize: '48px', marginBottom: '16px' } }, '\uD83D\uDCBB'),
-      createElement('h3', { style: { fontSize: '18px', fontWeight: '600', marginBottom: '8px' } }, 'Desktop Experience'),
-      createElement('p', { style: { fontSize: '14px', opacity: '0.8', maxWidth: '300px' } },
-        'The IDE layout requires a desktop-sized screen. Please view on a device with a wider display.'),
+      createElement(
+        "div",
+        { style: { fontSize: "48px", marginBottom: "16px" } },
+        "\uD83D\uDCBB",
+      ),
+      createElement(
+        "h3",
+        { style: { fontSize: "18px", fontWeight: "600", marginBottom: "8px" } },
+        "Desktop Experience",
+      ),
+      createElement(
+        "p",
+        { style: { fontSize: "14px", opacity: "0.8", maxWidth: "300px" } },
+        "The IDE layout requires a desktop-sized screen. Please view on a device with a wider display.",
+      ),
     );
   }
 
-  const [activeFile, setActiveFile] = useState<string>('App.ts');
-  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({
+  const [activeFile, setActiveFile] = useState<string>("App.ts");
+  const [expandedFolders, setExpandedFolders] = useState<
+    Record<string, boolean>
+  >({
     src: true,
     components: true,
     hooks: true,
@@ -264,24 +296,24 @@ export function IDE(props: IDEProps) {
 
   const handleMenuAction = useCallback((action: string) => {
     switch (action) {
-      case 'undo':
-        document.execCommand('undo', false);
+      case "undo":
+        document.execCommand("undo", false);
         break;
-      case 'redo':
-        document.execCommand('redo', false);
+      case "redo":
+        document.execCommand("redo", false);
         break;
-      case 'cut':
-        document.execCommand('cut', false);
+      case "cut":
+        document.execCommand("cut", false);
         break;
-      case 'copy':
-        document.execCommand('copy', false);
+      case "copy":
+        document.execCommand("copy", false);
         break;
-      case 'paste':
-        document.execCommand('paste', false);
+      case "paste":
+        document.execCommand("paste", false);
         break;
-      case 'newFile':
+      case "newFile":
         if (editorRef.current) {
-          editorRef.current.textContent = '';
+          editorRef.current.textContent = "";
           setLineCount(1);
         }
         break;
@@ -295,45 +327,48 @@ export function IDE(props: IDEProps) {
 
   const handleEditorInput = useCallback(() => {
     if (editorRef.current) {
-      const text = editorRef.current.textContent ?? '';
-      const lines = text.split('\n');
+      const text = editorRef.current.textContent ?? "";
+      const lines = text.split("\n");
       setLineCount(Math.max(lines.length, 1));
     }
   }, []);
 
-  const containerStyle = useMemo<Record<string, string>>(() => ({
-    width: '100%',
-    height: '100%',
-    minHeight: '500px',
-    display: 'flex',
-    flexDirection: 'column',
-    fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
-    fontSize: '13px',
-    color: '#cccccc',
-    backgroundColor: '#1e1e1e',
-    overflow: 'hidden',
-  }), []);
+  const containerStyle = useMemo<Record<string, string>>(
+    () => ({
+      width: "100%",
+      height: "100%",
+      minHeight: "500px",
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: '"Segoe UI", Roboto, Arial, sans-serif',
+      fontSize: "13px",
+      color: "#cccccc",
+      backgroundColor: "#1e1e1e",
+      overflow: "hidden",
+    }),
+    [],
+  );
 
   const mainAreaStyle: Record<string, string> = {
-    flex: '1',
-    display: 'flex',
-    overflow: 'hidden',
+    flex: "1",
+    display: "flex",
+    overflow: "hidden",
   };
 
   const sidebarResizeHandleStyle: Record<string, string> = {
-    width: '1px',
-    backgroundColor: '#007acc',
-    cursor: 'col-resize',
-    flexShrink: '0',
-    opacity: '0.4',
-    transition: 'opacity 0.2s',
+    width: "1px",
+    backgroundColor: "#007acc",
+    cursor: "col-resize",
+    flexShrink: "0",
+    opacity: "0.4",
+    transition: "opacity 0.2s",
   };
 
   const editorAreaStyle: Record<string, string> = {
-    flex: '1',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
+    flex: "1",
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
   };
 
   // Minimap viewport indicator position
@@ -347,13 +382,13 @@ export function IDE(props: IDEProps) {
   void lineCount;
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `ide ${props.className ?? ''}`.trim(),
+      className: `ide ${props.className ?? ""}`.trim(),
       style: containerStyle,
     },
     // Title Bar
-    createElement(TitleBar, { title: 'SpecifyJS IDE' }),
+    createElement(TitleBar, { title: "SpecifyJS IDE" }),
     // Menu Bar
     createElement(MenuBar, {
       menus: MENUS,
@@ -362,7 +397,7 @@ export function IDE(props: IDEProps) {
     }),
     // Main Area
     createElement(
-      'div',
+      "div",
       { style: mainAreaStyle },
       // Sidebar File Explorer
       createElement(FileExplorer, {
@@ -373,10 +408,10 @@ export function IDE(props: IDEProps) {
         onFolderToggle: handleFolderToggle,
       }),
       // Resize handle between sidebar and editor
-      createElement('div', { style: sidebarResizeHandleStyle }),
+      createElement("div", { style: sidebarResizeHandleStyle }),
       // Editor Area
       createElement(
-        'div',
+        "div",
         { style: editorAreaStyle },
         // Tab Bar
         createElement(TabBar, {
@@ -402,14 +437,14 @@ export function IDE(props: IDEProps) {
     // Status Bar
     createElement(StatusBar, {
       items: [
-        { label: '\u{2387} main' },
-        { label: '0 errors' },
-        { label: '0 warnings' },
+        { label: "\u{2387} main" },
+        { label: "0 errors" },
+        { label: "0 warnings" },
       ],
       rightItems: [
-        { label: 'Ln 1, Col 1' },
-        { label: 'UTF-8' },
-        { label: 'TypeScript' },
+        { label: "Ln 1, Col 1" },
+        { label: "UTF-8" },
+        { label: "TypeScript" },
       ],
     }),
   );

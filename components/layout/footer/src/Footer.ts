@@ -12,7 +12,7 @@
  *   })
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 
 export interface FooterProps {
   /** Content for the left section */
@@ -44,61 +44,70 @@ export function Footer(props: FooterProps) {
     left,
     center,
     right,
-    borderTop = '1px solid var(--color-border, #e2e8f0)',
-    background = 'var(--color-bg, transparent)',
-    color = 'var(--color-text-muted, #64748b)',
-    fontSize = '13px',
-    padding = '24px',
-    maxWidth = '1200px',
+    borderTop = "1px solid var(--color-border, #e2e8f0)",
+    background = "var(--color-bg, transparent)",
+    color = "var(--color-text-muted, #64748b)",
+    fontSize = "13px",
+    padding = "24px",
+    maxWidth = "1200px",
     className,
-    ariaLabel = 'Site footer',
+    ariaLabel = "Site footer",
   } = props;
 
   return createElement(
-    'footer',
+    "footer",
     {
       className,
-      role: 'contentinfo',
-      'aria-label': ariaLabel,
+      role: "contentinfo",
+      "aria-label": ariaLabel,
       style: {
         borderTop,
         background,
         color,
         fontSize,
         padding,
-        marginTop: '48px',
+        marginTop: "48px",
       },
     },
     createElement(
-      'div',
+      "div",
       {
-        className: 'footer-inner',
+        className: "footer-inner",
         style: {
           maxWidth,
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
+          margin: "0 auto",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "12px",
         },
       },
       // Left
       createElement(
-        'div',
-        { className: 'footer-section', style: { flex: '1', textAlign: 'left', minWidth: '150px' } },
+        "div",
+        {
+          className: "footer-section",
+          style: { flex: "1", textAlign: "left", minWidth: "150px" },
+        },
         left ?? null,
       ),
       // Center
       createElement(
-        'div',
-        { className: 'footer-section', style: { flex: '1', textAlign: 'center', minWidth: '150px' } },
+        "div",
+        {
+          className: "footer-section",
+          style: { flex: "1", textAlign: "center", minWidth: "150px" },
+        },
         center ?? null,
       ),
       // Right
       createElement(
-        'div',
-        { className: 'footer-section', style: { flex: '1', textAlign: 'right', minWidth: '150px' } },
+        "div",
+        {
+          className: "footer-section",
+          style: { flex: "1", textAlign: "right", minWidth: "150px" },
+        },
         right ?? null,
       ),
     ),

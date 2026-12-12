@@ -16,12 +16,9 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // -- Props --------------------------------------------------------------------
 
@@ -59,11 +56,11 @@ export interface DiscreteCartesian2DProps {
 // -- Default color map --------------------------------------------------------
 
 const DEFAULT_COLOR_MAP: Record<number, string> = {
-  0: '#1e293b',
-  1: '#3b82f6',
+  0: "#1e293b",
+  1: "#3b82f6",
 };
 
-const FALLBACK_COLOR = '#666';
+const FALLBACK_COLOR = "#666";
 
 // -- Component ----------------------------------------------------------------
 
@@ -77,9 +74,9 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     cellGap = 1,
     cellRadius = 0,
     showGrid = false,
-    gridColor = '#334155',
+    gridColor = "#334155",
     showIndices = false,
-    backgroundColor = '#0f172a',
+    backgroundColor = "#0f172a",
     padding = 10,
     onCellClick,
     onCellHover,
@@ -113,8 +110,14 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
       return { cellWidth: 0, cellHeight: 0 };
     }
 
-    const cellWidth = Math.max(0, (availableWidth - cellGap * (cols - 1)) / cols);
-    const cellHeight = Math.max(0, (availableHeight - cellGap * (rows - 1)) / rows);
+    const cellWidth = Math.max(
+      0,
+      (availableWidth - cellGap * (cols - 1)) / cols,
+    );
+    const cellHeight = Math.max(
+      0,
+      (availableHeight - cellGap * (rows - 1)) / rows,
+    );
 
     return { cellWidth, cellHeight };
   }, [width, height, padding, rows, cols, cellGap, indicesOffset, titleOffset]);
@@ -132,10 +135,10 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
   // ---- Background -----------------------------------------------------------
 
   const buildBackground = useCallback(() => {
-    return createElement('rect', {
-      key: 'bg',
-      x: '0',
-      y: '0',
+    return createElement("rect", {
+      key: "bg",
+      x: "0",
+      y: "0",
       width: String(width),
       height: String(height),
       fill: backgroundColor,
@@ -148,16 +151,16 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding + 14),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#e2e8f0',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#e2e8f0",
         },
         title,
       ),
@@ -180,14 +183,14 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     for (let c = 0; c <= cols; c++) {
       const x = originX + c * (cellWidth + cellGap) - cellGap / 2;
       lines.push(
-        createElement('line', {
+        createElement("line", {
           key: `vgrid-${c}`,
           x1: String(x),
           y1: String(originY - cellGap / 2),
           x2: String(x),
           y2: String(originY + totalHeight + cellGap / 2),
           stroke: gridColor,
-          'stroke-width': String(theme.lineWidth.grid),
+          "stroke-width": String(theme.lineWidth.grid),
         }),
       );
     }
@@ -196,20 +199,30 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     for (let r = 0; r <= rows; r++) {
       const y = originY + r * (cellHeight + cellGap) - cellGap / 2;
       lines.push(
-        createElement('line', {
+        createElement("line", {
           key: `hgrid-${r}`,
           x1: String(originX - cellGap / 2),
           y1: String(y),
           x2: String(originX + totalWidth + cellGap / 2),
           y2: String(y),
           stroke: gridColor,
-          'stroke-width': String(theme.lineWidth.grid),
+          "stroke-width": String(theme.lineWidth.grid),
         }),
       );
     }
 
     return lines;
-  }, [showGrid, rows, cols, cellDims, padding, indicesOffset, titleOffset, cellGap, gridColor]);
+  }, [
+    showGrid,
+    rows,
+    cols,
+    cellDims,
+    padding,
+    indicesOffset,
+    titleOffset,
+    cellGap,
+    gridColor,
+  ]);
 
   // ---- Indices --------------------------------------------------------------
 
@@ -227,15 +240,15 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
       const y = originY - 6;
       labels.push(
         createElement(
-          'text',
+          "text",
           {
             key: `col-idx-${c}`,
             x: String(x),
             y: String(y),
-            'text-anchor': 'middle',
-            'font-size': '10',
-            'font-family': theme.fontFamilyMono,
-            fill: '#94a3b8',
+            "text-anchor": "middle",
+            "font-size": "10",
+            "font-family": theme.fontFamilyMono,
+            fill: "#94a3b8",
           },
           String(c),
         ),
@@ -248,15 +261,15 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
       const y = originY + r * (cellHeight + cellGap) + cellHeight / 2 + 3;
       labels.push(
         createElement(
-          'text',
+          "text",
           {
             key: `row-idx-${r}`,
             x: String(x),
             y: String(y),
-            'text-anchor': 'end',
-            'font-size': '10',
-            'font-family': theme.fontFamilyMono,
-            fill: '#94a3b8',
+            "text-anchor": "end",
+            "font-size": "10",
+            "font-family": theme.fontFamilyMono,
+            fill: "#94a3b8",
           },
           String(r),
         ),
@@ -264,7 +277,16 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     }
 
     return labels;
-  }, [showIndices, rows, cols, cellDims, padding, indicesOffset, titleOffset, cellGap]);
+  }, [
+    showIndices,
+    rows,
+    cols,
+    cellDims,
+    padding,
+    indicesOffset,
+    titleOffset,
+    cellGap,
+  ]);
 
   // ---- Cells ----------------------------------------------------------------
 
@@ -302,7 +324,7 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
           const col_ = c;
           const val_ = value;
           cellProps.onClick = () => onCellClick(row_, col_, val_);
-          cellProps.role = 'button';
+          cellProps.role = "button";
           cellProps.tabIndex = 0;
         }
 
@@ -313,12 +335,25 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
           cellProps.onMouseEnter = () => onCellHover(row_, col_, val_);
         }
 
-        cells.push(createElement('rect', cellProps));
+        cells.push(createElement("rect", cellProps));
       }
     }
 
     return cells;
-  }, [rows, cols, data, cellDims, padding, indicesOffset, titleOffset, cellGap, cellRadius, getCellColor, onCellClick, onCellHover]);
+  }, [
+    rows,
+    cols,
+    data,
+    cellDims,
+    padding,
+    indicesOffset,
+    titleOffset,
+    cellGap,
+    cellRadius,
+    getCellColor,
+    onCellClick,
+    onCellHover,
+  ]);
 
   // ---- Assemble SVG ---------------------------------------------------------
 
@@ -333,14 +368,14 @@ export function DiscreteCartesian2D(props: DiscreteCartesian2DProps) {
     : `${rows}x${cols} discrete grid`;
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': ariaLabel,
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": ariaLabel,
     },
     bg,
     ...titleEl,

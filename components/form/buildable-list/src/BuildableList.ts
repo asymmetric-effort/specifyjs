@@ -8,9 +8,13 @@
  * The `value` prop and `onChange` callback use `string[]`.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useMemo, useRef } from 'specifyjs/hooks';
-import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useMemo, useRef } from "specifyjs/hooks";
+import {
+  FormFieldWrapper,
+  buildInputStyle,
+} from "../../wrapper/src/FormFieldWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface BuildableListProps {
   /** Current list of strings (controlled). Internally a Set — no duplicates. */
@@ -18,9 +22,9 @@ export interface BuildableListProps {
   /** Called when the list changes (add, edit, delete). Returns the new list. */
   onChange: (value: string[]) => void;
   /** Orientation of the rendered list. Default: 'vertical' */
-  orientation?: 'vertical' | 'horizontal';
+  orientation?: "vertical" | "horizontal";
   /** Where the text input appears when adding. Default: 'below' */
-  inputPosition?: 'above' | 'below';
+  inputPosition?: "above" | "below";
   /** Delimiter shown between items in the rendered list. Default: ', ' for horizontal, newline for vertical */
   delimiter?: string;
   /** Placeholder text for the input field. Default: 'Add item...' */
@@ -35,30 +39,31 @@ export interface BuildableListProps {
 
 /** Mode of the input row: adding a new item or editing an existing one. */
 type InputMode =
-  | { type: 'closed' }
-  | { type: 'add' }
-  | { type: 'edit'; index: number; original: string };
+  | { type: "closed" }
+  | { type: "add" }
+  | { type: "edit"; index: number; original: string };
 
 export function BuildableList(props: BuildableListProps) {
   const {
     value,
     onChange,
-    orientation = 'vertical',
-    inputPosition = 'below',
+    orientation = "vertical",
+    inputPosition = "below",
     delimiter: delimiterProp,
-    placeholder = 'Add item...',
+    placeholder = "Add item...",
     disabled = false,
     label,
     maxItems,
   } = props;
 
-  const delimiter = delimiterProp ?? (orientation === 'horizontal' ? ', ' : '\n');
+  const delimiter =
+    delimiterProp ?? (orientation === "horizontal" ? ", " : "\n");
 
   // Deduplicated ordered list derived from value prop
   const items = useMemo(() => Array.from(new Set(value)), [value]);
 
-  const [mode, setMode] = useState<InputMode>({ type: 'closed' });
-  const [inputValue, setInputValue] = useState('');
+  const [mode, setMode] = useState<InputMode>({ type: "closed" });
+  const [inputValue, setInputValue] = useState("");
   const [duplicate, setDuplicate] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -67,15 +72,15 @@ export function BuildableList(props: BuildableListProps) {
   const openAdd = useCallback(() => {
     if (disabled) return;
     if (maxItems !== undefined && items.length >= maxItems) return;
-    setMode({ type: 'add' });
-    setInputValue('');
+    setMode({ type: "add" });
+    setInputValue("");
     setDuplicate(false);
   }, [disabled, maxItems, items.length]);
 
   const openEdit = useCallback(
     (index: number) => {
       if (disabled) return;
-      setMode({ type: 'edit', index, original: items[index] });
+      setMode({ type: "edit", index, original: items[index] });
       setInputValue(items[index]);
       setDuplicate(false);
     },
@@ -83,8 +88,8 @@ export function BuildableList(props: BuildableListProps) {
   );
 
   const closeInput = useCallback(() => {
-    setMode({ type: 'closed' });
-    setInputValue('');
+    setMode({ type: "closed" });
+    setInputValue("");
     setDuplicate(false);
   }, []);
 
@@ -92,18 +97,18 @@ export function BuildableList(props: BuildableListProps) {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
 
-    if (mode.type === 'add') {
+    if (mode.type === "add") {
       // Duplicate check
       if (items.includes(trimmed)) {
         setDuplicate(true);
-        setInputValue('');
+        setInputValue("");
         return;
       }
       onChange([...items, trimmed]);
-      setInputValue('');
+      setInputValue("");
       setDuplicate(false);
       // input stays open for rapid entry
-    } else if (mode.type === 'edit') {
+    } else if (mode.type === "edit") {
       if (trimmed === mode.original) {
         // No change — just close
         closeInput();
@@ -122,7 +127,7 @@ export function BuildableList(props: BuildableListProps) {
   }, [inputValue, mode, items, onChange, closeInput]);
 
   const handleDelete = useCallback(() => {
-    if (mode.type === 'edit') {
+    if (mode.type === "edit") {
       const next = items.filter((_: string, i: number) => i !== mode.index);
       onChange(next);
       closeInput();
@@ -132,10 +137,10 @@ export function BuildableList(props: BuildableListProps) {
   const handleInputKeyDown = useCallback(
     (e: Event) => {
       const key = (e as KeyboardEvent).key;
-      if (key === 'Enter') {
+      if (key === "Enter") {
         e.preventDefault();
         handleConfirm();
-      } else if (key === 'Escape') {
+      } else if (key === "Escape") {
         e.preventDefault();
         closeInput();
       }
@@ -147,7 +152,7 @@ export function BuildableList(props: BuildableListProps) {
     (e: Event) => {
       if (disabled) return;
       const key = (e as KeyboardEvent).key;
-      if (key === '+' && mode.type === 'closed') {
+      if (key === "+" && mode.type === "closed") {
         e.preventDefault();
         openAdd();
       }
@@ -158,51 +163,51 @@ export function BuildableList(props: BuildableListProps) {
   // ── Styles ───────────────────────────────────────────────────────────
 
   const containerStyle: Record<string, string> = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
   };
 
   const listContainerStyle: Record<string, string> = {
-    display: 'flex',
-    flexDirection: orientation === 'vertical' ? 'column' : 'row',
-    flexWrap: orientation === 'horizontal' ? 'wrap' : 'nowrap',
-    gap: orientation === 'vertical' ? '2px' : '0',
-    alignItems: orientation === 'horizontal' ? 'center' : 'stretch',
+    display: "flex",
+    flexDirection: orientation === "vertical" ? "column" : "row",
+    flexWrap: orientation === "horizontal" ? "wrap" : "nowrap",
+    gap: orientation === "vertical" ? "2px" : "0",
+    alignItems: orientation === "horizontal" ? "center" : "stretch",
   };
 
   const itemStyle: Record<string, string> = {
-    padding: '4px 8px',
-    cursor: disabled ? 'default' : 'pointer',
-    borderRadius: '4px',
-    fontSize: '14px',
-    color: '#1f2937',
-    backgroundColor: 'transparent',
-    transition: 'background-color 0.1s',
-    border: '1px solid transparent',
-    userSelect: 'none',
+    padding: "4px 8px",
+    cursor: disabled ? "default" : "pointer",
+    borderRadius: "4px",
+    fontSize: "14px",
+    color: cssVar("text"),
+    backgroundColor: "transparent",
+    transition: "background-color 0.1s",
+    border: "1px solid transparent",
+    userSelect: "none",
   };
 
   const buttonBase: Record<string, string> = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: '1px solid #d1d5db',
-    borderRadius: '6px',
-    backgroundColor: '#ffffff',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    fontSize: '16px',
-    fontWeight: '700',
-    lineHeight: '1',
-    padding: '4px 10px',
-    color: '#374151',
-    transition: 'background-color 0.15s, border-color 0.15s',
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    border: `1px solid ${cssVar("border")}`,
+    borderRadius: "6px",
+    backgroundColor: cssVar("surface"),
+    cursor: disabled ? "not-allowed" : "pointer",
+    fontSize: "16px",
+    fontWeight: "700",
+    lineHeight: "1",
+    padding: "4px 10px",
+    color: cssVar("text"),
+    transition: "background-color 0.15s, border-color 0.15s",
   };
 
   const inputRowStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
   };
 
   const inputStyle = buildInputStyle({}, { focused: false, error: duplicate });
@@ -214,81 +219,111 @@ export function BuildableList(props: BuildableListProps) {
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     // Add delimiter between horizontal items
-    if (orientation === 'horizontal' && i > 0) {
+    if (orientation === "horizontal" && i > 0) {
       listItems.push(
-        createElement('span', {
-          key: `delim-${i}`,
-          style: { color: '#9ca3af', fontSize: '14px', userSelect: 'none' },
-          'aria-hidden': 'true',
-        }, delimiter),
+        createElement(
+          "span",
+          {
+            key: `delim-${i}`,
+            style: {
+              color: cssVar("textMuted"),
+              fontSize: "14px",
+              userSelect: "none",
+            },
+            "aria-hidden": "true",
+          },
+          delimiter,
+        ),
       );
     }
     listItems.push(
-      createElement('span', {
-        key: `item-${i}`,
-        role: 'listitem',
-        tabIndex: disabled ? -1 : 0,
-        style: itemStyle,
-        onClick: disabled ? undefined : () => openEdit(i),
-        onKeyDown: disabled
-          ? undefined
-          : (e: Event) => {
-              if ((e as KeyboardEvent).key === 'Enter') openEdit(i);
-            },
-      }, item),
+      createElement(
+        "span",
+        {
+          key: `item-${i}`,
+          role: "listitem",
+          tabIndex: disabled ? -1 : 0,
+          style: itemStyle,
+          onClick: disabled ? undefined : () => openEdit(i),
+          onKeyDown: disabled
+            ? undefined
+            : (e: Event) => {
+                if ((e as KeyboardEvent).key === "Enter") openEdit(i);
+              },
+        },
+        item,
+      ),
     );
   }
 
   const listEl = createElement(
-    'div',
-    { role: 'list', style: listContainerStyle },
+    "div",
+    { role: "list", style: listContainerStyle },
     ...listItems,
   );
 
   // Add button (+)
-  const addBtnDisabled = disabled || (maxItems !== undefined && items.length >= maxItems);
-  const addButton = createElement('button', {
-    type: 'button',
-    'aria-label': 'Add item',
-    style: {
-      ...buttonBase,
-      opacity: addBtnDisabled ? '0.5' : '1',
-      cursor: addBtnDisabled ? 'not-allowed' : 'pointer',
+  const addBtnDisabled =
+    disabled || (maxItems !== undefined && items.length >= maxItems);
+  const addButton = createElement(
+    "button",
+    {
+      type: "button",
+      "aria-label": "Add item",
+      style: {
+        ...buttonBase,
+        opacity: addBtnDisabled ? "0.5" : "1",
+        cursor: addBtnDisabled ? "not-allowed" : "pointer",
+      },
+      disabled: addBtnDisabled,
+      onClick: addBtnDisabled ? undefined : openAdd,
     },
-    disabled: addBtnDisabled,
-    onClick: addBtnDisabled ? undefined : openAdd,
-  }, '+');
+    "+",
+  );
 
   // Input row
   let inputRow: unknown = null;
-  if (mode.type !== 'closed') {
-    const okBtn = createElement('button', {
-      type: 'button',
-      'aria-label': 'Confirm',
-      style: { ...buttonBase, fontSize: '13px', padding: '4px 8px' },
-      onClick: handleConfirm,
-    }, 'OK');
+  if (mode.type !== "closed") {
+    const okBtn = createElement(
+      "button",
+      {
+        type: "button",
+        "aria-label": "Confirm",
+        style: { ...buttonBase, fontSize: "13px", padding: "4px 8px" },
+        onClick: handleConfirm,
+      },
+      "OK",
+    );
 
     const deleteBtn =
-      mode.type === 'edit'
-        ? createElement('button', {
-            type: 'button',
-            'aria-label': 'Delete',
-            style: { ...buttonBase, fontSize: '13px', padding: '4px 8px', color: '#ef4444' },
-            onClick: handleDelete,
-          }, 'X')
+      mode.type === "edit"
+        ? createElement(
+            "button",
+            {
+              type: "button",
+              "aria-label": "Delete",
+              style: {
+                ...buttonBase,
+                fontSize: "13px",
+                padding: "4px 8px",
+                color: cssVar("danger"),
+              },
+              onClick: handleDelete,
+            },
+            "X",
+          )
         : null;
 
     inputRow = createElement(
-      'div',
-      { style: inputRowStyle, className: 'buildable-list__input-row' },
-      createElement('input', {
+      "div",
+      { style: inputRowStyle, className: "buildable-list__input-row" },
+      createElement("input", {
         ref: inputRef,
-        type: 'text',
+        type: "text",
         value: inputValue,
         placeholder,
-        'aria-label': mode.type === 'edit' ? 'Edit item' : 'New item',
-        style: { ...inputStyle, flex: '1', minWidth: '0' },
+        "aria-label": mode.type === "edit" ? "Edit item" : "New item",
+        style: { ...inputStyle, flex: "1", minWidth: "0" },
         autoFocus: true,
         onInput: (e: Event) => {
           setInputValue((e.target as HTMLInputElement).value);
@@ -304,19 +339,19 @@ export function BuildableList(props: BuildableListProps) {
   // Assemble main body: list + add button, with input row above or below
   const bodyParts: unknown[] = [];
 
-  if (mode.type !== 'closed' && inputPosition === 'above') {
+  if (mode.type !== "closed" && inputPosition === "above") {
     bodyParts.push(inputRow);
   }
 
   // Row with list + add button
   bodyParts.push(
     createElement(
-      'div',
+      "div",
       {
         style: {
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: '8px',
+          display: "flex",
+          alignItems: "flex-start",
+          gap: "8px",
         },
       },
       listEl,
@@ -324,24 +359,20 @@ export function BuildableList(props: BuildableListProps) {
     ),
   );
 
-  if (mode.type !== 'closed' && inputPosition === 'below') {
+  if (mode.type !== "closed" && inputPosition === "below") {
     bodyParts.push(inputRow);
   }
 
   const body = createElement(
-    'div',
+    "div",
     {
       style: containerStyle,
       tabIndex: 0,
       onKeyDown: handleContainerKeyDown,
-      className: 'buildable-list',
+      className: "buildable-list",
     },
     ...bodyParts,
   );
 
-  return createElement(
-    FormFieldWrapper,
-    { label, disabled },
-    body,
-  );
+  return createElement(FormFieldWrapper, { label, disabled }, body);
 }

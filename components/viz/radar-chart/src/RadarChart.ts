@@ -16,10 +16,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -98,7 +101,7 @@ export function RadarChart(props: RadarChartProps) {
     showValues = false,
     showLegend = true,
     showDots = theme.points.show,
-    gridColor = '#d1d5db',
+    gridColor = "#d1d5db",
     title,
     colorblindPatterns = false,
   } = props;
@@ -150,13 +153,16 @@ export function RadarChart(props: RadarChartProps) {
         points.push(`${pt.x},${pt.y}`);
       }
       elements.push(
-        createElement('polygon', {
+        createElement("polygon", {
           key: `ring-${lvl}`,
-          points: points.join(' '),
-          fill: 'none',
+          points: points.join(" "),
+          fill: "none",
           stroke: gridColor,
-          'stroke-width': lvl === levels ? String(theme.lineWidth.axis) : String(theme.lineWidth.grid),
-          'stroke-dasharray': lvl === levels ? 'none' : '3 2',
+          "stroke-width":
+            lvl === levels
+              ? String(theme.lineWidth.axis)
+              : String(theme.lineWidth.grid),
+          "stroke-dasharray": lvl === levels ? "none" : "3 2",
         }),
       );
     }
@@ -166,14 +172,14 @@ export function RadarChart(props: RadarChartProps) {
       const angle = axisAngle(i, axisCount);
       const end = polarToCartesian(cx, cy, radius, angle);
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `spoke-${i}`,
           x1: String(cx),
           y1: String(cy),
           x2: String(end.x),
           y2: String(end.y),
           stroke: gridColor,
-          'stroke-width': String(theme.lineWidth.grid),
+          "stroke-width": String(theme.lineWidth.grid),
         }),
       );
     }
@@ -193,24 +199,25 @@ export function RadarChart(props: RadarChartProps) {
       const pt = polarToCartesian(cx, cy, radius + labelOffset, angle);
 
       // Determine text-anchor based on position
-      let anchor = 'middle';
-      if (pt.x < cx - 5) anchor = 'end';
-      else if (pt.x > cx + 5) anchor = 'start';
+      let anchor = "middle";
+      if (pt.x < cx - 5) anchor = "end";
+      else if (pt.x > cx + 5) anchor = "start";
 
-      const dy = Math.abs(pt.y - cy) < 5 ? '0.35em' : pt.y < cy ? '0em' : '0.7em';
+      const dy =
+        Math.abs(pt.y - cy) < 5 ? "0.35em" : pt.y < cy ? "0em" : "0.7em";
 
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `label-${i}`,
             x: String(pt.x),
             y: String(pt.y),
-            'text-anchor': anchor,
+            "text-anchor": anchor,
             dy,
-            'font-size': '12',
-            'font-family': theme.fontFamily,
-            fill: 'currentColor',
+            "font-size": "12",
+            "font-family": theme.fontFamily,
+            fill: "currentColor",
           },
           axes[i]?.label ?? `Axis ${i}`,
         ),
@@ -243,14 +250,14 @@ export function RadarChart(props: RadarChartProps) {
 
         if (showDots) {
           dotElements.push(
-            createElement('circle', {
+            createElement("circle", {
               key: `dot-${si}-${i}`,
               cx: String(pt.x),
               cy: String(pt.y),
               r: String(theme.points.radius),
               fill: s.color,
-              stroke: '#fff',
-              'stroke-width': '1.5',
+              stroke: "#fff",
+              "stroke-width": "1.5",
             }),
           );
         }
@@ -258,14 +265,14 @@ export function RadarChart(props: RadarChartProps) {
         if (showValues) {
           valueElements.push(
             createElement(
-              'text',
+              "text",
               {
                 key: `val-${si}-${i}`,
                 x: String(pt.x),
                 y: String(pt.y - 8),
-                'text-anchor': 'middle',
-                'font-size': '10',
-                'font-family': theme.fontFamily,
+                "text-anchor": "middle",
+                "font-size": "10",
+                "font-family": theme.fontFamily,
                 fill: s.color,
               },
               String(Math.round(val * 100) / 100),
@@ -276,36 +283,36 @@ export function RadarChart(props: RadarChartProps) {
 
       // Filled polygon
       elements.push(
-        createElement('polygon', {
+        createElement("polygon", {
           key: `series-fill-${si}`,
-          points: polyPoints.join(' '),
+          points: polyPoints.join(" "),
           fill: s.color,
-          'fill-opacity': String(s.fillOpacity ?? 0.15),
-          stroke: 'none',
+          "fill-opacity": String(s.fillOpacity ?? 0.15),
+          stroke: "none",
         }),
       );
 
       // Colorblind pattern overlay (opt-in)
       if (colorblindPatterns) {
         elements.push(
-          createElement('polygon', {
+          createElement("polygon", {
             key: `series-pattern-${si}`,
-            points: polyPoints.join(' '),
+            points: polyPoints.join(" "),
             fill: getPatternFill(si),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
 
       // Outline polygon
       elements.push(
-        createElement('polygon', {
+        createElement("polygon", {
           key: `series-line-${si}`,
-          points: polyPoints.join(' '),
-          fill: 'none',
+          points: polyPoints.join(" "),
+          fill: "none",
           stroke: s.color,
-          'stroke-width': String(theme.lineWidth.series),
-          'stroke-linejoin': 'round',
+          "stroke-width": String(theme.lineWidth.series),
+          "stroke-linejoin": "round",
         }),
       );
 
@@ -331,27 +338,27 @@ export function RadarChart(props: RadarChartProps) {
       const x = startX + i * itemWidth;
 
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `legend-swatch-${i}`,
           x: String(x),
           y: String(legendY),
-          width: '12',
-          height: '12',
-          rx: '2',
+          width: "12",
+          height: "12",
+          rx: "2",
           fill: s.color,
         }),
       );
 
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `legend-text-${i}`,
             x: String(x + 16),
             y: String(legendY + 10),
-            'font-size': '12',
-            'font-family': theme.fontFamily,
-            fill: 'currentColor',
+            "font-size": "12",
+            "font-family": theme.fontFamily,
+            fill: "currentColor",
           },
           s.label,
         ),
@@ -367,16 +374,16 @@ export function RadarChart(props: RadarChartProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '24',
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
+          y: "24",
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
         },
         title,
       ),
@@ -387,27 +394,27 @@ export function RadarChart(props: RadarChartProps) {
 
   if (axisCount < 3) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Radar chart — insufficient axes',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Radar chart — insufficient axes",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
-          opacity: '0.6',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
         },
-        'Radar chart requires at least 3 axes.',
+        "Radar chart requires at least 3 axes.",
       ),
     );
   }
@@ -421,17 +428,19 @@ export function RadarChart(props: RadarChartProps) {
   const titleEls = buildTitle();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Radar chart',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Radar chart",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEls,
     ...gridEls,
     ...labelEls,

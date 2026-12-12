@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-export { WindowManagerProvider, useWindowManager } from './WindowManager';
+export { WindowManagerProvider, useWindowManager } from "./WindowManager";
 export type {
   WindowState,
   WindowManagerContextValue,
@@ -10,4 +10,4 @@ export type {
   AppMenu,
   AppMenuItem,
   DockSignal,
-} from './WindowManager';
+} from "./WindowManager";

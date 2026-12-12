@@ -16,10 +16,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Props --------------------------------------------------------------------
 
@@ -58,10 +61,16 @@ export interface HeatMapProps {
 
 /** Parse a hex color string to RGB components. */
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const cleaned = hex.replace('#', '');
-  const full = cleaned.length === 3
-    ? cleaned[0]! + cleaned[0]! + cleaned[1]! + cleaned[1]! + cleaned[2]! + cleaned[2]!
-    : cleaned;
+  const cleaned = hex.replace("#", "");
+  const full =
+    cleaned.length === 3
+      ? cleaned[0]! +
+        cleaned[0]! +
+        cleaned[1]! +
+        cleaned[1]! +
+        cleaned[2]! +
+        cleaned[2]!
+      : cleaned;
   const num = parseInt(full, 16);
   return {
     r: (num >> 16) & 255,
@@ -74,7 +83,7 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 function rgbToHex(r: number, g: number, b: number): string {
   const toHex = (n: number) => {
     const h = Math.max(0, Math.min(255, Math.round(n))).toString(16);
-    return h.length === 1 ? '0' + h : h;
+    return h.length === 1 ? "0" + h : h;
   };
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
@@ -83,13 +92,16 @@ function rgbToHex(r: number, g: number, b: number): string {
  * Interpolate through a color scale based on a normalized value [0, 1].
  */
 function interpolateColor(t: number, scale: string[]): string {
-  if (scale.length === 0) return '#000000';
+  if (scale.length === 0) return "#000000";
   if (scale.length === 1) return scale[0]!;
 
   const clamped = Math.max(0, Math.min(1, t));
   const segmentCount = scale.length - 1;
-  const segment = Math.min(Math.floor(clamped * segmentCount), segmentCount - 1);
-  const segmentT = (clamped * segmentCount) - segment;
+  const segment = Math.min(
+    Math.floor(clamped * segmentCount),
+    segmentCount - 1,
+  );
+  const segmentT = clamped * segmentCount - segment;
 
   const c1 = hexToRgb(scale[segment]!);
   const c2 = hexToRgb(scale[segment + 1]!);
@@ -107,7 +119,7 @@ function luminance(hex: string): number {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-const DEFAULT_COLOR_SCALE = ['#3b82f6', '#fbbf24', '#ef4444'];
+const DEFAULT_COLOR_SCALE = ["#3b82f6", "#fbbf24", "#ef4444"];
 
 // -- Component ----------------------------------------------------------------
 
@@ -123,7 +135,7 @@ export function HeatMap(props: HeatMapProps) {
     minValue: propMin,
     maxValue: propMax,
     showValues = false,
-    cellBorderColor = '#fff',
+    cellBorderColor = "#fff",
     cellBorderWidth = theme.segments.strokeWidth,
     title,
     padding = 60,
@@ -180,45 +192,48 @@ export function HeatMap(props: HeatMapProps) {
         const y = titleOffset + 20 + r * cellHeight;
 
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `cell-${r}-${c}`,
             x: String(x),
             y: String(y),
             width: String(cellWidth),
             height: String(cellHeight),
             fill: fillColor,
-            stroke: cellBorderWidth > 0 ? cellBorderColor : 'none',
-            'stroke-width': cellBorderWidth > 0 ? String(cellBorderWidth) : undefined,
+            stroke: cellBorderWidth > 0 ? cellBorderColor : "none",
+            "stroke-width":
+              cellBorderWidth > 0 ? String(cellBorderWidth) : undefined,
           }),
         );
 
         if (colorblindPatterns) {
           elements.push(
-            createElement('rect', {
+            createElement("rect", {
               key: `cell-pattern-${r}-${c}`,
               x: String(x),
               y: String(y),
               width: String(cellWidth),
               height: String(cellHeight),
               fill: getPatternFill(r * colCount + c),
-              'pointer-events': 'none',
+              "pointer-events": "none",
             }),
           );
         }
 
         if (showValues) {
-          const textColor = luminance(fillColor) > 0.5 ? '#111827' : '#ffffff';
+          const textColor = luminance(fillColor) > 0.5 ? "#111827" : "#ffffff";
           elements.push(
             createElement(
-              'text',
+              "text",
               {
                 key: `val-${r}-${c}`,
                 x: String(x + cellWidth / 2),
                 y: String(y + cellHeight / 2),
-                'text-anchor': 'middle',
-                'dominant-baseline': 'central',
-                'font-size': String(Math.min(11, cellWidth * 0.3, cellHeight * 0.4)),
-                'font-family': theme.fontFamily,
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-size": String(
+                  Math.min(11, cellWidth * 0.3, cellHeight * 0.4),
+                ),
+                "font-family": theme.fontFamily,
                 fill: textColor,
               },
               String(Math.round(value * 100) / 100),
@@ -229,8 +244,21 @@ export function HeatMap(props: HeatMapProps) {
     }
 
     return elements;
-  }, [data, rowCount, colCount, minVal, maxVal, colorScale, cellWidth, cellHeight,
-      labelPaddingLeft, titleOffset, showValues, cellBorderColor, cellBorderWidth]);
+  }, [
+    data,
+    rowCount,
+    colCount,
+    minVal,
+    maxVal,
+    colorScale,
+    cellWidth,
+    cellHeight,
+    labelPaddingLeft,
+    titleOffset,
+    showValues,
+    cellBorderColor,
+    cellBorderWidth,
+  ]);
 
   // ---- Labels ---------------------------------------------------------------
 
@@ -240,20 +268,20 @@ export function HeatMap(props: HeatMapProps) {
     // Row labels
     if (rowLabels) {
       for (let r = 0; r < rowCount; r++) {
-        const label = r < rowLabels.length ? rowLabels[r]! : '';
+        const label = r < rowLabels.length ? rowLabels[r]! : "";
         const y = titleOffset + 20 + r * cellHeight + cellHeight / 2;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `row-label-${r}`,
               x: String(labelPaddingLeft - 8),
               y: String(y),
-              'text-anchor': 'end',
-              'dominant-baseline': 'central',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: 'currentColor',
+              "text-anchor": "end",
+              "dominant-baseline": "central",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
             },
             label,
           ),
@@ -264,20 +292,20 @@ export function HeatMap(props: HeatMapProps) {
     // Column labels
     if (columnLabels) {
       for (let c = 0; c < colCount; c++) {
-        const label = c < columnLabels.length ? columnLabels[c]! : '';
+        const label = c < columnLabels.length ? columnLabels[c]! : "";
         const x = labelPaddingLeft + c * cellWidth + cellWidth / 2;
         const y = titleOffset + 20 + rowCount * cellHeight + 16;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `col-label-${c}`,
               x: String(x),
               y: String(y),
-              'text-anchor': 'middle',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: 'currentColor',
+              "text-anchor": "middle",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
             },
             label,
           ),
@@ -286,8 +314,16 @@ export function HeatMap(props: HeatMapProps) {
     }
 
     return elements;
-  }, [rowLabels, columnLabels, rowCount, colCount, cellWidth, cellHeight,
-      labelPaddingLeft, titleOffset]);
+  }, [
+    rowLabels,
+    columnLabels,
+    rowCount,
+    colCount,
+    cellWidth,
+    cellHeight,
+    labelPaddingLeft,
+    titleOffset,
+  ]);
 
   // ---- Title ----------------------------------------------------------------
 
@@ -295,16 +331,16 @@ export function HeatMap(props: HeatMapProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '22',
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
+          y: "22",
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
         },
         title,
       ),
@@ -315,27 +351,27 @@ export function HeatMap(props: HeatMapProps) {
 
   if (rowCount === 0 || colCount === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Heat map — no data',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Heat map — no data",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
-          opacity: '0.6',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
         },
-        'No data to display.',
+        "No data to display.",
       ),
     );
   }
@@ -347,17 +383,19 @@ export function HeatMap(props: HeatMapProps) {
   const labelEls = buildLabels();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Heat map',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Heat map",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEls,
     ...cellEls,
     ...labelEls,

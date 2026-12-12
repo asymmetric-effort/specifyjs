@@ -17,15 +17,18 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { scaleValue as logScaleValue, generateLogTicks } from '../../wrapper/src/log-scale';
-import type { ScaleType } from '../../wrapper/src/log-scale';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+  scaleValue as logScaleValue,
+  generateLogTicks,
+} from "../../wrapper/src/log-scale";
+import type { ScaleType } from "../../wrapper/src/log-scale";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -50,7 +53,7 @@ export interface BarGraphProps {
   /** SVG height in pixels (default: 400) */
   height?: number;
   /** Bar orientation (default: 'vertical') */
-  orientation?: 'vertical' | 'horizontal';
+  orientation?: "vertical" | "horizontal";
   /** Default bar fill color (default: '#3b82f6') */
   barColor?: string;
   /** Gap between bars in px (default: 8) */
@@ -106,19 +109,22 @@ export function useBarGraphScales(
   axisLength: number,
   categoryAxisLength: number,
   barGap: number,
-  scaleType: ScaleType = 'linear',
+  scaleType: ScaleType = "linear",
   logBase: number = 10,
 ): BarGraphScales {
   return useMemo(() => {
-    const barThickness = Math.max(1, (categoryAxisLength - barGap * (count + 1)) / count);
+    const barThickness = Math.max(
+      1,
+      (categoryAxisLength - barGap * (count + 1)) / count,
+    );
 
     let valueScale: (v: number) => number;
 
-    if (scaleType === 'log') {
-      const logMax = logScaleValue(maxValue, 'log', logBase);
+    if (scaleType === "log") {
+      const logMax = logScaleValue(maxValue, "log", logBase);
       valueScale = (v: number): number => {
         if (maxValue === 0) return 0;
-        const logV = logScaleValue(Math.max(v, 1), 'log', logBase);
+        const logV = logScaleValue(Math.max(v, 1), "log", logBase);
         return (logV / logMax) * axisLength;
       };
     } else {
@@ -140,7 +146,15 @@ export function useBarGraphScales(
       valueAxisLength: axisLength,
       categoryAxisLength,
     };
-  }, [count, maxValue, axisLength, categoryAxisLength, barGap, scaleType, logBase]);
+  }, [
+    count,
+    maxValue,
+    axisLength,
+    categoryAxisLength,
+    barGap,
+    scaleType,
+    logBase,
+  ]);
 }
 
 // -- Helpers ------------------------------------------------------------------
@@ -206,8 +220,16 @@ function collectCategories(stacked: StackedBarDatum[]): string[] {
 
 /** Default category color palette for stacked/grouped segments. */
 const CATEGORY_PALETTE = [
-  '#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 function categoryColor(index: number, explicit?: string): string {
@@ -219,29 +241,29 @@ function categoryColor(index: number, explicit?: string): string {
 
 export function BarGraph(props: BarGraphProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     data = [],
     width = 600,
     height = 400,
-    orientation = 'vertical',
-    barColor = '#3b82f6',
+    orientation = "vertical",
+    barColor = "#3b82f6",
     barGap = 8,
     barRadius = 4,
     showValues = true,
     showGrid = true,
-    gridColor = '#e5e7eb',
+    gridColor = "#e5e7eb",
     title,
     padding = 50,
     animate = false,
     stacked,
     grouped = false,
-    scaleType = 'linear' as ScaleType,
+    scaleType = "linear" as ScaleType,
     logBase = 10,
     colorblindPatterns = false,
   } = props;
 
-  const isVertical = orientation === 'vertical';
+  const isVertical = orientation === "vertical";
 
   // Chart area dimensions (inside padding)
   const chartWidth = width - padding * 2;
@@ -283,7 +305,7 @@ export function BarGraph(props: BarGraphProps) {
     const lines: ReturnType<typeof createElement>[] = [];
     let gridValues: number[];
 
-    if (scaleType === 'log') {
+    if (scaleType === "log") {
       gridValues = generateLogTicks(1, effectiveMax, logBase);
     } else {
       const step = niceStep(effectiveMax);
@@ -300,29 +322,29 @@ export function BarGraph(props: BarGraphProps) {
       if (isVertical) {
         const y = padding + chartHeight - pos;
         lines.push(
-          createElement('line', {
+          createElement("line", {
             key: `grid-${idx}`,
             x1: String(padding),
             y1: String(y),
             x2: String(padding + chartWidth),
             y2: String(y),
             stroke: gridColor,
-            'stroke-width': String(theme.lineWidth.grid),
-            'stroke-dasharray': '4 2',
+            "stroke-width": String(theme.lineWidth.grid),
+            "stroke-dasharray": "4 2",
           }),
         );
         // grid label — always show original value
         lines.push(
           createElement(
-            'text',
+            "text",
             {
               key: `grid-label-${idx}`,
               x: String(padding - 6),
               y: String(y + 4),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#6b7280',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#6b7280",
             },
             String(v),
           ),
@@ -330,28 +352,28 @@ export function BarGraph(props: BarGraphProps) {
       } else {
         const x = padding + pos;
         lines.push(
-          createElement('line', {
+          createElement("line", {
             key: `grid-${idx}`,
             x1: String(x),
             y1: String(padding),
             x2: String(x),
             y2: String(padding + chartHeight),
             stroke: gridColor,
-            'stroke-width': String(theme.lineWidth.grid),
-            'stroke-dasharray': '4 2',
+            "stroke-width": String(theme.lineWidth.grid),
+            "stroke-dasharray": "4 2",
           }),
         );
         lines.push(
           createElement(
-            'text',
+            "text",
             {
               key: `grid-label-${idx}`,
               x: String(x),
               y: String(padding + chartHeight + 16),
-              'text-anchor': 'middle',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#6b7280',
+              "text-anchor": "middle",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#6b7280",
             },
             String(v),
           ),
@@ -360,7 +382,18 @@ export function BarGraph(props: BarGraphProps) {
     }
 
     return lines;
-  }, [showGrid, effectiveMax, scales, isVertical, padding, chartWidth, chartHeight, gridColor, scaleType, logBase]);
+  }, [
+    showGrid,
+    effectiveMax,
+    scales,
+    isVertical,
+    padding,
+    chartWidth,
+    chartHeight,
+    gridColor,
+    scaleType,
+    logBase,
+  ]);
 
   // ---- Axes -----------------------------------------------------------------
 
@@ -370,49 +403,49 @@ export function BarGraph(props: BarGraphProps) {
     // Value axis line
     if (isVertical) {
       elements.push(
-        createElement('line', {
-          key: 'axis-y',
+        createElement("line", {
+          key: "axis-y",
           x1: String(padding),
           y1: String(padding),
           x2: String(padding),
           y2: String(padding + chartHeight),
-          stroke: '#374151',
-          'stroke-width': String(theme.lineWidth.axis),
+          stroke: "#374151",
+          "stroke-width": String(theme.lineWidth.axis),
         }),
       );
       // Category axis line
       elements.push(
-        createElement('line', {
-          key: 'axis-x',
+        createElement("line", {
+          key: "axis-x",
           x1: String(padding),
           y1: String(padding + chartHeight),
           x2: String(padding + chartWidth),
           y2: String(padding + chartHeight),
-          stroke: '#374151',
-          'stroke-width': String(theme.lineWidth.axis),
+          stroke: "#374151",
+          "stroke-width": String(theme.lineWidth.axis),
         }),
       );
     } else {
       elements.push(
-        createElement('line', {
-          key: 'axis-x',
+        createElement("line", {
+          key: "axis-x",
           x1: String(padding),
           y1: String(padding + chartHeight),
           x2: String(padding + chartWidth),
           y2: String(padding + chartHeight),
-          stroke: '#374151',
-          'stroke-width': String(theme.lineWidth.axis),
+          stroke: "#374151",
+          "stroke-width": String(theme.lineWidth.axis),
         }),
       );
       elements.push(
-        createElement('line', {
-          key: 'axis-y',
+        createElement("line", {
+          key: "axis-y",
           x1: String(padding),
           y1: String(padding),
           x2: String(padding),
           y2: String(padding + chartHeight),
-          stroke: '#374151',
-          'stroke-width': String(theme.lineWidth.axis),
+          stroke: "#374151",
+          "stroke-width": String(theme.lineWidth.axis),
         }),
       );
     }
@@ -450,10 +483,10 @@ export function BarGraph(props: BarGraphProps) {
         labelProps = {
           x: String(x + scales.barThickness / 2),
           y: String(y - 6),
-          'text-anchor': 'middle',
-          'font-size': '11',
-          'font-family': theme.fontFamily,
-          fill: '#374151',
+          "text-anchor": "middle",
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
         };
       } else {
         const y = padding + catPos;
@@ -470,10 +503,10 @@ export function BarGraph(props: BarGraphProps) {
         labelProps = {
           x: String(x + barLen + 6),
           y: String(y + scales.barThickness / 2 + 4),
-          'text-anchor': 'start',
-          'font-size': '11',
-          'font-family': theme.fontFamily,
-          fill: '#374151',
+          "text-anchor": "start",
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
         };
       }
 
@@ -483,28 +516,51 @@ export function BarGraph(props: BarGraphProps) {
           : `animation: barGrow 0.6s ease-out ${i * 0.05}s both`;
       }
 
-      elements.push(
-        createElement('rect', { key: `bar-${i}`, ...rectProps }),
-      );
+      elements.push(createElement("rect", { key: `bar-${i}`, ...rectProps }));
 
-      if (isCrisp && parseFloat(rectProps.width!) > 2 && parseFloat(rectProps.height!) > 2) {
+      if (
+        isCrisp &&
+        parseFloat(rectProps.width!) > 2 &&
+        parseFloat(rectProps.height!) > 2
+      ) {
         elements.push(
-          createElement('rect', { key: `bar-3d-top-${i}`, x: rectProps.x, y: rectProps.y, width: rectProps.width, height: rectProps.height, fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+          createElement("rect", {
+            key: `bar-3d-top-${i}`,
+            x: rectProps.x,
+            y: rectProps.y,
+            width: rectProps.width,
+            height: rectProps.height,
+            fill: "url(#bg3d-top)",
+            "pointer-events": "none",
+          }),
         );
         elements.push(
-          createElement('rect', { key: `bar-3d-left-${i}`, x: rectProps.x, y: rectProps.y, width: rectProps.width, height: rectProps.height, fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+          createElement("rect", {
+            key: `bar-3d-left-${i}`,
+            x: rectProps.x,
+            y: rectProps.y,
+            width: rectProps.width,
+            height: rectProps.height,
+            fill: "url(#bg3d-left)",
+            "pointer-events": "none",
+          }),
         );
       }
 
       if (colorblindPatterns) {
         elements.push(
-          createElement('rect', { key: `bar-pattern-${i}`, ...rectProps, fill: getPatternFill(i), 'pointer-events': 'none' }),
+          createElement("rect", {
+            key: `bar-pattern-${i}`,
+            ...rectProps,
+            fill: getPatternFill(i),
+            "pointer-events": "none",
+          }),
         );
       }
 
       if (showValues) {
         elements.push(
-          createElement('text', { key: `val-${i}`, ...labelProps }, labelText),
+          createElement("text", { key: `val-${i}`, ...labelProps }, labelText),
         );
       }
 
@@ -514,15 +570,15 @@ export function BarGraph(props: BarGraphProps) {
         const catLabelY = padding + chartHeight + 16;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `cat-${i}`,
               x: String(catLabelX),
               y: String(catLabelY),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
               transform: `rotate(-45, ${catLabelX}, ${catLabelY})`,
             },
             d.label,
@@ -531,15 +587,15 @@ export function BarGraph(props: BarGraphProps) {
       } else {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `cat-${i}`,
               x: String(padding - 6),
               y: String(padding + catPos + scales.barThickness / 2 + 4),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
             },
             d.label,
           ),
@@ -548,7 +604,17 @@ export function BarGraph(props: BarGraphProps) {
     }
 
     return elements;
-  }, [data, scales, barColor, barRadius, showValues, animate, isVertical, padding, chartHeight]);
+  }, [
+    data,
+    scales,
+    barColor,
+    barRadius,
+    showValues,
+    animate,
+    isVertical,
+    padding,
+    chartHeight,
+  ]);
 
   // ---- Stacked bars ---------------------------------------------------------
 
@@ -572,40 +638,58 @@ export function BarGraph(props: BarGraphProps) {
           const x = padding + catPos;
           const y = padding + chartHeight - offset - segLen;
           elements.push(
-            createElement('rect', {
+            createElement("rect", {
               key: `sbar-${i}-${j}`,
               x: String(x),
               y: String(y),
               width: String(scales.barThickness),
               height: String(segLen),
-              rx: j === item.values.length - 1 ? String(barRadius) : '0',
-              ry: j === item.values.length - 1 ? String(barRadius) : '0',
+              rx: j === item.values.length - 1 ? String(barRadius) : "0",
+              ry: j === item.values.length - 1 ? String(barRadius) : "0",
               fill,
               ...(animate
-                ? { style: `animation: barGrow 0.6s ease-out ${(i * item.values.length + j) * 0.03}s both` }
+                ? {
+                    style: `animation: barGrow 0.6s ease-out ${(i * item.values.length + j) * 0.03}s both`,
+                  }
                 : {}),
             }),
           );
 
           if (isCrisp && scales.barThickness > 2 && segLen > 2) {
             elements.push(
-              createElement('rect', { key: `sbar-3d-top-${i}-${j}`, x: String(x), y: String(y), width: String(scales.barThickness), height: String(segLen), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `sbar-3d-top-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(scales.barThickness),
+                height: String(segLen),
+                fill: "url(#bg3d-top)",
+                "pointer-events": "none",
+              }),
             );
             elements.push(
-              createElement('rect', { key: `sbar-3d-left-${i}-${j}`, x: String(x), y: String(y), width: String(scales.barThickness), height: String(segLen), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `sbar-3d-left-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(scales.barThickness),
+                height: String(segLen),
+                fill: "url(#bg3d-left)",
+                "pointer-events": "none",
+              }),
             );
           }
 
           if (colorblindPatterns) {
             elements.push(
-              createElement('rect', {
+              createElement("rect", {
                 key: `sbar-pattern-${i}-${j}`,
                 x: String(x),
                 y: String(y),
                 width: String(scales.barThickness),
                 height: String(segLen),
                 fill: getPatternFill(j),
-                'pointer-events': 'none',
+                "pointer-events": "none",
               }),
             );
           }
@@ -613,15 +697,15 @@ export function BarGraph(props: BarGraphProps) {
           if (showValues && segLen > 14) {
             elements.push(
               createElement(
-                'text',
+                "text",
                 {
                   key: `sval-${i}-${j}`,
                   x: String(x + scales.barThickness / 2),
                   y: String(y + segLen / 2 + 4),
-                  'text-anchor': 'middle',
-                  'font-size': '10',
-                  'font-family': theme.fontFamily,
-                  fill: '#fff',
+                  "text-anchor": "middle",
+                  "font-size": "10",
+                  "font-family": theme.fontFamily,
+                  fill: "#fff",
                 },
                 String(seg.value),
               ),
@@ -631,40 +715,58 @@ export function BarGraph(props: BarGraphProps) {
           const x = padding + offset;
           const y = padding + catPos;
           elements.push(
-            createElement('rect', {
+            createElement("rect", {
               key: `sbar-${i}-${j}`,
               x: String(x),
               y: String(y),
               width: String(segLen),
               height: String(scales.barThickness),
-              rx: j === item.values.length - 1 ? String(barRadius) : '0',
-              ry: j === item.values.length - 1 ? String(barRadius) : '0',
+              rx: j === item.values.length - 1 ? String(barRadius) : "0",
+              ry: j === item.values.length - 1 ? String(barRadius) : "0",
               fill,
               ...(animate
-                ? { style: `animation: barGrow 0.6s ease-out ${(i * item.values.length + j) * 0.03}s both` }
+                ? {
+                    style: `animation: barGrow 0.6s ease-out ${(i * item.values.length + j) * 0.03}s both`,
+                  }
                 : {}),
             }),
           );
 
           if (isCrisp && segLen > 2 && scales.barThickness > 2) {
             elements.push(
-              createElement('rect', { key: `sbar-3d-top-h-${i}-${j}`, x: String(x), y: String(y), width: String(segLen), height: String(scales.barThickness), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `sbar-3d-top-h-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(segLen),
+                height: String(scales.barThickness),
+                fill: "url(#bg3d-top)",
+                "pointer-events": "none",
+              }),
             );
             elements.push(
-              createElement('rect', { key: `sbar-3d-left-h-${i}-${j}`, x: String(x), y: String(y), width: String(segLen), height: String(scales.barThickness), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `sbar-3d-left-h-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(segLen),
+                height: String(scales.barThickness),
+                fill: "url(#bg3d-left)",
+                "pointer-events": "none",
+              }),
             );
           }
 
           if (colorblindPatterns) {
             elements.push(
-              createElement('rect', {
+              createElement("rect", {
                 key: `sbar-pattern-h-${i}-${j}`,
                 x: String(x),
                 y: String(y),
                 width: String(segLen),
                 height: String(scales.barThickness),
                 fill: getPatternFill(j),
-                'pointer-events': 'none',
+                "pointer-events": "none",
               }),
             );
           }
@@ -672,15 +774,15 @@ export function BarGraph(props: BarGraphProps) {
           if (showValues && segLen > 20) {
             elements.push(
               createElement(
-                'text',
+                "text",
                 {
                   key: `sval-${i}-${j}`,
                   x: String(x + segLen / 2),
                   y: String(y + scales.barThickness / 2 + 4),
-                  'text-anchor': 'middle',
-                  'font-size': '10',
-                  'font-family': theme.fontFamily,
-                  fill: '#fff',
+                  "text-anchor": "middle",
+                  "font-size": "10",
+                  "font-family": theme.fontFamily,
+                  fill: "#fff",
                 },
                 String(seg.value),
               ),
@@ -697,15 +799,15 @@ export function BarGraph(props: BarGraphProps) {
         if (isVertical) {
           elements.push(
             createElement(
-              'text',
+              "text",
               {
                 key: `stotal-${i}`,
                 x: String(padding + catPos + scales.barThickness / 2),
                 y: String(padding + chartHeight - totalLen - 6),
-                'text-anchor': 'middle',
-                'font-size': '11',
-                'font-family': theme.fontFamily,
-                fill: '#374151',
+                "text-anchor": "middle",
+                "font-size": "11",
+                "font-family": theme.fontFamily,
+                fill: "#374151",
               },
               String(cumulative),
             ),
@@ -713,15 +815,15 @@ export function BarGraph(props: BarGraphProps) {
         } else {
           elements.push(
             createElement(
-              'text',
+              "text",
               {
                 key: `stotal-${i}`,
                 x: String(padding + totalLen + 6),
                 y: String(padding + catPos + scales.barThickness / 2 + 4),
-                'text-anchor': 'start',
-                'font-size': '11',
-                'font-family': theme.fontFamily,
-                fill: '#374151',
+                "text-anchor": "start",
+                "font-size": "11",
+                "font-family": theme.fontFamily,
+                fill: "#374151",
               },
               String(cumulative),
             ),
@@ -735,15 +837,15 @@ export function BarGraph(props: BarGraphProps) {
         const scatLabelY = padding + chartHeight + 16;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `scat-${i}`,
               x: String(scatLabelX),
               y: String(scatLabelY),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
               transform: `rotate(-45, ${scatLabelX}, ${scatLabelY})`,
             },
             item.label,
@@ -752,15 +854,15 @@ export function BarGraph(props: BarGraphProps) {
       } else {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `scat-${i}`,
               x: String(padding - 6),
               y: String(padding + catPos + scales.barThickness / 2 + 4),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
             },
             item.label,
           ),
@@ -769,7 +871,16 @@ export function BarGraph(props: BarGraphProps) {
     }
 
     return elements;
-  }, [stacked, scales, barRadius, showValues, animate, isVertical, padding, chartHeight]);
+  }, [
+    stacked,
+    scales,
+    barRadius,
+    showValues,
+    animate,
+    isVertical,
+    padding,
+    chartHeight,
+  ]);
 
   // ---- Grouped bars ---------------------------------------------------------
 
@@ -799,7 +910,7 @@ export function BarGraph(props: BarGraphProps) {
           const x = padding + catPos + subOffset;
           const y = padding + chartHeight - barLen;
           elements.push(
-            createElement('rect', {
+            createElement("rect", {
               key: `gbar-${i}-${j}`,
               x: String(x),
               y: String(y),
@@ -809,30 +920,48 @@ export function BarGraph(props: BarGraphProps) {
               ry: String(barRadius),
               fill,
               ...(animate
-                ? { style: `animation: barGrow 0.6s ease-out ${(i * numCategories + j) * 0.04}s both` }
+                ? {
+                    style: `animation: barGrow 0.6s ease-out ${(i * numCategories + j) * 0.04}s both`,
+                  }
                 : {}),
             }),
           );
 
           if (isCrisp && subBarThickness > 2 && barLen > 2) {
             elements.push(
-              createElement('rect', { key: `gbar-3d-top-${i}-${j}`, x: String(x), y: String(y), width: String(subBarThickness), height: String(barLen), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `gbar-3d-top-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(subBarThickness),
+                height: String(barLen),
+                fill: "url(#bg3d-top)",
+                "pointer-events": "none",
+              }),
             );
             elements.push(
-              createElement('rect', { key: `gbar-3d-left-${i}-${j}`, x: String(x), y: String(y), width: String(subBarThickness), height: String(barLen), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `gbar-3d-left-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(subBarThickness),
+                height: String(barLen),
+                fill: "url(#bg3d-left)",
+                "pointer-events": "none",
+              }),
             );
           }
 
           if (colorblindPatterns) {
             elements.push(
-              createElement('rect', {
+              createElement("rect", {
                 key: `gbar-pattern-${i}-${j}`,
                 x: String(x),
                 y: String(y),
                 width: String(subBarThickness),
                 height: String(barLen),
                 fill: getPatternFill(catIndex >= 0 ? catIndex : j),
-                'pointer-events': 'none',
+                "pointer-events": "none",
               }),
             );
           }
@@ -840,15 +969,15 @@ export function BarGraph(props: BarGraphProps) {
           if (showValues) {
             elements.push(
               createElement(
-                'text',
+                "text",
                 {
                   key: `gval-${i}-${j}`,
                   x: String(x + subBarThickness / 2),
                   y: String(y - 4),
-                  'text-anchor': 'middle',
-                  'font-size': '9',
-                  'font-family': theme.fontFamily,
-                  fill: '#374151',
+                  "text-anchor": "middle",
+                  "font-size": "9",
+                  "font-family": theme.fontFamily,
+                  fill: "#374151",
                 },
                 String(seg.value),
               ),
@@ -858,7 +987,7 @@ export function BarGraph(props: BarGraphProps) {
           const x = padding;
           const y = padding + catPos + subOffset;
           elements.push(
-            createElement('rect', {
+            createElement("rect", {
               key: `gbar-${i}-${j}`,
               x: String(x),
               y: String(y),
@@ -868,30 +997,48 @@ export function BarGraph(props: BarGraphProps) {
               ry: String(barRadius),
               fill,
               ...(animate
-                ? { style: `animation: barGrow 0.6s ease-out ${(i * numCategories + j) * 0.04}s both` }
+                ? {
+                    style: `animation: barGrow 0.6s ease-out ${(i * numCategories + j) * 0.04}s both`,
+                  }
                 : {}),
             }),
           );
 
           if (isCrisp && barLen > 2 && subBarThickness > 2) {
             elements.push(
-              createElement('rect', { key: `gbar-3d-top-h-${i}-${j}`, x: String(x), y: String(y), width: String(barLen), height: String(subBarThickness), fill: 'url(#bg3d-top)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `gbar-3d-top-h-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(barLen),
+                height: String(subBarThickness),
+                fill: "url(#bg3d-top)",
+                "pointer-events": "none",
+              }),
             );
             elements.push(
-              createElement('rect', { key: `gbar-3d-left-h-${i}-${j}`, x: String(x), y: String(y), width: String(barLen), height: String(subBarThickness), fill: 'url(#bg3d-left)', 'pointer-events': 'none' }),
+              createElement("rect", {
+                key: `gbar-3d-left-h-${i}-${j}`,
+                x: String(x),
+                y: String(y),
+                width: String(barLen),
+                height: String(subBarThickness),
+                fill: "url(#bg3d-left)",
+                "pointer-events": "none",
+              }),
             );
           }
 
           if (colorblindPatterns) {
             elements.push(
-              createElement('rect', {
+              createElement("rect", {
                 key: `gbar-pattern-h-${i}-${j}`,
                 x: String(x),
                 y: String(y),
                 width: String(barLen),
                 height: String(subBarThickness),
                 fill: getPatternFill(catIndex >= 0 ? catIndex : j),
-                'pointer-events': 'none',
+                "pointer-events": "none",
               }),
             );
           }
@@ -899,15 +1046,15 @@ export function BarGraph(props: BarGraphProps) {
           if (showValues) {
             elements.push(
               createElement(
-                'text',
+                "text",
                 {
                   key: `gval-${i}-${j}`,
                   x: String(x + barLen + 4),
                   y: String(y + subBarThickness / 2 + 3),
-                  'text-anchor': 'start',
-                  'font-size': '9',
-                  'font-family': theme.fontFamily,
-                  fill: '#374151',
+                  "text-anchor": "start",
+                  "font-size": "9",
+                  "font-family": theme.fontFamily,
+                  fill: "#374151",
                 },
                 String(seg.value),
               ),
@@ -922,15 +1069,15 @@ export function BarGraph(props: BarGraphProps) {
         const gcatLabelY = padding + chartHeight + 16;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `gcat-${i}`,
               x: String(gcatLabelX),
               y: String(gcatLabelY),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
               transform: `rotate(-45, ${gcatLabelX}, ${gcatLabelY})`,
             },
             item.label,
@@ -939,15 +1086,15 @@ export function BarGraph(props: BarGraphProps) {
       } else {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `gcat-${i}`,
               x: String(padding - 6),
               y: String(padding + catPos + scales.barThickness / 2 + 4),
-              'text-anchor': 'end',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "end",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
             },
             item.label,
           ),
@@ -956,7 +1103,17 @@ export function BarGraph(props: BarGraphProps) {
     }
 
     return elements;
-  }, [stacked, categories, scales, barRadius, showValues, animate, isVertical, padding, chartHeight]);
+  }, [
+    stacked,
+    categories,
+    scales,
+    barRadius,
+    showValues,
+    animate,
+    isVertical,
+    padding,
+    chartHeight,
+  ]);
 
   // ---- Title ----------------------------------------------------------------
 
@@ -964,16 +1121,16 @@ export function BarGraph(props: BarGraphProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding / 2 + 4),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -986,14 +1143,14 @@ export function BarGraph(props: BarGraphProps) {
     if (!animate) return [];
     return [
       createElement(
-        'defs',
-        { key: 'anim-defs' },
+        "defs",
+        { key: "anim-defs" },
         createElement(
-          'style',
-          { key: 'anim-style' },
+          "style",
+          { key: "anim-style" },
           isVertical
-            ? '@keyframes barGrow { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }'
-            : '@keyframes barGrow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }',
+            ? "@keyframes barGrow { from { transform: scaleY(0); transform-origin: bottom; } to { transform: scaleY(1); transform-origin: bottom; } }"
+            : "@keyframes barGrow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }",
         ),
       ),
     ];
@@ -1016,37 +1173,97 @@ export function BarGraph(props: BarGraphProps) {
   }
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(isCrisp ? [createElement('defs', { key: 'bg3d-defs' },
-      createElement('linearGradient', {
-        key: 'bg3d-top', id: 'bg3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
-      ),
-      createElement('linearGradient', {
-        key: 'bg3d-left', id: 'bg3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
-      ),
-    )] : []),
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(isCrisp
+      ? [
+          createElement(
+            "defs",
+            { key: "bg3d-defs" },
+            createElement(
+              "linearGradient",
+              {
+                key: "bg3d-top",
+                id: "bg3d-top",
+                x1: "0",
+                y1: "0",
+                x2: "0",
+                y2: "1",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.25",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "8%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.08",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "92%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.12",
+              }),
+            ),
+            createElement(
+              "linearGradient",
+              {
+                key: "bg3d-left",
+                id: "bg3d-left",
+                x1: "0",
+                y1: "0",
+                x2: "1",
+                y2: "0",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.2",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "6%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.05",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "94%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.08",
+              }),
+            ),
+          ),
+        ]
+      : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...animDefs,
     ...titleEl,
     ...gridLines,

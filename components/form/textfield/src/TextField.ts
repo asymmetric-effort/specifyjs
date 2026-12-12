@@ -5,12 +5,18 @@
  * TextField — Single-line text input with FormFieldWrapper.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useRef, useId } from 'specifyjs/hooks';
-import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
-import { useVizTheme } from '../../../viz/theme/src/index';
-import { cssVar } from '../../../theme/src/ColorTokens';
-import type { FormFieldWrapperStyle, InputBaseStyle } from '../../wrapper/src/FormFieldWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useRef, useId } from "specifyjs/hooks";
+import {
+  FormFieldWrapper,
+  buildInputStyle,
+} from "../../wrapper/src/FormFieldWrapper";
+import { useVizTheme } from "../../../viz/theme/src/index";
+import { cssVar } from "../../../theme/src/ColorTokens";
+import type {
+  FormFieldWrapperStyle,
+  InputBaseStyle,
+} from "../../wrapper/src/FormFieldWrapper";
 
 export interface TextFieldProps {
   /** Current value (controlled) */
@@ -28,7 +34,7 @@ export interface TextFieldProps {
   /** Placeholder text */
   placeholder?: string;
   /** Input type (default: 'text') */
-  type?: 'text' | 'password' | 'email' | 'url' | 'tel' | 'search' | 'number';
+  type?: "text" | "password" | "email" | "url" | "tel" | "search" | "number";
   /** HTML name attribute */
   name?: string;
   /** HTML id */
@@ -66,11 +72,11 @@ export interface TextFieldProps {
 
 export function TextField(props: TextFieldProps) {
   const [focused, setFocused] = useState(false);
-  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = props.id ?? `tf-${autoId}`;
 
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   const style = buildInputStyle(props.inputStyle ?? {}, {
     focused,
@@ -80,14 +86,14 @@ export function TextField(props: TextFieldProps) {
   // Crisp: inset text field looks recessed into the surface
   if (isCrisp) {
     style.boxShadow = focused
-      ? `inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15), 0 0 0 3px ${props.error ? '#ef444422' : '#3b82f622'}`
-      : 'inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15)';
+      ? `inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15), 0 0 0 3px ${props.error ? "#ef444422" : "#3b82f622"}`
+      : "inset 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 2px rgba(0,0,0,0.15)";
   }
 
   const hasAddons = !!(props.prefix || props.suffix);
 
-  const inputEl = createElement('input', {
-    type: props.type ?? 'text',
+  const inputEl = createElement("input", {
+    type: props.type ?? "text",
     id: inputId,
     name: props.name,
     value: props.value,
@@ -98,11 +104,17 @@ export function TextField(props: TextFieldProps) {
     autoFocus: props.autoFocus,
     readOnly: props.readOnly,
     disabled: props.disabled,
-    'aria-invalid': props.error ? 'true' : undefined,
-    'aria-required': props.required ? 'true' : undefined,
-    className: `textfield-input ${props.className ?? ''}`.trim(),
+    "aria-invalid": props.error ? "true" : undefined,
+    "aria-required": props.required ? "true" : undefined,
+    className: `textfield-input ${props.className ?? ""}`.trim(),
     style: hasAddons
-      ? { ...style, border: 'none', boxShadow: 'none', flex: '1', minWidth: '0' }
+      ? {
+          ...style,
+          border: "none",
+          boxShadow: "none",
+          flex: "1",
+          minWidth: "0",
+        }
       : style,
     onFocus: () => setFocused(true),
     onBlur: (e: Event) => {
@@ -115,7 +127,7 @@ export function TextField(props: TextFieldProps) {
       if (props.onChange) props.onChange(val);
     },
     onKeyDown: (e: Event) => {
-      if ((e as KeyboardEvent).key === 'Enter' && props.onEnter) {
+      if ((e as KeyboardEvent).key === "Enter" && props.onEnter) {
         props.onEnter((e.target as HTMLInputElement).value);
       }
     },
@@ -123,22 +135,42 @@ export function TextField(props: TextFieldProps) {
 
   const field = hasAddons
     ? createElement(
-        'div',
+        "div",
         {
           style: {
             ...style,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '0',
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "0",
           },
         },
         props.prefix
-          ? createElement('span', { style: { paddingLeft: '10px', color: cssVar('textMuted'), flexShrink: '0' } }, props.prefix)
+          ? createElement(
+              "span",
+              {
+                style: {
+                  paddingLeft: "10px",
+                  color: cssVar("textMuted"),
+                  flexShrink: "0",
+                },
+              },
+              props.prefix,
+            )
           : null,
         inputEl,
         props.suffix
-          ? createElement('span', { style: { paddingRight: '10px', color: cssVar('textMuted'), flexShrink: '0' } }, props.suffix)
+          ? createElement(
+              "span",
+              {
+                style: {
+                  paddingRight: "10px",
+                  color: cssVar("textMuted"),
+                  flexShrink: "0",
+                },
+              },
+              props.suffix,
+            )
           : null,
       )
     : inputEl;

@@ -9,14 +9,18 @@
  * states, and keyboard dismissal.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useRef, useEffect } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useRef, useEffect } from "specifyjs/hooks";
 import {
   NavWrapper,
   buildNavItemStyle,
   useHover,
-} from '../../wrapper/src/NavWrapper';
-import type { NavWrapperStyle, NavItemStyle } from '../../wrapper/src/NavWrapper';
+} from "../../wrapper/src/NavWrapper";
+import type {
+  NavWrapperStyle,
+  NavItemStyle,
+} from "../../wrapper/src/NavWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Types ------------------------------------------------------------------
 
@@ -49,7 +53,7 @@ export interface DropdownProps {
   /** Styling for menu items */
   itemStyle?: NavItemStyle;
   /** Placement of the dropdown relative to the trigger (default: 'bottom-start') */
-  placement?: 'bottom-start' | 'bottom-end';
+  placement?: "bottom-start" | "bottom-end";
   /** Close the dropdown when an item is selected (default: true) */
   closeOnSelect?: boolean;
   /** Width of the dropdown panel (default: '220px') */
@@ -71,12 +75,12 @@ function DropdownMenuItem(props: {
 
   // Divider rendering
   if (item.divider) {
-    return createElement('div', {
-      role: 'separator',
+    return createElement("div", {
+      role: "separator",
       style: {
-        height: '1px',
-        backgroundColor: '#e5e7eb',
-        margin: '4px 0',
+        height: "1px",
+        backgroundColor: cssVar("border"),
+        margin: "4px 0",
       },
     });
   }
@@ -90,13 +94,13 @@ function DropdownMenuItem(props: {
 
   const style: Record<string, string> = {
     ...baseStyle,
-    position: 'relative',
-    justifyContent: 'space-between',
+    position: "relative",
+    justifyContent: "space-between",
     ...(isDisabled
       ? {
-          color: '#9ca3af',
-          cursor: 'default',
-          opacity: '0.6',
+          color: cssVar("textDisabled"),
+          cursor: "default",
+          opacity: "0.6",
         }
       : {}),
   };
@@ -122,52 +126,52 @@ function DropdownMenuItem(props: {
   }, [hasChildren, onMouseLeave]);
 
   const leftContent = createElement(
-    'span',
-    { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
+    "span",
+    { style: { display: "flex", alignItems: "center", gap: "8px" } },
     item.icon
       ? createElement(
-          'span',
-          { style: { flexShrink: '0' }, 'aria-hidden': 'true' },
+          "span",
+          { style: { flexShrink: "0" }, "aria-hidden": "true" },
           item.icon,
         )
       : null,
-    createElement('span', null, item.label),
+    createElement("span", null, item.label),
   );
 
   const rightIndicator = hasChildren
     ? createElement(
-        'span',
+        "span",
         {
-          style: { marginLeft: '8px', fontSize: '10px', lineHeight: '1' },
-          'aria-hidden': 'true',
+          style: { marginLeft: "8px", fontSize: "10px", lineHeight: "1" },
+          "aria-hidden": "true",
         },
-        '\u203A',
+        "\u203A",
       )
     : null;
 
   const submenu =
     hasChildren && submenuOpen
       ? createElement(
-          'div',
+          "div",
           {
             style: {
-              position: 'absolute',
-              left: '100%',
-              top: '0',
-              zIndex: '1000',
+              position: "absolute",
+              left: "100%",
+              top: "0",
+              zIndex: "1000",
             },
           },
           createElement(
             NavWrapper,
             {
-              orientation: 'vertical',
-              role: 'menu',
+              orientation: "vertical",
+              role: "menu",
               styling: {
-                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                border: '1px solid #e5e7eb',
-                borderRadius: '6px',
-                width: '200px',
-                backgroundColor: '#ffffff',
+                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                border: "1px solid #e5e7eb",
+                borderRadius: "6px",
+                width: "200px",
+                backgroundColor: cssVar("surface"),
               },
             },
             ...item.children!.map((child: DropdownItem) =>
@@ -184,24 +188,24 @@ function DropdownMenuItem(props: {
       : null;
 
   return createElement(
-    'div',
+    "div",
     {
-      style: { position: 'relative' },
+      style: { position: "relative" },
       onMouseEnter: handleMouseEnter,
       onMouseLeave: handleMouseLeave,
     },
     createElement(
-      'button',
+      "button",
       {
-        type: 'button',
-        role: 'menuitem',
+        type: "button",
+        role: "menuitem",
         style,
         onClick: handleClick,
         disabled: isDisabled || undefined,
         tabIndex: isDisabled ? -1 : 0,
-        'aria-disabled': isDisabled ? 'true' : undefined,
-        'aria-haspopup': hasChildren || undefined,
-        'aria-expanded': hasChildren ? String(submenuOpen) : undefined,
+        "aria-disabled": isDisabled ? "true" : undefined,
+        "aria-haspopup": hasChildren || undefined,
+        "aria-expanded": hasChildren ? String(submenuOpen) : undefined,
       },
       leftContent,
       rightIndicator,
@@ -219,9 +223,9 @@ export function Dropdown(props: DropdownProps) {
     triggerStyle,
     menuStyle,
     itemStyle = {},
-    placement = 'bottom-start',
+    placement = "bottom-start",
     closeOnSelect = true,
-    width = '220px',
+    width = "220px",
   } = props;
 
   const [open, setOpen] = useState(false);
@@ -246,9 +250,9 @@ export function Dropdown(props: DropdownProps) {
       }
     };
 
-    document.addEventListener('click', handleDocClick, true);
+    document.addEventListener("click", handleDocClick, true);
     return () => {
-      document.removeEventListener('click', handleDocClick, true);
+      document.removeEventListener("click", handleDocClick, true);
     };
   }, [open]);
 
@@ -257,90 +261,89 @@ export function Dropdown(props: DropdownProps) {
     if (!open) return;
 
     const handleKeyDown = (e: Event) => {
-      if ((e as KeyboardEvent).key === 'Escape') {
+      if ((e as KeyboardEvent).key === "Escape") {
         setOpen(false);
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
   // Trigger button
   const defaultTriggerStyle: Record<string, string> = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    padding: '8px 16px',
-    fontSize: '14px',
-    fontFamily: 'inherit',
-    border: '1px solid #d1d5db',
-    borderRadius: '6px',
-    backgroundColor: '#ffffff',
-    color: '#1f2937',
-    cursor: 'pointer',
-    outline: 'none',
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "4px",
+    padding: "8px 16px",
+    fontSize: "14px",
+    fontFamily: "inherit",
+    border: "1px solid #d1d5db",
+    borderRadius: "6px",
+    backgroundColor: cssVar("surface"),
+    color: cssVar("text"),
+    cursor: "pointer",
+    outline: "none",
     ...(triggerStyle ?? {}),
   };
 
   const triggerButton = createElement(
-    'button',
+    "button",
     {
-      type: 'button',
+      type: "button",
       style: defaultTriggerStyle,
       onClick: toggle,
-      'aria-haspopup': 'true',
-      'aria-expanded': String(open),
+      "aria-haspopup": "true",
+      "aria-expanded": String(open),
     },
-    createElement('span', null, label),
+    createElement("span", null, label),
     createElement(
-      'span',
+      "span",
       {
         style: {
-          marginLeft: '4px',
-          fontSize: '10px',
-          transition: 'transform 0.15s',
-          transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+          marginLeft: "4px",
+          fontSize: "10px",
+          transition: "transform 0.15s",
+          transform: open ? "rotate(180deg)" : "rotate(0deg)",
         },
-        'aria-hidden': 'true',
+        "aria-hidden": "true",
       },
-      '\u25BC',
+      "\u25BC",
     ),
   );
 
   // Dropdown panel
-  const resolvedWidth =
-    typeof width === 'number' ? `${width}px` : width;
+  const resolvedWidth = typeof width === "number" ? `${width}px` : width;
 
   const panelStyle: Record<string, string> = {
-    position: 'absolute',
-    top: '100%',
-    ...(placement === 'bottom-end' ? { right: '0' } : { left: '0' }),
-    marginTop: '4px',
-    zIndex: '999',
+    position: "absolute",
+    top: "100%",
+    ...(placement === "bottom-end" ? { right: "0" } : { left: "0" }),
+    marginTop: "4px",
+    zIndex: "999",
   };
 
   const mergedMenuStyle: NavWrapperStyle = {
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-    border: '1px solid #e5e7eb',
-    borderRadius: '6px',
-    padding: '4px 0',
+    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+    border: "1px solid #e5e7eb",
+    borderRadius: "6px",
+    padding: "4px 0",
     width: resolvedWidth,
-    backgroundColor: '#ffffff',
+    backgroundColor: cssVar("surface"),
     ...(menuStyle ?? {}),
   };
 
   const panel = open
     ? createElement(
-        'div',
+        "div",
         { style: panelStyle },
         createElement(
           NavWrapper,
           {
-            orientation: 'vertical',
-            role: 'menu',
+            orientation: "vertical",
+            role: "menu",
             ariaLabel: `${label} menu`,
             styling: mergedMenuStyle,
           },
@@ -358,10 +361,10 @@ export function Dropdown(props: DropdownProps) {
     : null;
 
   return createElement(
-    'div',
+    "div",
     {
       ref: containerRef,
-      style: { position: 'relative', display: 'inline-block' },
+      style: { position: "relative", display: "inline-block" },
     },
     triggerButton,
     panel,

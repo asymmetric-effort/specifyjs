@@ -48,17 +48,83 @@ export class Mesh {
     // Each face has its own vertices for correct normals
     const vertices = new Float32Array([
       // Front face (z+)
-      -hw, -hh, hd, hw, -hh, hd, hw, hh, hd, -hw, hh, hd,
+      -hw,
+      -hh,
+      hd,
+      hw,
+      -hh,
+      hd,
+      hw,
+      hh,
+      hd,
+      -hw,
+      hh,
+      hd,
       // Back face (z-)
-      hw, -hh, -hd, -hw, -hh, -hd, -hw, hh, -hd, hw, hh, -hd,
+      hw,
+      -hh,
+      -hd,
+      -hw,
+      -hh,
+      -hd,
+      -hw,
+      hh,
+      -hd,
+      hw,
+      hh,
+      -hd,
       // Top face (y+)
-      -hw, hh, hd, hw, hh, hd, hw, hh, -hd, -hw, hh, -hd,
+      -hw,
+      hh,
+      hd,
+      hw,
+      hh,
+      hd,
+      hw,
+      hh,
+      -hd,
+      -hw,
+      hh,
+      -hd,
       // Bottom face (y-)
-      -hw, -hh, -hd, hw, -hh, -hd, hw, -hh, hd, -hw, -hh, hd,
+      -hw,
+      -hh,
+      -hd,
+      hw,
+      -hh,
+      -hd,
+      hw,
+      -hh,
+      hd,
+      -hw,
+      -hh,
+      hd,
       // Right face (x+)
-      hw, -hh, hd, hw, -hh, -hd, hw, hh, -hd, hw, hh, hd,
+      hw,
+      -hh,
+      hd,
+      hw,
+      -hh,
+      -hd,
+      hw,
+      hh,
+      -hd,
+      hw,
+      hh,
+      hd,
       // Left face (x-)
-      -hw, -hh, -hd, -hw, -hh, hd, -hw, hh, hd, -hw, hh, -hd,
+      -hw,
+      -hh,
+      -hd,
+      -hw,
+      -hh,
+      hd,
+      -hw,
+      hh,
+      hd,
+      -hw,
+      hh,
+      -hd,
     ]);
 
     const normals = new Float32Array([
@@ -99,7 +165,12 @@ export class Mesh {
    * @param segmentsX - Number of segments along x.
    * @param segmentsZ - Number of segments along z.
    */
-  static createPlane(width: number, depth: number, segmentsX: number = 1, segmentsZ: number = 1): Mesh {
+  static createPlane(
+    width: number,
+    depth: number,
+    segmentsX: number = 1,
+    segmentsZ: number = 1,
+  ): Mesh {
     const vertsPerRow = segmentsX + 1;
     const vertsPerCol = segmentsZ + 1;
     const vertexCount = vertsPerRow * vertsPerCol;
@@ -162,7 +233,11 @@ export class Mesh {
    * @param stacks - Number of horizontal slices (latitude). Default 16.
    * @param slices - Number of vertical slices (longitude). Default 24.
    */
-  static createSphere(radius: number, stacks: number = 16, slices: number = 24): Mesh {
+  static createSphere(
+    radius: number,
+    stacks: number = 16,
+    slices: number = 24,
+  ): Mesh {
     const vertCount = (stacks + 1) * (slices + 1);
     const triCount = stacks * slices * 2;
     const vertices = new Float32Array(vertCount * 3);

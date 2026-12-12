@@ -5,8 +5,8 @@
  * TitleBar -- Simple bar with centered title text, styled like a VS Code title bar.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,25 +29,28 @@ export interface TitleBarProps {
  * Used as the topmost element in an IDE layout.
  */
 export function TitleBar(props: TitleBarProps) {
-  const baseStyle = useMemo<Record<string, string>>(() => ({
-    height: '30px',
-    backgroundColor: '#323233',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '12px',
-    color: '#999',
-    flexShrink: '0',
-    borderBottom: '1px solid var(--color-border, #252526)',
-  }), []);
+  const baseStyle = useMemo<Record<string, string>>(
+    () => ({
+      height: "30px",
+      backgroundColor: "#323233",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "12px",
+      color: "#999",
+      flexShrink: "0",
+      borderBottom: "1px solid var(--color-border, #252526)",
+    }),
+    [],
+  );
 
   const mergedStyle = props.style
     ? { ...baseStyle, ...props.style }
     : baseStyle;
 
   return createElement(
-    'div',
-    { className: 'ide__title-bar', style: mergedStyle },
+    "div",
+    { className: "ide__title-bar", style: mergedStyle },
     props.title,
   );
 }

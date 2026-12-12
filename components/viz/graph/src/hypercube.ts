@@ -90,7 +90,10 @@ export function generateEdges(dimension: number): Edge[] {
  * coordinate planes. `angles` is an array of rotation angles (radians),
  * one per plane pair: (0,1), (0,2), (1,2), (0,3), (1,3), (2,3), ...
  */
-export function buildRotationMatrix(dimension: number, angles: number[]): number[][] {
+export function buildRotationMatrix(
+  dimension: number,
+  angles: number[],
+): number[][] {
   // Start with identity
   let mat = identity(dimension);
 
@@ -118,7 +121,12 @@ function identity(n: number): number[][] {
   return m;
 }
 
-function planeRotation(n: number, a: number, b: number, theta: number): number[][] {
+function planeRotation(
+  n: number,
+  a: number,
+  b: number,
+  theta: number,
+): number[][] {
   const m = identity(n);
   const c = Math.cos(theta);
   const s = Math.sin(theta);
@@ -237,7 +245,11 @@ export function numRotationAngles(dimension: number): number {
 /**
  * Generate a palette of distinct colors for vertices.
  */
-export function generatePalette(count: number, saturation = 70, lightness = 55): string[] {
+export function generatePalette(
+  count: number,
+  saturation = 70,
+  lightness = 55,
+): string[] {
   const colors: string[] = [];
   for (let i = 0; i < count; i++) {
     const hue = Math.round((360 * i) / count);

@@ -16,10 +16,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -59,14 +62,26 @@ export interface CalendarHeatMapProps {
 
 // -- Helpers ------------------------------------------------------------------
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /** Parse a 'YYYY-MM-DD' string to a Date in local time. */
 function parseDate(dateStr: string): Date {
-  const parts = dateStr.split('-');
+  const parts = dateStr.split("-");
   if (parts.length !== 3) return new Date(NaN);
   return new Date(
     parseInt(parts[0]!, 10),
@@ -78,17 +93,23 @@ function parseDate(dateStr: string): Date {
 /** Format a Date to 'YYYY-MM-DD'. */
 function formatDate(d: Date): string {
   const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
 
 /** Parse hex to RGB. */
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const cleaned = hex.replace('#', '');
-  const full = cleaned.length === 3
-    ? cleaned[0]! + cleaned[0]! + cleaned[1]! + cleaned[1]! + cleaned[2]! + cleaned[2]!
-    : cleaned;
+  const cleaned = hex.replace("#", "");
+  const full =
+    cleaned.length === 3
+      ? cleaned[0]! +
+        cleaned[0]! +
+        cleaned[1]! +
+        cleaned[1]! +
+        cleaned[2]! +
+        cleaned[2]!
+      : cleaned;
   const num = parseInt(full, 16);
   return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
 }
@@ -96,13 +117,13 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 function rgbToHex(r: number, g: number, b: number): string {
   const toHex = (n: number) => {
     const h = Math.max(0, Math.min(255, Math.round(n))).toString(16);
-    return h.length === 1 ? '0' + h : h;
+    return h.length === 1 ? "0" + h : h;
   };
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
 function interpolateColor(t: number, scale: string[]): string {
-  if (scale.length === 0) return '#000000';
+  if (scale.length === 0) return "#000000";
   if (scale.length === 1) return scale[0]!;
   const clamped = Math.max(0, Math.min(1, t));
   const segCount = scale.length - 1;
@@ -117,7 +138,7 @@ function interpolateColor(t: number, scale: string[]): string {
   );
 }
 
-const DEFAULT_COLOR_SCALE = ['#9be9a8', '#40c463', '#30a14e', '#216e39'];
+const DEFAULT_COLOR_SCALE = ["#9be9a8", "#40c463", "#30a14e", "#216e39"];
 
 // -- Component ----------------------------------------------------------------
 
@@ -132,7 +153,7 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
     cellGap = 2,
     showMonthLabels = true,
     showDayLabels = true,
-    emptyColor = '#ebedf0',
+    emptyColor = "#ebedf0",
     title,
     colorblindPatterns = false,
   } = props;
@@ -168,7 +189,12 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
     const end = new Date(latest);
     end.setDate(end.getDate() + (6 - end.getDay()));
 
-    return { dateMap: map, startDate: start, endDate: end, maxVal: mx > 0 ? mx : 1 };
+    return {
+      dateMap: map,
+      startDate: start,
+      endDate: end,
+      maxVal: mx > 0 ? mx : 1,
+    };
   }, [data]);
 
   // ---- Layout ---------------------------------------------------------------
@@ -197,39 +223,40 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
 
       const key = formatDate(current);
       const value = dateMap.get(key);
-      const fill = value !== undefined && value > 0
-        ? interpolateColor(value / maxVal, colorScale)
-        : emptyColor;
+      const fill =
+        value !== undefined && value > 0
+          ? interpolateColor(value / maxVal, colorScale)
+          : emptyColor;
 
       const x = offsetX + weekCol * (cellSize + cellGap);
       const y = offsetY + dayOfWeek * (cellSize + cellGap);
 
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `day-${key}`,
           x: String(x),
           y: String(y),
           width: String(cellSize),
           height: String(cellSize),
-          rx: '2',
-          ry: '2',
+          rx: "2",
+          ry: "2",
           fill,
-          'aria-label': `${key}: ${value ?? 0}`,
+          "aria-label": `${key}: ${value ?? 0}`,
         }),
       );
 
       if (colorblindPatterns && value !== undefined && value > 0) {
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `day-pattern-${key}`,
             x: String(x),
             y: String(y),
             width: String(cellSize),
             height: String(cellSize),
-            rx: '2',
-            ry: '2',
+            rx: "2",
+            ry: "2",
             fill: getPatternFill(dayOfWeek),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
@@ -238,8 +265,18 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
     }
 
     return elements;
-  }, [startDate, endDate, dateMap, maxVal, colorScale, emptyColor,
-      cellSize, cellGap, offsetX, offsetY]);
+  }, [
+    startDate,
+    endDate,
+    dateMap,
+    maxVal,
+    colorScale,
+    emptyColor,
+    cellSize,
+    cellGap,
+    offsetX,
+    offsetY,
+  ]);
 
   // ---- Month labels ---------------------------------------------------------
 
@@ -261,15 +298,15 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
         const x = offsetX + weekCol * (cellSize + cellGap);
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `month-${weekCol}`,
               x: String(x),
               y: String(titleHeight + monthLabelHeight - 2),
-              'font-size': '10',
-              'font-family': theme.fontFamily,
-              fill: 'currentColor',
-              opacity: '0.6',
+              "font-size": "10",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
+              opacity: "0.6",
             },
             MONTH_NAMES[month]!,
           ),
@@ -280,8 +317,16 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
     }
 
     return elements;
-  }, [showMonthLabels, startDate, endDate, cellSize, cellGap, offsetX,
-      titleHeight, monthLabelHeight]);
+  }, [
+    showMonthLabels,
+    startDate,
+    endDate,
+    cellSize,
+    cellGap,
+    offsetX,
+    titleHeight,
+    monthLabelHeight,
+  ]);
 
   // ---- Day labels -----------------------------------------------------------
 
@@ -295,17 +340,17 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
       const y = offsetY + d * (cellSize + cellGap) + cellSize / 2;
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `day-label-${d}`,
             x: String(dayLabelWidth),
             y: String(y),
-            'text-anchor': 'end',
-            'dominant-baseline': 'central',
-            'font-size': '10',
-            'font-family': theme.fontFamily,
-            fill: 'currentColor',
-            opacity: '0.6',
+            "text-anchor": "end",
+            "dominant-baseline": "central",
+            "font-size": "10",
+            "font-family": theme.fontFamily,
+            fill: "currentColor",
+            opacity: "0.6",
           },
           DAY_LABELS[d]!,
         ),
@@ -321,16 +366,16 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '18',
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
+          y: "18",
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
         },
         title,
       ),
@@ -341,27 +386,27 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
 
   if (data.length === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Calendar heat map — no data',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Calendar heat map — no data",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
-          opacity: '0.6',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
         },
-        'No data to display.',
+        "No data to display.",
       ),
     );
   }
@@ -374,17 +419,19 @@ export function CalendarHeatMap(props: CalendarHeatMapProps) {
   const cellEls = buildCells();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Calendar heat map',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Calendar heat map",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEls,
     ...monthEls,
     ...dayLabelEls,

@@ -7,8 +7,8 @@
  * recalculates visible range on every scroll event.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useRef, useEffect } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useRef, useEffect } from "specifyjs/hooks";
 
 export interface VirtualScrollProps {
   /** Full array of items */
@@ -24,19 +24,14 @@ export interface VirtualScrollProps {
 }
 
 const containerStyle: Record<string, string> = {
-  overflow: 'auto',
-  position: 'relative',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  overflow: "auto",
+  position: "relative",
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
 };
 
 export function VirtualScroll(props: VirtualScrollProps) {
-  const {
-    items,
-    renderItem,
-    itemHeight,
-    overscan = 5,
-    height,
-  } = props;
+  const { items, renderItem, itemHeight, overscan = 5, height } = props;
 
   const [scrollTop, setScrollTop] = useState(0);
   const containerRef = useRef<HTMLElement | null>(null);
@@ -51,7 +46,10 @@ export function VirtualScroll(props: VirtualScrollProps) {
 
   // Determine range of items to render
   const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
-  const endIndex = Math.min(items.length, Math.floor(scrollTop / itemHeight) + visibleCount + overscan);
+  const endIndex = Math.min(
+    items.length,
+    Math.floor(scrollTop / itemHeight) + visibleCount + overscan,
+  );
 
   const handleScroll = useCallback((e: Event) => {
     const target = e.target as HTMLElement;
@@ -63,32 +61,42 @@ export function VirtualScroll(props: VirtualScrollProps) {
 
   for (let i = startIndex; i < endIndex; i++) {
     visibleItems.push(
-      createElement('div', {
-        key: String(i),
-        style: {
-          position: 'absolute',
-          top: `${i * itemHeight}px`,
-          left: '0',
-          right: '0',
-          height: `${itemHeight}px`,
-          overflow: 'hidden',
+      createElement(
+        "div",
+        {
+          key: String(i),
+          style: {
+            position: "absolute",
+            top: `${i * itemHeight}px`,
+            left: "0",
+            right: "0",
+            height: `${itemHeight}px`,
+            overflow: "hidden",
+          },
         },
-      }, renderItem(items[i], i)),
+        renderItem(items[i], i),
+      ),
     );
   }
 
-  return createElement('div', {
-    ref: containerRef,
-    style: { ...containerStyle, height },
-    onScroll: handleScroll,
-  },
+  return createElement(
+    "div",
+    {
+      ref: containerRef,
+      style: { ...containerStyle, height },
+      onScroll: handleScroll,
+    },
     // Spacer div for correct scrollbar size
-    createElement('div', {
-      style: {
-        height: `${totalHeight}px`,
-        position: 'relative',
-        width: '100%',
+    createElement(
+      "div",
+      {
+        style: {
+          height: `${totalHeight}px`,
+          position: "relative",
+          width: "100%",
+        },
       },
-    }, ...visibleItems),
+      ...visibleItems,
+    ),
   );
 }

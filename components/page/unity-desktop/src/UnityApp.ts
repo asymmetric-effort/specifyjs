@@ -9,13 +9,17 @@
  * Connects onClose/onFocus/onMove/onResize to the WindowManager context.
  */
 
-import { createElement } from 'specifyjs';
-import { useCallback, useMemo, useEffect, useRef } from 'specifyjs/hooks';
-import { DraggableWindow } from '../../../layout/draggable-window/src/index';
-import { useWindowManager } from '../../../layout/window-manager/src/index';
-import { AppContextProvider } from '../../../layout/app-message-bus/src/index';
-import type { WindowManagerContextValue, WindowState, AppMenuBar } from '../../../layout/window-manager/src/index';
-import type { StatusBarProps } from '../../../layout/draggable-window/src/index';
+import { createElement } from "specifyjs";
+import { useCallback, useMemo, useEffect, useRef } from "specifyjs/hooks";
+import { DraggableWindow } from "../../../layout/draggable-window/src/index";
+import { useWindowManager } from "../../../layout/window-manager/src/index";
+import { AppContextProvider } from "../../../layout/app-message-bus/src/index";
+import type {
+  WindowManagerContextValue,
+  WindowState,
+  AppMenuBar,
+} from "../../../layout/window-manager/src/index";
+import type { StatusBarProps } from "../../../layout/draggable-window/src/index";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -124,20 +128,26 @@ export function UnityApp(props: UnityAppProps) {
     windowManager.focusWindow(id);
   }, [windowManager, id]);
 
-  const handleMove = useCallback((position: { x: number; y: number }) => {
-    windowManager.moveWindow(id, position);
-  }, [windowManager, id]);
+  const handleMove = useCallback(
+    (position: { x: number; y: number }) => {
+      windowManager.moveWindow(id, position);
+    },
+    [windowManager, id],
+  );
 
-  const handleResize = useCallback((size: { width: number; height: number }) => {
-    windowManager.resizeWindow(id, size);
-  }, [windowManager, id]);
+  const handleResize = useCallback(
+    (size: { width: number; height: number }) => {
+      windowManager.resizeWindow(id, size);
+    },
+    [windowManager, id],
+  );
 
   const handleMinimize = useCallback(() => {
     windowManager.minimizeWindow(id);
   }, [windowManager, id]);
 
   const handleMaximize = useCallback(() => {
-    if (windowState && windowState.windowState === 'maximized') {
+    if (windowState && windowState.windowState === "maximized") {
       windowManager.restoreWindow(id);
     } else {
       windowManager.maximizeWindow(id);

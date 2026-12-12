@@ -1,12 +1,12 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import { vec3Sub, vec3Cross, vec3Normalize } from '../../../math/src/vec';
-import type { Mat4, Quaternion } from './types';
+import type { Vec3 } from "../../../math/src/vec";
+import { vec3Sub, vec3Cross, vec3Normalize } from "../../../math/src/vec";
+import type { Mat4, Quaternion } from "./types";
 
 /** Projection mode for the camera. */
-export type ProjectionMode = 'perspective' | 'orthographic';
+export type ProjectionMode = "perspective" | "orthographic";
 
 /** Camera for viewing a 3D scene. */
 export class Camera {
@@ -41,7 +41,7 @@ export class Camera {
   }) {
     this.position = options?.position ?? { x: 0, y: 0, z: 0 };
     this.orientation = options?.orientation ?? { x: 0, y: 0, z: 0, w: 1 };
-    this.projectionMode = options?.projectionMode ?? 'perspective';
+    this.projectionMode = options?.projectionMode ?? "perspective";
     this.fov = options?.fov ?? Math.PI / 4;
     this.aspect = options?.aspect ?? 16 / 9;
     this.near = options?.near ?? 0.1;
@@ -107,7 +107,7 @@ export class Camera {
 
   /** Compute the projection matrix based on the current projection mode. */
   getProjectionMatrix(): Mat4 {
-    if (this.projectionMode === 'perspective') {
+    if (this.projectionMode === "perspective") {
       return this.perspectiveMatrix();
     }
     return this.orthographicMatrix();

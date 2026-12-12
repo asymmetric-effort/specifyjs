@@ -1,11 +1,11 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { Color } from './types';
-import { Mesh } from './mesh';
-import { SceneObject } from './scene-object';
-import { createMaterial } from './material';
+import type { Vec3 } from "../../../math/src/vec";
+import type { Color } from "./types";
+import { Mesh } from "./mesh";
+import { SceneObject } from "./scene-object";
+import { createMaterial } from "./material";
 
 /** Configuration for creating a geometry sphere. */
 export interface GeomSphereConfig {

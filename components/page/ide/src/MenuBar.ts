@@ -8,8 +8,8 @@
  * Each dropdown contains action items that fire the `onAction` callback.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useCallback } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -36,56 +36,56 @@ export interface MenuBarProps {
 // ---------------------------------------------------------------------------
 
 const menuBarStyle: Record<string, string> = {
-  height: '28px',
-  backgroundColor: '#3c3c3c',
-  display: 'flex',
-  alignItems: 'center',
-  padding: '0 8px',
-  gap: '2px',
-  flexShrink: '0',
-  position: 'relative',
+  height: "28px",
+  backgroundColor: "#3c3c3c",
+  display: "flex",
+  alignItems: "center",
+  padding: "0 8px",
+  gap: "2px",
+  flexShrink: "0",
+  position: "relative",
 };
 
 const menuItemStyleBase: Record<string, string> = {
-  padding: '3px 8px',
-  fontSize: '12px',
-  color: '#cccccc',
-  cursor: 'pointer',
-  borderRadius: '3px',
-  backgroundColor: 'transparent',
-  border: 'none',
-  position: 'relative',
+  padding: "3px 8px",
+  fontSize: "12px",
+  color: "#cccccc",
+  cursor: "pointer",
+  borderRadius: "3px",
+  backgroundColor: "transparent",
+  border: "none",
+  position: "relative",
 };
 
 const menuItemStyleActive: Record<string, string> = {
   ...menuItemStyleBase,
-  backgroundColor: 'rgba(255,255,255,0.1)',
+  backgroundColor: "rgba(255,255,255,0.1)",
 };
 
 const dropdownStyle: Record<string, string> = {
-  position: 'absolute',
-  top: '100%',
-  left: '0',
-  minWidth: '180px',
-  backgroundColor: '#2d2d2d',
-  border: '1px solid #454545',
-  borderRadius: '4px',
-  boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-  padding: '4px 0',
-  zIndex: '1000',
+  position: "absolute",
+  top: "100%",
+  left: "0",
+  minWidth: "180px",
+  backgroundColor: "#2d2d2d",
+  border: "1px solid #454545",
+  borderRadius: "4px",
+  boxShadow: "0 4px 12px rgba(0,0,0,0.4)",
+  padding: "4px 0",
+  zIndex: "1000",
 };
 
 const dropdownItemStyle: Record<string, string> = {
-  display: 'block',
-  width: '100%',
-  padding: '6px 16px',
-  fontSize: '12px',
-  color: '#cccccc',
-  backgroundColor: 'transparent',
-  border: 'none',
-  textAlign: 'left',
-  cursor: 'pointer',
-  transition: 'background 0.1s',
+  display: "block",
+  width: "100%",
+  padding: "6px 16px",
+  fontSize: "12px",
+  color: "#cccccc",
+  backgroundColor: "transparent",
+  border: "none",
+  textAlign: "left",
+  cursor: "pointer",
+  transition: "background 0.1s",
 };
 
 // ---------------------------------------------------------------------------
@@ -100,13 +100,16 @@ export function MenuBar(props: MenuBarProps) {
   const [activeMenu, setActiveMenu] = useState<number>(-1);
 
   const handleMenuClick = useCallback((index: number) => {
-    setActiveMenu((prev: number) => prev === index ? -1 : index);
+    setActiveMenu((prev: number) => (prev === index ? -1 : index));
   }, []);
 
-  const handleAction = useCallback((action: string) => {
-    props.onAction(action);
-    setActiveMenu(-1);
-  }, [props.onAction]);
+  const handleAction = useCallback(
+    (action: string) => {
+      props.onAction(action);
+      setActiveMenu(-1);
+    },
+    [props.onAction],
+  );
 
   const menuElements = props.menus.map((menu, i) => {
     const children: Array<unknown> = [menu];
@@ -115,15 +118,15 @@ export function MenuBar(props: MenuBarProps) {
     if (isActive && props.menuItems[menu]) {
       children.push(
         createElement(
-          'div',
+          "div",
           {
-            key: 'dropdown',
+            key: "dropdown",
             style: dropdownStyle,
-            className: 'ide__menu-dropdown',
+            className: "ide__menu-dropdown",
           },
           ...props.menuItems[menu].map((item, j) =>
             createElement(
-              'button',
+              "button",
               {
                 key: String(j),
                 style: dropdownItemStyle,
@@ -131,7 +134,7 @@ export function MenuBar(props: MenuBarProps) {
                   e.stopPropagation();
                   handleAction(item.action);
                 },
-                role: 'menuitem',
+                role: "menuitem",
               },
               item.label,
             ),
@@ -141,12 +144,12 @@ export function MenuBar(props: MenuBarProps) {
     }
 
     return createElement(
-      'button',
+      "button",
       {
         key: String(i),
         style: isActive ? menuItemStyleActive : menuItemStyleBase,
-        role: 'menuitem',
-        'aria-label': menu,
+        role: "menuitem",
+        "aria-label": menu,
         onClick: () => handleMenuClick(i),
       },
       ...children,
@@ -154,8 +157,8 @@ export function MenuBar(props: MenuBarProps) {
   });
 
   return createElement(
-    'div',
-    { className: 'ide__menu-bar', style: menuBarStyle, role: 'menubar' },
+    "div",
+    { className: "ide__menu-bar", style: menuBarStyle, role: "menubar" },
     ...menuElements,
   );
 }

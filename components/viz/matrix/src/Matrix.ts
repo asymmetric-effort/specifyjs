@@ -17,9 +17,9 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // -- Props --------------------------------------------------------------------
 
@@ -55,10 +55,16 @@ export interface MatrixProps {
 // -- Color helpers ------------------------------------------------------------
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const cleaned = hex.replace('#', '');
-  const full = cleaned.length === 3
-    ? cleaned[0]! + cleaned[0]! + cleaned[1]! + cleaned[1]! + cleaned[2]! + cleaned[2]!
-    : cleaned;
+  const cleaned = hex.replace("#", "");
+  const full =
+    cleaned.length === 3
+      ? cleaned[0]! +
+        cleaned[0]! +
+        cleaned[1]! +
+        cleaned[1]! +
+        cleaned[2]! +
+        cleaned[2]!
+      : cleaned;
   const num = parseInt(full, 16);
   return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
 }
@@ -66,13 +72,13 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 function rgbToHex(r: number, g: number, b: number): string {
   const toHex = (n: number) => {
     const h = Math.max(0, Math.min(255, Math.round(n))).toString(16);
-    return h.length === 1 ? '0' + h : h;
+    return h.length === 1 ? "0" + h : h;
   };
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
 function interpolateColor(t: number, scale: string[]): string {
-  if (scale.length === 0) return '#000000';
+  if (scale.length === 0) return "#000000";
   if (scale.length === 1) return scale[0]!;
   const clamped = Math.max(0, Math.min(1, t));
   const segCount = scale.length - 1;
@@ -92,13 +98,13 @@ function luminance(hex: string): number {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-const DEFAULT_COLOR_SCALE = ['#f0f9ff', '#3b82f6', '#1e3a8a'];
+const DEFAULT_COLOR_SCALE = ["#f0f9ff", "#3b82f6", "#1e3a8a"];
 
 // -- Component ----------------------------------------------------------------
 
 export function Matrix(props: MatrixProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     data = [],
     labels,
@@ -109,7 +115,7 @@ export function Matrix(props: MatrixProps) {
     colorScale = DEFAULT_COLOR_SCALE,
     showValues = true,
     showDiagonal = true,
-    cellBorderColor = '#e5e7eb',
+    cellBorderColor = "#e5e7eb",
     title,
     padding = 70,
     symmetric = false,
@@ -184,7 +190,8 @@ export function Matrix(props: MatrixProps) {
   const chartWidth = width - labelPadLeft - 20;
   const chartHeight = height - titleOffset - labelPadBottom - 20;
   const cellWidth = effectiveColCount > 0 ? chartWidth / effectiveColCount : 0;
-  const cellHeight = effectiveRowCount > 0 ? chartHeight / effectiveRowCount : 0;
+  const cellHeight =
+    effectiveRowCount > 0 ? chartHeight / effectiveRowCount : 0;
 
   // ---- Cells ----------------------------------------------------------------
 
@@ -203,11 +210,12 @@ export function Matrix(props: MatrixProps) {
 
         // Diagonal highlight
         const isDiagonal = r === c;
-        const strokeColor = isDiagonal && showDiagonal ? 'currentColor' : cellBorderColor;
-        const strokeWidth = isDiagonal && showDiagonal ? '2' : '1';
+        const strokeColor =
+          isDiagonal && showDiagonal ? "currentColor" : cellBorderColor;
+        const strokeWidth = isDiagonal && showDiagonal ? "2" : "1";
 
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `cell-${r}-${c}`,
             x: String(x),
             y: String(y),
@@ -215,34 +223,50 @@ export function Matrix(props: MatrixProps) {
             height: String(cellHeight),
             fill: fillColor,
             stroke: strokeColor,
-            'stroke-width': strokeWidth,
+            "stroke-width": strokeWidth,
           }),
         );
 
         if (isCrisp && cellWidth > 2 && cellHeight > 2) {
           elements.push(
-            createElement('rect', { key: `cell-3d-top-${r}-${c}`, x: String(x), y: String(y), width: String(cellWidth), height: String(cellHeight), fill: 'url(#mx3d-top)', 'pointer-events': 'none' }),
+            createElement("rect", {
+              key: `cell-3d-top-${r}-${c}`,
+              x: String(x),
+              y: String(y),
+              width: String(cellWidth),
+              height: String(cellHeight),
+              fill: "url(#mx3d-top)",
+              "pointer-events": "none",
+            }),
           );
           elements.push(
-            createElement('rect', { key: `cell-3d-left-${r}-${c}`, x: String(x), y: String(y), width: String(cellWidth), height: String(cellHeight), fill: 'url(#mx3d-left)', 'pointer-events': 'none' }),
+            createElement("rect", {
+              key: `cell-3d-left-${r}-${c}`,
+              x: String(x),
+              y: String(y),
+              width: String(cellWidth),
+              height: String(cellHeight),
+              fill: "url(#mx3d-left)",
+              "pointer-events": "none",
+            }),
           );
         }
 
         if (showValues) {
-          const textColor = luminance(fillColor) > 0.5 ? '#111827' : '#ffffff';
+          const textColor = luminance(fillColor) > 0.5 ? "#111827" : "#ffffff";
           const fontSize = Math.min(12, cellWidth * 0.3, cellHeight * 0.35);
           elements.push(
             createElement(
-              'text',
+              "text",
               {
                 key: `val-${r}-${c}`,
                 x: String(x + cellWidth / 2),
                 y: String(y + cellHeight / 2),
-                'text-anchor': 'middle',
-                'dominant-baseline': 'central',
-                'font-size': String(Math.max(8, fontSize)),
-                'font-weight': isDiagonal && showDiagonal ? 'bold' : 'normal',
-                'font-family': theme.fontFamily,
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-size": String(Math.max(8, fontSize)),
+                "font-weight": isDiagonal && showDiagonal ? "bold" : "normal",
+                "font-family": theme.fontFamily,
                 fill: textColor,
               },
               String(Math.round(value * 100) / 100),
@@ -253,9 +277,21 @@ export function Matrix(props: MatrixProps) {
     }
 
     return elements;
-  }, [effectiveData, effectiveRowCount, effectiveColCount, minVal, maxVal,
-      colorScale, cellWidth, cellHeight, labelPadLeft, titleOffset,
-      showValues, showDiagonal, cellBorderColor]);
+  }, [
+    effectiveData,
+    effectiveRowCount,
+    effectiveColCount,
+    minVal,
+    maxVal,
+    colorScale,
+    cellWidth,
+    cellHeight,
+    labelPadLeft,
+    titleOffset,
+    showValues,
+    showDiagonal,
+    cellBorderColor,
+  ]);
 
   // ---- Labels ---------------------------------------------------------------
 
@@ -265,20 +301,21 @@ export function Matrix(props: MatrixProps) {
     // Row labels
     if (effectiveRowLabels) {
       for (let r = 0; r < effectiveRowCount; r++) {
-        const label = r < effectiveRowLabels.length ? effectiveRowLabels[r]! : '';
+        const label =
+          r < effectiveRowLabels.length ? effectiveRowLabels[r]! : "";
         const y = titleOffset + 20 + r * cellHeight + cellHeight / 2;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `row-label-${r}`,
               x: String(labelPadLeft - 8),
               y: String(y),
-              'text-anchor': 'end',
-              'dominant-baseline': 'central',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: 'currentColor',
+              "text-anchor": "end",
+              "dominant-baseline": "central",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
             },
             label,
           ),
@@ -289,20 +326,21 @@ export function Matrix(props: MatrixProps) {
     // Column labels (rotated for better fit)
     if (effectiveColLabels) {
       for (let c = 0; c < effectiveColCount; c++) {
-        const label = c < effectiveColLabels.length ? effectiveColLabels[c]! : '';
+        const label =
+          c < effectiveColLabels.length ? effectiveColLabels[c]! : "";
         const x = labelPadLeft + c * cellWidth + cellWidth / 2;
         const y = titleOffset + 20 + effectiveRowCount * cellHeight + 12;
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `col-label-${c}`,
               x: String(x),
               y: String(y),
-              'text-anchor': 'middle',
-              'font-size': '11',
-              'font-family': theme.fontFamily,
-              fill: 'currentColor',
+              "text-anchor": "middle",
+              "font-size": "11",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
             },
             label,
           ),
@@ -311,8 +349,16 @@ export function Matrix(props: MatrixProps) {
     }
 
     return elements;
-  }, [effectiveRowLabels, effectiveColLabels, effectiveRowCount, effectiveColCount,
-      cellWidth, cellHeight, labelPadLeft, titleOffset]);
+  }, [
+    effectiveRowLabels,
+    effectiveColLabels,
+    effectiveRowCount,
+    effectiveColCount,
+    cellWidth,
+    cellHeight,
+    labelPadLeft,
+    titleOffset,
+  ]);
 
   // ---- Title ----------------------------------------------------------------
 
@@ -320,16 +366,16 @@ export function Matrix(props: MatrixProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '22',
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
+          y: "22",
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
         },
         title,
       ),
@@ -340,27 +386,27 @@ export function Matrix(props: MatrixProps) {
 
   if (effectiveRowCount === 0 || effectiveColCount === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Matrix — no data',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Matrix — no data",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
-          opacity: '0.6',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
         },
-        'No data to display.',
+        "No data to display.",
       ),
     );
   }
@@ -372,38 +418,96 @@ export function Matrix(props: MatrixProps) {
   const labelEls = buildLabels();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Matrix visualization',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Matrix visualization",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(isCrisp ? [createElement('defs', { key: 'mx3d-defs' },
-      createElement('linearGradient', {
-        key: 'mx3d-top', id: 'mx3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
-      ),
-      createElement('linearGradient', {
-        key: 'mx3d-left', id: 'mx3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
-      ),
-    )] : []),
+    ...(isCrisp
+      ? [
+          createElement(
+            "defs",
+            { key: "mx3d-defs" },
+            createElement(
+              "linearGradient",
+              {
+                key: "mx3d-top",
+                id: "mx3d-top",
+                x1: "0",
+                y1: "0",
+                x2: "0",
+                y2: "1",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.25",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "8%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.08",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "92%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.12",
+              }),
+            ),
+            createElement(
+              "linearGradient",
+              {
+                key: "mx3d-left",
+                id: "mx3d-left",
+                x1: "0",
+                y1: "0",
+                x2: "1",
+                y2: "0",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.2",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "6%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.05",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "94%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.08",
+              }),
+            ),
+          ),
+        ]
+      : []),
     ...titleEls,
     ...cellEls,
     ...labelEls,

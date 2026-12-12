@@ -1,14 +1,21 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import { vec3, vec3Sub, vec3Add, vec3Scale, vec3Normalize, vec3Length } from '../../../math/src/vec';
-import type { SceneObject } from './scene-object';
+import type { Vec3 } from "../../../math/src/vec";
+import {
+  vec3,
+  vec3Sub,
+  vec3Add,
+  vec3Scale,
+  vec3Normalize,
+  vec3Length,
+} from "../../../math/src/vec";
+import type { SceneObject } from "./scene-object";
 
 // ── Types ────────────────────────────────────────────────────────────
 
 /** Collision detection method */
-export type ColliderType = 'sphere' | 'aabb';
+export type ColliderType = "sphere" | "aabb";
 
 /** Information about a detected collision */
 export interface CollisionInfo {
@@ -58,8 +65,12 @@ export function computeAABB(obj: SceneObject): AABB {
   const count = obj.mesh.vertexCount;
   const s = obj.scale;
   const p = obj.position;
-  let minX = Infinity, minY = Infinity, minZ = Infinity;
-  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    minZ = Infinity;
+  let maxX = -Infinity,
+    maxY = -Infinity,
+    maxZ = -Infinity;
   for (let i = 0; i < count; i++) {
     const x = p.x + verts[i * 3]! * s.x;
     const y = p.y + verts[i * 3 + 1]! * s.y;
@@ -77,12 +88,15 @@ export function computeAABB(obj: SceneObject): AABB {
 // ── Built-in collision tests ─────────────────────────────────────────
 
 /** Test sphere-sphere overlap. Returns CollisionInfo or null. */
-export function sphereSphereTest(a: SceneObject, b: SceneObject): CollisionInfo | null {
+export function sphereSphereTest(
+  a: SceneObject,
+  b: SceneObject,
+): CollisionInfo | null {
   const rA = computeBoundingSphereRadius(a);
   const rB = computeBoundingSphereRadius(b);
   const diff = vec3Sub(b.position, a.position);
   const dist = vec3Length(diff);
-  const overlap = (rA + rB) - dist;
+  const overlap = rA + rB - dist;
   if (overlap <= 0) return null;
   const normal = dist > 0 ? vec3Normalize(diff) : vec3(0, 1, 0);
   const contactPoint = vec3Add(a.position, vec3Scale(normal, rA - overlap / 2));
@@ -95,9 +109,12 @@ export function aabbTest(a: SceneObject, b: SceneObject): CollisionInfo | null {
   const boxB = computeAABB(b);
 
   // Check overlap on all 3 axes
-  const overlapX = Math.min(boxA.max.x, boxB.max.x) - Math.max(boxA.min.x, boxB.min.x);
-  const overlapY = Math.min(boxA.max.y, boxB.max.y) - Math.max(boxA.min.y, boxB.min.y);
-  const overlapZ = Math.min(boxA.max.z, boxB.max.z) - Math.max(boxA.min.z, boxB.min.z);
+  const overlapX =
+    Math.min(boxA.max.x, boxB.max.x) - Math.max(boxA.min.x, boxB.min.x);
+  const overlapY =
+    Math.min(boxA.max.y, boxB.max.y) - Math.max(boxA.min.y, boxB.min.y);
+  const overlapZ =
+    Math.min(boxA.max.z, boxB.max.z) - Math.max(boxA.min.z, boxB.min.z);
 
   if (overlapX <= 0 || overlapY <= 0 || overlapZ <= 0) return null;
 
@@ -134,7 +151,7 @@ export class CollisionManager {
     colliderType?: ColliderType;
     response?: CollisionResponse;
   }) {
-    this.colliderType = options?.colliderType ?? 'sphere';
+    this.colliderType = options?.colliderType ?? "sphere";
     this.response = options?.response ?? (() => {});
   }
 
@@ -161,7 +178,7 @@ export class CollisionManager {
     const collisions: CollisionInfo[] = [];
     this.pairs.clear();
 
-    const testFn = this.colliderType === 'sphere' ? sphereSphereTest : aabbTest;
+    const testFn = this.colliderType === "sphere" ? sphereSphereTest : aabbTest;
 
     // O(n^2) broad phase — fine for small scenes
     for (let i = 0; i < objects.length; i++) {

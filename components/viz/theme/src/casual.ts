@@ -9,29 +9,29 @@
  * no tick marks, standard animation.
  */
 
-import type { VizTheme } from './VizTheme.types';
-import { deepFreeze } from './freeze';
+import type { VizTheme } from "./VizTheme.types";
+import { deepFreeze } from "./freeze";
 
 export const casual: VizTheme = deepFreeze({
-  fontFamily: 'sans-serif',
-  fontFamilyMono: 'monospace',
+  fontFamily: "sans-serif",
+  fontFamilyMono: "monospace",
   fontSize: {
-    axis: '12px',
-    label: '13px',
-    title: '16px',
+    axis: "12px",
+    label: "13px",
+    title: "16px",
   },
   lineWidth: {
     grid: 1,
     axis: 1,
     series: 2,
   },
-  lineCap: 'round',
+  lineCap: "round",
   spacing: {
     padding: { top: 20, right: 20, bottom: 40, left: 50 },
   },
   border: {
-    radius: '8px',
-    width: '1px',
+    radius: "8px",
+    width: "1px",
   },
   axis: {
     showGrid: true,
@@ -48,7 +48,7 @@ export const casual: VizTheme = deepFreeze({
   },
   legend: {
     swatchSize: 12,
-    spacing: '8px',
+    spacing: "8px",
   },
   animation: {
     duration: 300,

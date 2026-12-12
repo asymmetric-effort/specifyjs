@@ -1,11 +1,11 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { Color } from './types';
-import { Mesh } from './mesh';
-import { SceneObject } from './scene-object';
-import { createMaterial } from './material';
+import type { Vec3 } from "../../../math/src/vec";
+import type { Color } from "./types";
+import { Mesh } from "./mesh";
+import { SceneObject } from "./scene-object";
+import { createMaterial } from "./material";
 
 /** A single face of a polyhedron, defined by indices into the vertex array. */
 export interface PolyhedronFace {
@@ -156,13 +156,13 @@ export function cubeGeometry(): PolyhedronGeometry {
   return {
     vertices: [
       { x: -a, y: -a, z: -a }, // 0
-      { x: a, y: -a, z: -a },  // 1
-      { x: a, y: a, z: -a },   // 2
-      { x: -a, y: a, z: -a },  // 3
-      { x: -a, y: -a, z: a },  // 4
-      { x: a, y: -a, z: a },   // 5
-      { x: a, y: a, z: a },    // 6
-      { x: -a, y: a, z: a },   // 7
+      { x: a, y: -a, z: -a }, // 1
+      { x: a, y: a, z: -a }, // 2
+      { x: -a, y: a, z: -a }, // 3
+      { x: -a, y: -a, z: a }, // 4
+      { x: a, y: -a, z: a }, // 5
+      { x: a, y: a, z: a }, // 6
+      { x: -a, y: a, z: a }, // 7
     ],
     faces: [
       { vertices: [0, 3, 2, 1] }, // front (z-)
@@ -180,12 +180,12 @@ export function octahedronGeometry(): PolyhedronGeometry {
   const a = 1;
   return {
     vertices: [
-      { x: a, y: 0, z: 0 },   // 0: +X
-      { x: -a, y: 0, z: 0 },  // 1: -X
-      { x: 0, y: a, z: 0 },   // 2: +Y
-      { x: 0, y: -a, z: 0 },  // 3: -Y
-      { x: 0, y: 0, z: a },   // 4: +Z
-      { x: 0, y: 0, z: -a },  // 5: -Z
+      { x: a, y: 0, z: 0 }, // 0: +X
+      { x: -a, y: 0, z: 0 }, // 1: -X
+      { x: 0, y: a, z: 0 }, // 2: +Y
+      { x: 0, y: -a, z: 0 }, // 3: -Y
+      { x: 0, y: 0, z: a }, // 4: +Z
+      { x: 0, y: 0, z: -a }, // 5: -Z
     ],
     faces: [
       { vertices: [0, 2, 4] },
@@ -207,28 +207,28 @@ export function dodecahedronGeometry(): PolyhedronGeometry {
 
   const vertices: Vec3[] = [
     // Cube vertices
-    { x: 1, y: 1, z: 1 },     // 0
-    { x: 1, y: 1, z: -1 },    // 1
-    { x: 1, y: -1, z: 1 },    // 2
-    { x: 1, y: -1, z: -1 },   // 3
-    { x: -1, y: 1, z: 1 },    // 4
-    { x: -1, y: 1, z: -1 },   // 5
-    { x: -1, y: -1, z: 1 },   // 6
-    { x: -1, y: -1, z: -1 },  // 7
+    { x: 1, y: 1, z: 1 }, // 0
+    { x: 1, y: 1, z: -1 }, // 1
+    { x: 1, y: -1, z: 1 }, // 2
+    { x: 1, y: -1, z: -1 }, // 3
+    { x: -1, y: 1, z: 1 }, // 4
+    { x: -1, y: 1, z: -1 }, // 5
+    { x: -1, y: -1, z: 1 }, // 6
+    { x: -1, y: -1, z: -1 }, // 7
     // XY plane rectangles
-    { x: 0, y: phi, z: invPhi },   // 8
-    { x: 0, y: phi, z: -invPhi },  // 9
-    { x: 0, y: -phi, z: invPhi },  // 10
+    { x: 0, y: phi, z: invPhi }, // 8
+    { x: 0, y: phi, z: -invPhi }, // 9
+    { x: 0, y: -phi, z: invPhi }, // 10
     { x: 0, y: -phi, z: -invPhi }, // 11
     // XZ plane rectangles
-    { x: invPhi, y: 0, z: phi },   // 12
-    { x: -invPhi, y: 0, z: phi },  // 13
-    { x: invPhi, y: 0, z: -phi },  // 14
+    { x: invPhi, y: 0, z: phi }, // 12
+    { x: -invPhi, y: 0, z: phi }, // 13
+    { x: invPhi, y: 0, z: -phi }, // 14
     { x: -invPhi, y: 0, z: -phi }, // 15
     // YZ plane rectangles
-    { x: phi, y: invPhi, z: 0 },   // 16
-    { x: phi, y: -invPhi, z: 0 },  // 17
-    { x: -phi, y: invPhi, z: 0 },  // 18
+    { x: phi, y: invPhi, z: 0 }, // 16
+    { x: phi, y: -invPhi, z: 0 }, // 17
+    { x: -phi, y: invPhi, z: 0 }, // 18
     { x: -phi, y: -invPhi, z: 0 }, // 19
   ];
 

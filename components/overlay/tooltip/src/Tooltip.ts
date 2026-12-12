@@ -5,10 +5,11 @@
  * Tooltip — Lightweight hover tooltip with configurable placement and delay.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useEffect, useRef, useCallback } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useState, useEffect, useRef, useCallback } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
-export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
+export type TooltipPlacement = "top" | "bottom" | "left" | "right";
 
 export interface TooltipProps {
   /** Tooltip text content */
@@ -35,82 +36,82 @@ function computeTooltipPosition(
   const gap = TOOLTIP_GAP;
 
   switch (placement) {
-    case 'top':
+    case "top":
       return {
-        position: 'fixed',
+        position: "fixed",
         left: `${triggerRect.left + triggerRect.width / 2}px`,
         top: `${triggerRect.top - gap}px`,
-        transform: 'translate(-50%, -100%)',
+        transform: "translate(-50%, -100%)",
       };
-    case 'bottom':
+    case "bottom":
       return {
-        position: 'fixed',
+        position: "fixed",
         left: `${triggerRect.left + triggerRect.width / 2}px`,
         top: `${triggerRect.bottom + gap}px`,
-        transform: 'translateX(-50%)',
+        transform: "translateX(-50%)",
       };
-    case 'left':
+    case "left":
       return {
-        position: 'fixed',
+        position: "fixed",
         left: `${triggerRect.left - gap}px`,
         top: `${triggerRect.top + triggerRect.height / 2}px`,
-        transform: 'translate(-100%, -50%)',
+        transform: "translate(-100%, -50%)",
       };
-    case 'right':
+    case "right":
       return {
-        position: 'fixed',
+        position: "fixed",
         left: `${triggerRect.right + gap}px`,
         top: `${triggerRect.top + triggerRect.height / 2}px`,
-        transform: 'translateY(-50%)',
+        transform: "translateY(-50%)",
       };
   }
 }
 
 function getArrowStyle(placement: TooltipPlacement): Record<string, string> {
   const base: Record<string, string> = {
-    position: 'absolute',
-    width: '0',
-    height: '0',
-    borderStyle: 'solid',
+    position: "absolute",
+    width: "0",
+    height: "0",
+    borderStyle: "solid",
   };
   const s = `${ARROW_SIZE}px`;
-  const t = 'transparent';
-  const c = '#1f2937';
+  const t = "transparent";
+  const c = cssVar("text");
 
   switch (placement) {
-    case 'top':
+    case "top":
       return {
         ...base,
         bottom: `-${s}`,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        left: "50%",
+        transform: "translateX(-50%)",
         borderWidth: `${s} ${s} 0 ${s}`,
         borderColor: `${c} ${t} ${t} ${t}`,
       };
-    case 'bottom':
+    case "bottom":
       return {
         ...base,
         top: `-${s}`,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        left: "50%",
+        transform: "translateX(-50%)",
         borderWidth: `0 ${s} ${s} ${s}`,
         borderColor: `${t} ${t} ${c} ${t}`,
       };
-    case 'left':
+    case "left":
       return {
         ...base,
         right: `-${s}`,
-        top: '50%',
-        transform: 'translateY(-50%)',
+        top: "50%",
+        transform: "translateY(-50%)",
         borderWidth: `${s} 0 ${s} ${s}`,
         borderColor: `${t} ${t} ${t} ${c}`,
       };
-    case 'right':
+    case "right":
       return {
         ...base,
         left: `-${s}`,
-        top: '50%',
-        transform: 'translateY(-50%)',
+        top: "50%",
+        transform: "translateY(-50%)",
         borderWidth: `${s} ${s} ${s} 0`,
         borderColor: `${t} ${c} ${t} ${t}`,
       };
@@ -120,9 +121,9 @@ function getArrowStyle(placement: TooltipPlacement): Record<string, string> {
 export function Tooltip(props: TooltipProps) {
   const {
     text,
-    placement = 'top',
+    placement = "top",
     delay = 200,
-    maxWidth = '250px',
+    maxWidth = "250px",
     children,
   } = props;
 
@@ -158,27 +159,27 @@ export function Tooltip(props: TooltipProps) {
   }, []);
 
   const triggerStyle: Record<string, string> = {
-    display: 'inline-block',
+    display: "inline-block",
   };
 
   const tooltipStyle: Record<string, string> = {
     ...(position ?? {}),
-    backgroundColor: '#1f2937',
-    color: '#fff',
-    fontSize: '13px',
-    lineHeight: '1.4',
-    padding: '6px 10px',
-    borderRadius: '6px',
+    backgroundColor: cssVar("text"),
+    color: "#fff",
+    fontSize: "13px",
+    lineHeight: "1.4",
+    padding: "6px 10px",
+    borderRadius: "6px",
     maxWidth,
-    zIndex: '10002',
-    pointerEvents: 'none',
-    whiteSpace: 'normal',
-    wordWrap: 'break-word',
+    zIndex: "10002",
+    pointerEvents: "none",
+    whiteSpace: "normal",
+    wordWrap: "break-word",
   };
 
   const elements: unknown[] = [
     createElement(
-      'div',
+      "div",
       {
         ref: triggerRef,
         style: triggerStyle,
@@ -186,7 +187,7 @@ export function Tooltip(props: TooltipProps) {
         onMouseLeave: hide,
         onFocus: show,
         onBlur: hide,
-        'aria-describedby': visible ? tooltipId : undefined,
+        "aria-describedby": visible ? tooltipId : undefined,
       },
       children,
     ),
@@ -195,13 +196,17 @@ export function Tooltip(props: TooltipProps) {
   if (visible && position) {
     elements.push(
       createElement(
-        'div',
-        { id: tooltipId, style: tooltipStyle, role: 'tooltip' },
+        "div",
+        { id: tooltipId, style: tooltipStyle, role: "tooltip" },
         text,
-        createElement('div', { style: getArrowStyle(placement) }),
+        createElement("div", { style: getArrowStyle(placement) }),
       ),
     );
   }
 
-  return createElement('div', { style: { display: 'inline-block', position: 'relative' } }, ...elements);
+  return createElement(
+    "div",
+    { style: { display: "inline-block", position: "relative" } },
+    ...elements,
+  );
 }

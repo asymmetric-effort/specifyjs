@@ -9,8 +9,9 @@
  * Supports filled, outline, and subtle style variants.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useState } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useMemo, useState } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -23,7 +24,7 @@ export interface AlertAction {
 
 export interface AlertProps {
   /** Alert severity type */
-  type?: 'info' | 'success' | 'warning' | 'error';
+  type?: "info" | "success" | "warning" | "error";
   /** Alert title */
   title?: string;
   /** Alert message (children) */
@@ -37,7 +38,7 @@ export interface AlertProps {
   /** Custom icon text/emoji; auto-selected by type if omitted */
   icon?: string;
   /** Style variant */
-  variant?: 'filled' | 'outline' | 'subtle';
+  variant?: "filled" | "outline" | "subtle";
   /** Optional action button */
   action?: AlertAction;
 }
@@ -56,10 +57,38 @@ interface TypeTheme {
 }
 
 const TYPE_THEMES: Record<string, TypeTheme> = {
-  info: { icon: '\u2139\uFE0F', bg: '#eff6ff', border: '#3b82f6', text: '#1e40af', filledBg: '#3b82f6', filledText: '#ffffff' },
-  success: { icon: '\u2705', bg: '#f0fdf4', border: '#22c55e', text: '#166534', filledBg: '#22c55e', filledText: '#ffffff' },
-  warning: { icon: '\u26A0\uFE0F', bg: '#fffbeb', border: '#f59e0b', text: '#92400e', filledBg: '#f59e0b', filledText: '#ffffff' },
-  error: { icon: '\u274C', bg: '#fef2f2', border: '#ef4444', text: '#991b1b', filledBg: '#ef4444', filledText: '#ffffff' },
+  info: {
+    icon: "\u2139\uFE0F",
+    bg: cssVar("selection"),
+    border: cssVar("primary"),
+    text: "#1e40af",
+    filledBg: cssVar("primary"),
+    filledText: "#ffffff",
+  },
+  success: {
+    icon: "\u2705",
+    bg: "#f0fdf4",
+    border: cssVar("success"),
+    text: "#166534",
+    filledBg: cssVar("success"),
+    filledText: "#ffffff",
+  },
+  warning: {
+    icon: "\u26A0\uFE0F",
+    bg: "#fffbeb",
+    border: cssVar("warning"),
+    text: "#92400e",
+    filledBg: cssVar("warning"),
+    filledText: "#ffffff",
+  },
+  error: {
+    icon: "\u274C",
+    bg: "#fef2f2",
+    border: cssVar("danger"),
+    text: "#991b1b",
+    filledBg: cssVar("danger"),
+    filledText: "#ffffff",
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -68,28 +97,28 @@ const TYPE_THEMES: Record<string, TypeTheme> = {
 
 export function Alert(props: AlertProps) {
   const [visible, setVisible] = useState(true);
-  const type = props.type ?? 'info';
-  const variant = props.variant ?? 'subtle';
+  const type = props.type ?? "info";
+  const variant = props.variant ?? "subtle";
   const theme = TYPE_THEMES[type] ?? TYPE_THEMES.info;
   const icon = props.icon ?? theme.icon;
   const content = props.message ?? props.children;
 
   const containerStyle = useMemo<Record<string, string>>(() => {
     const s: Record<string, string> = {
-      display: 'flex',
-      alignItems: 'flex-start',
-      gap: '12px',
-      padding: '12px 16px',
-      borderRadius: '8px',
-      fontSize: '14px',
-      lineHeight: '1.5',
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "12px",
+      padding: "12px 16px",
+      borderRadius: "8px",
+      fontSize: "14px",
+      lineHeight: "1.5",
     };
 
-    if (variant === 'filled') {
+    if (variant === "filled") {
       s.backgroundColor = theme.filledBg;
       s.color = theme.filledText;
-    } else if (variant === 'outline') {
-      s.backgroundColor = 'transparent';
+    } else if (variant === "outline") {
+      s.backgroundColor = "transparent";
       s.border = `1px solid ${theme.border}`;
       s.color = theme.text;
     } else {
@@ -104,39 +133,46 @@ export function Alert(props: AlertProps) {
   if (!visible) return null;
 
   return createElement(
-    'div',
-    { role: 'alert', style: containerStyle },
+    "div",
+    { role: "alert", style: containerStyle },
     // Icon
-    createElement('span', { style: { flexShrink: '0', fontSize: '16px', lineHeight: '1.5' } }, icon),
+    createElement(
+      "span",
+      { style: { flexShrink: "0", fontSize: "16px", lineHeight: "1.5" } },
+      icon,
+    ),
     // Content area
     createElement(
-      'div',
-      { style: { flex: '1', minWidth: '0' } },
+      "div",
+      { style: { flex: "1", minWidth: "0" } },
       props.title
         ? createElement(
-            'div',
-            { style: { fontWeight: '600', marginBottom: content ? '4px' : '0' } },
+            "div",
+            {
+              style: { fontWeight: "600", marginBottom: content ? "4px" : "0" },
+            },
             props.title,
           )
         : null,
-      content
-        ? createElement('div', null, content)
-        : null,
+      content ? createElement("div", null, content) : null,
       props.action
         ? createElement(
-            'button',
+            "button",
             {
               onclick: props.action.onClick,
               style: {
-                marginTop: '8px',
-                padding: '4px 12px',
-                fontSize: '13px',
-                fontWeight: '500',
-                border: variant === 'filled' ? '1px solid currentColor' : `1px solid ${theme.border}`,
-                borderRadius: '4px',
-                backgroundColor: 'transparent',
-                color: 'inherit',
-                cursor: 'pointer',
+                marginTop: "8px",
+                padding: "4px 12px",
+                fontSize: "13px",
+                fontWeight: "500",
+                border:
+                  variant === "filled"
+                    ? "1px solid currentColor"
+                    : `1px solid ${theme.border}`,
+                borderRadius: "4px",
+                backgroundColor: "transparent",
+                color: "inherit",
+                cursor: "pointer",
               },
             },
             props.action.label,
@@ -146,26 +182,26 @@ export function Alert(props: AlertProps) {
     // Close button
     props.closable
       ? createElement(
-          'button',
+          "button",
           {
-            'aria-label': 'Close',
+            "aria-label": "Close",
             onclick: () => {
               setVisible(false);
               if (props.onClose) props.onClose();
             },
             style: {
-              flexShrink: '0',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: '18px',
-              lineHeight: '1',
-              color: 'inherit',
-              opacity: '0.7',
-              padding: '0',
+              flexShrink: "0",
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              fontSize: "18px",
+              lineHeight: "1",
+              color: "inherit",
+              opacity: "0.7",
+              padding: "0",
             },
           },
-          '\u00D7',
+          "\u00D7",
         )
       : null,
   );

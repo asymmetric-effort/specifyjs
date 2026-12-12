@@ -8,7 +8,7 @@
  * Suitable for testing in isolation.
  */
 
-import type { Vec3 } from '../../../math/src/vec';
+import type { Vec3 } from "../../../math/src/vec";
 
 /** A simulation node. */
 export interface SimNode {
@@ -104,7 +104,7 @@ export function stepSimulation(
       const dist = Math.sqrt(distSq);
 
       // F = repulsion * m1 * m2 / dist^2, along direction vector
-      const force = config.repulsionStrength * mi * mj / distSq;
+      const force = (config.repulsionStrength * mi * mj) / distSq;
       const forceX = (dx / dist) * force;
       const forceY = (dy / dist) * force;
       const forceZ = (dz / dist) * force;
@@ -248,13 +248,19 @@ export function stepSimulation(
           (nj.position as { x: number; y: number; z: number }).y += ny * pushJ;
           (nj.position as { x: number; y: number; z: number }).z += nz * pushJ;
         } else if (!ni.fixed) {
-          (ni.position as { x: number; y: number; z: number }).x -= nx * overlap;
-          (ni.position as { x: number; y: number; z: number }).y -= ny * overlap;
-          (ni.position as { x: number; y: number; z: number }).z -= nz * overlap;
+          (ni.position as { x: number; y: number; z: number }).x -=
+            nx * overlap;
+          (ni.position as { x: number; y: number; z: number }).y -=
+            ny * overlap;
+          (ni.position as { x: number; y: number; z: number }).z -=
+            nz * overlap;
         } else if (!nj.fixed) {
-          (nj.position as { x: number; y: number; z: number }).x += nx * overlap;
-          (nj.position as { x: number; y: number; z: number }).y += ny * overlap;
-          (nj.position as { x: number; y: number; z: number }).z += nz * overlap;
+          (nj.position as { x: number; y: number; z: number }).x +=
+            nx * overlap;
+          (nj.position as { x: number; y: number; z: number }).y +=
+            ny * overlap;
+          (nj.position as { x: number; y: number; z: number }).z +=
+            nz * overlap;
         }
 
         // Elastic collision velocity response
@@ -270,17 +276,23 @@ export function stepSimulation(
         // relVelNormal > 0 means approaching; impulse pushes them apart
         const invMassSum = (ni.fixed ? 0 : 1 / mi) + (nj.fixed ? 0 : 1 / mj);
         if (invMassSum === 0) continue; // both fixed
-        const impulse = (1 + restitution) * relVelNormal / invMassSum;
+        const impulse = ((1 + restitution) * relVelNormal) / invMassSum;
 
         if (!ni.fixed) {
-          (ni.velocity as { x: number; y: number; z: number }).x -= (impulse / mi) * nx;
-          (ni.velocity as { x: number; y: number; z: number }).y -= (impulse / mi) * ny;
-          (ni.velocity as { x: number; y: number; z: number }).z -= (impulse / mi) * nz;
+          (ni.velocity as { x: number; y: number; z: number }).x -=
+            (impulse / mi) * nx;
+          (ni.velocity as { x: number; y: number; z: number }).y -=
+            (impulse / mi) * ny;
+          (ni.velocity as { x: number; y: number; z: number }).z -=
+            (impulse / mi) * nz;
         }
         if (!nj.fixed) {
-          (nj.velocity as { x: number; y: number; z: number }).x += (impulse / mj) * nx;
-          (nj.velocity as { x: number; y: number; z: number }).y += (impulse / mj) * ny;
-          (nj.velocity as { x: number; y: number; z: number }).z += (impulse / mj) * nz;
+          (nj.velocity as { x: number; y: number; z: number }).x +=
+            (impulse / mj) * nx;
+          (nj.velocity as { x: number; y: number; z: number }).y +=
+            (impulse / mj) * ny;
+          (nj.velocity as { x: number; y: number; z: number }).z +=
+            (impulse / mj) * nz;
         }
       }
     }
@@ -292,9 +304,10 @@ export function computeKineticEnergy(nodes: Map<string, SimNode>): number {
   let energy = 0;
   for (const n of nodes.values()) {
     const m = Math.max(n.mass, MIN_MASS);
-    const vSq = n.velocity.x * n.velocity.x
-      + n.velocity.y * n.velocity.y
-      + n.velocity.z * n.velocity.z;
+    const vSq =
+      n.velocity.x * n.velocity.x +
+      n.velocity.y * n.velocity.y +
+      n.velocity.z * n.velocity.z;
     energy += 0.5 * m * vSq;
   }
   return energy;

@@ -15,12 +15,9 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -65,8 +62,16 @@ export interface ThreeDLayersProps {
 // -- Default palette ----------------------------------------------------------
 
 const DEFAULT_PALETTE = [
-  '#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 // -- 3D projection helpers ---------------------------------------------------
@@ -131,7 +136,7 @@ function project3D(
 // -- Color helpers ------------------------------------------------------------
 
 function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
+  const clean = hex.replace("#", "");
   let r: number;
   let g: number;
   let b: number;
@@ -154,7 +159,7 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 function darkenHex(hex: string, factor: number): string {
-  const clean = hex.replace('#', '');
+  const clean = hex.replace("#", "");
   let r: number;
   let g: number;
   let b: number;
@@ -173,10 +178,11 @@ function darkenHex(hex: string, factor: number): string {
   g = isNaN(g) ? 0 : g;
   b = isNaN(b) ? 0 : b;
 
-  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v * factor)));
-  const toHex = (v: number) => clamp(v).toString(16).padStart(2, '0');
+  const clamp = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(v * factor)));
+  const toHex = (v: number) => clamp(v).toString(16).padStart(2, "0");
 
-  return '#' + toHex(r) + toHex(g) + toHex(b);
+  return "#" + toHex(r) + toHex(g) + toHex(b);
 }
 
 // -- Component ----------------------------------------------------------------
@@ -195,7 +201,7 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
     showAxes = true,
     layerSpacing = 2,
     colorScale = DEFAULT_PALETTE,
-    gridColor = '#94a3b8',
+    gridColor = "#94a3b8",
     title,
   } = props;
 
@@ -230,12 +236,14 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
 
   // Compute scale so that the entire scene fits within the viewport
   const sceneScale = useMemo(() => {
-    const totalVerticalExtent = gridInfo.maxHeight +
-      (layers.length - 1) * layerSpacing + gridInfo.maxHeight;
+    const totalVerticalExtent =
+      gridInfo.maxHeight +
+      (layers.length - 1) * layerSpacing +
+      gridInfo.maxHeight;
     const sceneDiagonal = Math.sqrt(
       gridInfo.maxCols * gridInfo.maxCols +
-      gridInfo.maxRows * gridInfo.maxRows +
-      totalVerticalExtent * totalVerticalExtent,
+        gridInfo.maxRows * gridInfo.maxRows +
+        totalVerticalExtent * totalVerticalExtent,
     );
     const viewportMin = Math.min(width, height) * 0.75;
     return sceneDiagonal > 0 ? viewportMin / sceneDiagonal : 1;
@@ -247,7 +255,18 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
   // Helper to project a point using current scene parameters
   const proj = useCallback(
     (x: number, y: number, z: number) =>
-      project3D(x, y, z, rotateX, rotateY, rotateZ, perspective, centerX, centerY, sceneScale),
+      project3D(
+        x,
+        y,
+        z,
+        rotateX,
+        rotateY,
+        rotateZ,
+        perspective,
+        centerX,
+        centerY,
+        sceneScale,
+      ),
     [rotateX, rotateY, rotateZ, perspective, centerX, centerY, sceneScale],
   );
 
@@ -265,56 +284,56 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
     const xStart = proj(-halfCols, -halfRows, 0);
     const xEnd = proj(halfCols, -halfRows, 0);
     elements.push(
-      createElement('line', {
-        key: 'axis-x',
+      createElement("line", {
+        key: "axis-x",
         x1: String(xStart.sx),
         y1: String(xStart.sy),
         x2: String(xEnd.sx),
         y2: String(xEnd.sy),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'axis-x-label',
+          key: "axis-x-label",
           x: String(xEnd.sx + 8),
           y: String(xEnd.sy + 4),
-          'font-size': '11',
-          'font-family': theme.fontFamily,
-          fill: '#374151',
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
         },
-        'X',
+        "X",
       ),
     );
 
     // Y axis (depth)
     const yEnd = proj(-halfCols, halfRows, 0);
     elements.push(
-      createElement('line', {
-        key: 'axis-y',
+      createElement("line", {
+        key: "axis-y",
         x1: String(xStart.sx),
         y1: String(xStart.sy),
         x2: String(yEnd.sx),
         y2: String(yEnd.sy),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'axis-y-label',
+          key: "axis-y-label",
           x: String(yEnd.sx - 12),
           y: String(yEnd.sy + 4),
-          'font-size': '11',
-          'font-family': theme.fontFamily,
-          fill: '#374151',
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
         },
-        'Y',
+        "Y",
       ),
     );
 
@@ -322,28 +341,28 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
     const totalZ = gridInfo.maxHeight + (layers.length - 1) * layerSpacing;
     const zEnd = proj(-halfCols, -halfRows, totalZ);
     elements.push(
-      createElement('line', {
-        key: 'axis-z',
+      createElement("line", {
+        key: "axis-z",
         x1: String(xStart.sx),
         y1: String(xStart.sy),
         x2: String(zEnd.sx),
         y2: String(zEnd.sy),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'axis-z-label',
+          key: "axis-z-label",
           x: String(zEnd.sx - 4),
           y: String(zEnd.sy - 8),
-          'font-size': '11',
-          'font-family': theme.fontFamily,
-          fill: '#374151',
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
         },
-        'Z',
+        "Z",
       ),
     );
 
@@ -385,9 +404,9 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
         for (let c = 0; c < cols - 1; c++) {
           // Four corners of the quad
           const x0 = c - halfCols;
-          const x1 = (c + 1) - halfCols;
+          const x1 = c + 1 - halfCols;
           const y0 = r - halfRows;
-          const y1 = (r + 1) - halfRows;
+          const y1 = r + 1 - halfRows;
 
           const z00 = (row0[c] ?? 0) + zOffset;
           const z10 = (row0[c + 1] ?? 0) + zOffset;
@@ -401,14 +420,13 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
 
           const avgDepth = (p00.depth + p10.depth + p01.depth + p11.depth) / 4;
 
-          const pointsStr =
-            `${p00.sx},${p00.sy} ${p10.sx},${p10.sy} ${p11.sx},${p11.sy} ${p01.sx},${p01.sy}`;
+          const pointsStr = `${p00.sx},${p00.sy} ${p10.sx},${p10.sy} ${p11.sx},${p11.sy} ${p01.sx},${p01.sy}`;
 
           polygons.push({
             points: pointsStr,
             fill: hexToRgba(layerColor, layerOpacity),
             stroke: darkenHex(layerColor, 0.7),
-            strokeWidth: '0.5',
+            strokeWidth: "0.5",
             depth: avgDepth,
             key: `quad-${li}-${r}-${c}`,
           });
@@ -427,14 +445,13 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
 
             // Render as a small diamond
             const sz = 3;
-            const diamondPoints =
-              `${p.sx},${p.sy - sz} ${p.sx + sz},${p.sy} ${p.sx},${p.sy + sz} ${p.sx - sz},${p.sy}`;
+            const diamondPoints = `${p.sx},${p.sy - sz} ${p.sx + sz},${p.sy} ${p.sx},${p.sy + sz} ${p.sx - sz},${p.sy}`;
 
             polygons.push({
               points: diamondPoints,
               fill: hexToRgba(layerColor, layerOpacity),
               stroke: darkenHex(layerColor, 0.7),
-              strokeWidth: '0.5',
+              strokeWidth: "0.5",
               depth: p.depth,
               key: `point-${li}-${r}-${c}`,
             });
@@ -449,13 +466,13 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
     for (let i = 0; i < polygons.length; i++) {
       const poly = polygons[i]!;
       elements.push(
-        createElement('polygon', {
+        createElement("polygon", {
           key: poly.key,
           points: poly.points,
           fill: poly.fill,
           stroke: poly.stroke,
-          'stroke-width': poly.strokeWidth,
-          'stroke-linejoin': 'round',
+          "stroke-width": poly.strokeWidth,
+          "stroke-linejoin": "round",
         }),
       );
     }
@@ -477,16 +494,16 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
       const start = proj(-halfCols, y, 0);
       const end = proj(halfCols, y, 0);
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `base-h-${r}`,
           x1: String(start.sx),
           y1: String(start.sy),
           x2: String(end.sx),
           y2: String(end.sy),
           stroke: gridColor,
-          'stroke-width': String(theme.lineWidth.grid),
-          'stroke-dasharray': '2 2',
-          opacity: '0.5',
+          "stroke-width": String(theme.lineWidth.grid),
+          "stroke-dasharray": "2 2",
+          opacity: "0.5",
         }),
       );
     }
@@ -497,16 +514,16 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
       const start = proj(x, -halfRows, 0);
       const end = proj(x, halfRows, 0);
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `base-v-${c}`,
           x1: String(start.sx),
           y1: String(start.sy),
           x2: String(end.sx),
           y2: String(end.sy),
           stroke: gridColor,
-          'stroke-width': String(theme.lineWidth.grid),
-          'stroke-dasharray': '2 2',
-          opacity: '0.5',
+          "stroke-width": String(theme.lineWidth.grid),
+          "stroke-dasharray": "2 2",
+          opacity: "0.5",
         }),
       );
     }
@@ -533,7 +550,7 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
       for (let r = 0; r < layer.data.length; r++) {
         const row = layer.data[r]!;
         for (let c = 0; c < row.length; c++) {
-          sumZ += (row[c] ?? 0);
+          sumZ += row[c] ?? 0;
           count++;
         }
       }
@@ -545,14 +562,14 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
 
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `layer-label-${li}`,
             x: String(labelPos.sx + 8),
             y: String(labelPos.sy + 4),
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            'font-weight': 'bold',
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            "font-weight": "bold",
             fill: layerColor,
           },
           layer.label,
@@ -569,16 +586,16 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(24),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -594,34 +611,35 @@ export function ThreeDLayers(props: ThreeDLayersProps) {
   const labelEls = buildLabels();
 
   // Handle empty layers
-  const emptyMessage = layers.length === 0
-    ? [
-        createElement(
-          'text',
-          {
-            key: 'empty-msg',
-            x: String(width / 2),
-            y: String(height / 2),
-            'text-anchor': 'middle',
-            'font-size': '14',
-            'font-family': theme.fontFamily,
-            fill: '#9ca3af',
-          },
-          'No layer data',
-        ),
-      ]
-    : [];
+  const emptyMessage =
+    layers.length === 0
+      ? [
+          createElement(
+            "text",
+            {
+              key: "empty-msg",
+              x: String(width / 2),
+              y: String(height / 2),
+              "text-anchor": "middle",
+              "font-size": "14",
+              "font-family": theme.fontFamily,
+              fill: "#9ca3af",
+            },
+            "No layer data",
+          ),
+        ]
+      : [];
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? '3D layer visualization',
-      style: { fontFamily: theme.fontFamily, maxWidth: '100%' },
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "3D layer visualization",
+      style: { fontFamily: theme.fontFamily, maxWidth: "100%" },
     },
     ...titleEl,
     ...emptyMessage,

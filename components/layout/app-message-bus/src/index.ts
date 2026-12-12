@@ -7,7 +7,7 @@ export {
   useChannel,
   AppContextProvider,
   useAppId,
-} from './MessageBus';
+} from "./MessageBus";
 
 export type {
   AppMessage,
@@ -15,4 +15,4 @@ export type {
   MessageBusProviderProps,
   AppContextValue,
   AppContextProviderProps,
-} from './MessageBus';
+} from "./MessageBus";

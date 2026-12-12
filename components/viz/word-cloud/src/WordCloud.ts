@@ -19,9 +19,9 @@
  * deterministic for the same input.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -53,7 +53,7 @@ export interface WordCloudProps {
   /** Padding between words in px (default: 4) */
   padding?: number;
   /** Spiral type for placement (default: 'archimedean') */
-  spiral?: 'archimedean' | 'rectangular';
+  spiral?: "archimedean" | "rectangular";
   /** Chart title */
   title?: string;
 }
@@ -61,8 +61,16 @@ export interface WordCloudProps {
 // -- Defaults -----------------------------------------------------------------
 
 const DEFAULT_COLORS = [
-  '#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 const DEFAULT_ROTATIONS = [0, -45, 45, 90];
@@ -100,12 +108,22 @@ function estimateBBox(
 
 /** Check whether two bounding boxes overlap. */
 function bboxOverlap(a: BBox, b: BBox): boolean {
-  return !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
+  return !(
+    a.x + a.w < b.x ||
+    b.x + b.w < a.x ||
+    a.y + a.h < b.y ||
+    b.y + b.h < a.y
+  );
 }
 
 /** Check whether a bbox is within the canvas. */
 function bboxInBounds(box: BBox, width: number, height: number): boolean {
-  return box.x >= 0 && box.y >= 0 && box.x + box.w <= width && box.y + box.h <= height;
+  return (
+    box.x >= 0 &&
+    box.y >= 0 &&
+    box.x + box.w <= width &&
+    box.y + box.h <= height
+  );
 }
 
 /**
@@ -133,7 +151,7 @@ export function WordCloud(props: WordCloudProps) {
     colors = DEFAULT_COLORS,
     rotations = DEFAULT_ROTATIONS,
     padding = 4,
-    spiral = 'archimedean',
+    spiral = "archimedean",
     title,
   } = props;
 
@@ -182,13 +200,13 @@ export function WordCloud(props: WordCloudProps) {
 
       // Spiral outward to find a non-overlapping position
       const maxSteps = 500;
-      const spiralStep = spiral === 'archimedean' ? 4 : 5;
+      const spiralStep = spiral === "archimedean" ? 4 : 5;
 
       for (let step = 0; step < maxSteps; step++) {
         let dx: number;
         let dy: number;
 
-        if (spiral === 'archimedean') {
+        if (spiral === "archimedean") {
           const angle = step * 0.1;
           const r = spiralStep * angle;
           dx = r * Math.cos(angle);
@@ -199,10 +217,22 @@ export function WordCloud(props: WordCloudProps) {
           const dir = step % 4;
           const progress = (step % 4 === 0 ? 0 : step) * spiralStep;
           switch (dir) {
-            case 0: dx = side * spiralStep * 4; dy = progress; break;
-            case 1: dx = -progress; dy = side * spiralStep * 4; break;
-            case 2: dx = -side * spiralStep * 4; dy = -progress; break;
-            default: dx = progress; dy = -side * spiralStep * 4; break;
+            case 0:
+              dx = side * spiralStep * 4;
+              dy = progress;
+              break;
+            case 1:
+              dx = -progress;
+              dy = side * spiralStep * 4;
+              break;
+            case 2:
+              dx = -side * spiralStep * 4;
+              dy = -progress;
+              break;
+            default:
+              dx = progress;
+              dy = -side * spiralStep * 4;
+              break;
           }
         }
 
@@ -248,33 +278,43 @@ export function WordCloud(props: WordCloudProps) {
     }
 
     return placed;
-  }, [words, width, height, minFontSize, maxFontSize, colors, rotations, padding, spiral]);
+  }, [
+    words,
+    width,
+    height,
+    minFontSize,
+    maxFontSize,
+    colors,
+    rotations,
+    padding,
+    spiral,
+  ]);
 
   // ---- Empty state ----------------------------------------------------------
 
   if (words.length === 0 || placements.length === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Word cloud — no data',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Word cloud — no data",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': fontFamily,
-          fill: 'currentColor',
-          opacity: '0.6',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
         },
-        'No words to display.',
+        "No words to display.",
       ),
     );
   }
@@ -286,16 +326,16 @@ export function WordCloud(props: WordCloudProps) {
   if (title) {
     wordElements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '24',
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': fontFamily,
-          fill: 'currentColor',
+          y: "24",
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": fontFamily,
+          fill: "currentColor",
         },
         title,
       ),
@@ -304,22 +344,23 @@ export function WordCloud(props: WordCloudProps) {
 
   for (let i = 0; i < placements.length; i++) {
     const p = placements[i]!;
-    const transform = p.rotation !== 0
-      ? `translate(${p.x},${p.y}) rotate(${p.rotation})`
-      : `translate(${p.x},${p.y})`;
+    const transform =
+      p.rotation !== 0
+        ? `translate(${p.x},${p.y}) rotate(${p.rotation})`
+        : `translate(${p.x},${p.y})`;
 
     wordElements.push(
       createElement(
-        'text',
+        "text",
         {
           key: `word-${i}`,
           transform,
-          'text-anchor': 'middle',
-          'dominant-baseline': 'central',
-          'font-size': String(p.fontSize),
-          'font-family': fontFamily,
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          "font-size": String(p.fontSize),
+          "font-family": fontFamily,
           fill: p.color,
-          'aria-label': p.text,
+          "aria-label": p.text,
         },
         p.text,
       ),
@@ -327,14 +368,14 @@ export function WordCloud(props: WordCloudProps) {
   }
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Word cloud',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Word cloud",
       style: { fontFamily },
     },
     ...wordElements,

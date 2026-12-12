@@ -9,11 +9,19 @@
  * The drag preview is rendered as a positioned overlay above all windows.
  */
 
-import { createElement } from 'specifyjs';
-import { createContext } from 'specifyjs';
-import { useState, useCallback, useMemo, useContext, useEffect, useRef } from 'specifyjs/hooks';
-import type { SpecNode } from 'specifyjs';
-import { useAppId } from '../../app-message-bus/src/index';
+import { createElement } from "specifyjs";
+import { createContext } from "specifyjs";
+import {
+  useState,
+  useCallback,
+  useMemo,
+  useContext,
+  useEffect,
+  useRef,
+} from "specifyjs/hooks";
+import type { SpecNode } from "specifyjs";
+import { useAppId } from "../../app-message-bus/src/index";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -78,7 +86,10 @@ const DragDropContext = createContext<DragDropContextValue>({
 
 export function DragDropProvider(props: DragDropProviderProps): SpecNode {
   const [currentDrag, setCurrentDrag] = useState<DragPayload | null>(null);
-  const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [mousePos, setMousePos] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
   const dropZonesRef = useRef<Map<string, DropZone>>(new Map());
   const activeZoneRef = useRef<string | null>(null);
 
@@ -90,7 +101,7 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
       setCurrentDrag(payload);
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as DragDropContextValue['startDrag'];
+  ) as DragDropContextValue["startDrag"];
 
   const cancelDrag = useCallback(
     ((..._args: unknown[]) => {
@@ -105,7 +116,7 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
       setCurrentDrag(null);
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as DragDropContextValue['cancelDrag'];
+  ) as DragDropContextValue["cancelDrag"];
 
   const registerDropZone = useCallback(
     ((...args: unknown[]) => {
@@ -123,7 +134,7 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
       };
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as DragDropContextValue['registerDropZone'];
+  ) as DragDropContextValue["registerDropZone"];
 
   // Handle mousemove and mouseup during drag
   useEffect(() => {
@@ -184,19 +195,19 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
 
     const handleKeyDown = (e: Event) => {
       const ke = e as KeyboardEvent;
-      if (ke.key === 'Escape') {
+      if (ke.key === "Escape") {
         cancelDrag();
       }
     };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isDragging, currentDrag, cancelDrag]);
 
@@ -213,26 +224,29 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
 
   // Render drag preview overlay when dragging
   const previewEl = isDragging
-    ? createElement('div', {
-        className: 'drag-drop-preview',
-        style: {
-          position: 'fixed',
-          left: `${mousePos.x + 12}px`,
-          top: `${mousePos.y + 12}px`,
-          pointerEvents: 'none',
-          zIndex: '10000',
-          opacity: '0.8',
-          padding: '6px 10px',
-          backgroundColor: 'rgba(50, 50, 50, 0.9)',
-          color: '#ffffff',
-          borderRadius: '4px',
-          fontSize: '12px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-          whiteSpace: 'nowrap',
+    ? createElement(
+        "div",
+        {
+          className: "drag-drop-preview",
+          style: {
+            position: "fixed",
+            left: `${mousePos.x + 12}px`,
+            top: `${mousePos.y + 12}px`,
+            pointerEvents: "none",
+            zIndex: "10000",
+            opacity: "0.8",
+            padding: "6px 10px",
+            backgroundColor: "rgba(50, 50, 50, 0.9)",
+            color: "#ffffff",
+            borderRadius: "4px",
+            fontSize: "12px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+            whiteSpace: "nowrap",
+          },
         },
-      }, currentDrag && currentDrag.preview
-        ? String(currentDrag.preview)
-        : `Dragging ${currentDrag ? currentDrag.type : ''}`,
+        currentDrag && currentDrag.preview
+          ? String(currentDrag.preview)
+          : `Dragging ${currentDrag ? currentDrag.type : ""}`,
       )
     : null;
 
@@ -259,7 +273,10 @@ export function useDragDrop(): DragDropContextValue {
  * Make an element draggable with a typed payload.
  * Returns event handlers and state to attach to the draggable element.
  */
-export function useDraggable<T>(type: string, data: T): {
+export function useDraggable<T>(
+  type: string,
+  data: T,
+): {
   onMouseDown: (e: Event) => void;
   isDragging: boolean;
 } {
@@ -275,13 +292,14 @@ export function useDraggable<T>(type: string, data: T): {
       ctx.startDrag({
         type,
         data: dataRef.current,
-        sourceAppId: appId || '',
+        sourceAppId: appId || "",
       });
     },
     [ctx, type, appId],
   );
 
-  const isDragging = ctx.isDragging && ctx.currentDrag !== null && ctx.currentDrag.type === type;
+  const isDragging =
+    ctx.isDragging && ctx.currentDrag !== null && ctx.currentDrag.type === type;
 
   return useMemo(
     () => ({ onMouseDown, isDragging }),
@@ -300,7 +318,9 @@ export function useDropZone(config: DropZone & { zoneId?: string }): {
 } {
   const ctx = useDragDrop();
   const [isOver, setIsOver] = useState(false);
-  const zoneIdRef = useRef(config.zoneId || `zone-${Math.random().toString(36).slice(2, 10)}`);
+  const zoneIdRef = useRef(
+    config.zoneId || `zone-${Math.random().toString(36).slice(2, 10)}`,
+  );
   const configRef = useRef(config);
   configRef.current = config;
 
@@ -309,7 +329,8 @@ export function useDropZone(config: DropZone & { zoneId?: string }): {
       acceptTypes: configRef.current.acceptTypes,
       onDragEnter: (payload: DragPayload) => {
         setIsOver(true);
-        if (configRef.current.onDragEnter) configRef.current.onDragEnter(payload);
+        if (configRef.current.onDragEnter)
+          configRef.current.onDragEnter(payload);
       },
       onDragLeave: () => {
         setIsOver(false);
@@ -323,7 +344,8 @@ export function useDropZone(config: DropZone & { zoneId?: string }): {
     return cleanup;
   }, [ctx]);
 
-  const canDrop = ctx.isDragging &&
+  const canDrop =
+    ctx.isDragging &&
     ctx.currentDrag !== null &&
     config.acceptTypes.indexOf(ctx.currentDrag.type) !== -1;
 

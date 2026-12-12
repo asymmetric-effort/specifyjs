@@ -9,10 +9,17 @@
  * app can identify itself as the sender.
  */
 
-import { createElement } from 'specifyjs';
-import { createContext } from 'specifyjs';
-import { useState, useCallback, useMemo, useContext, useEffect, useRef } from 'specifyjs/hooks';
-import type { SpecNode } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { createContext } from "specifyjs";
+import {
+  useState,
+  useCallback,
+  useMemo,
+  useContext,
+  useEffect,
+  useRef,
+} from "specifyjs/hooks";
+import type { SpecNode } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -36,7 +43,10 @@ export interface MessageBusContextValue {
   publish<T>(channel: string, payload: T, to?: string): void;
 
   /** Subscribe to a channel. Returns unsubscribe function. */
-  subscribe<T>(channel: string, handler: (message: AppMessage<T>) => void): () => void;
+  subscribe<T>(
+    channel: string,
+    handler: (message: AppMessage<T>) => void,
+  ): () => void;
 
   /** Subscribe to all messages (for debugging/logging) */
   subscribeAll(handler: (message: AppMessage) => void): () => void;
@@ -56,7 +66,7 @@ export interface AppContextValue {
 
 /* v8 ignore start -- default context value, only used without Provider */
 const AppContext = createContext<AppContextValue>({
-  appId: '',
+  appId: "",
 });
 /* v8 ignore stop */
 
@@ -122,7 +132,7 @@ export function MessageBusProvider(props: MessageBusProviderProps): SpecNode {
       // we need a way to know who's calling. We use a ref-based approach:
       // the actual publish call is wrapped by useMessageBus() which injects from.
       // Here in the raw context, we accept from as part of a hidden 4th arg.
-      const from = args[3] as string || '';
+      const from = (args[3] as string) || "";
 
       const message: AppMessage = {
         channel,
@@ -154,13 +164,13 @@ export function MessageBusProvider(props: MessageBusProviderProps): SpecNode {
       }
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as MessageBusContextValue['publish'];
+  ) as MessageBusContextValue["publish"];
 
   const subscribe = useCallback(
     ((...args: unknown[]) => {
       const channel = args[0] as string;
       const handler = args[1] as (message: AppMessage) => void;
-      const appId = args[2] as string || '';
+      const appId = (args[2] as string) || "";
 
       const sub: ChannelSubscription = { channel, handler, appId };
       channelSubsRef.current = [...channelSubsRef.current, sub];
@@ -172,7 +182,7 @@ export function MessageBusProvider(props: MessageBusProviderProps): SpecNode {
       };
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as MessageBusContextValue['subscribe'];
+  ) as MessageBusContextValue["subscribe"];
 
   const subscribeAll = useCallback(
     ((...args: unknown[]) => {
@@ -188,7 +198,7 @@ export function MessageBusProvider(props: MessageBusProviderProps): SpecNode {
       };
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as MessageBusContextValue['subscribeAll'];
+  ) as MessageBusContextValue["subscribeAll"];
 
   const value: MessageBusContextValue = useMemo(
     () => ({ publish, subscribe, subscribeAll }),
@@ -220,7 +230,7 @@ export function useMessageBus(): MessageBusContextValue {
       (ctx.publish as (...a: unknown[]) => void)(channel, payload, to, appId);
     }) as (...args: unknown[]) => unknown,
     [ctx.publish, appId],
-  ) as MessageBusContextValue['publish'];
+  ) as MessageBusContextValue["publish"];
 
   // Wrap subscribe to inject subscriber appId
   const subscribe = useCallback(
@@ -228,10 +238,14 @@ export function useMessageBus(): MessageBusContextValue {
       const channel = args[0] as string;
       const handler = args[1] as (message: AppMessage) => void;
       // Call raw subscribe with hidden 3rd arg for subscriber ID
-      return (ctx.subscribe as (...a: unknown[]) => () => void)(channel, handler, appId);
+      return (ctx.subscribe as (...a: unknown[]) => () => void)(
+        channel,
+        handler,
+        appId,
+      );
     }) as (...args: unknown[]) => unknown,
     [ctx.subscribe, appId],
-  ) as MessageBusContextValue['subscribe'];
+  ) as MessageBusContextValue["subscribe"];
 
   return useMemo(
     () => ({ publish, subscribe, subscribeAll: ctx.subscribeAll }),

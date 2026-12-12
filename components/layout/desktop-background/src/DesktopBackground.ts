@@ -7,10 +7,11 @@
  * that only fire on direct background clicks (not bubbled from children).
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useMemo } from 'specifyjs/hooks';
-import { ContextMenu } from '../../../overlay/context-menu/src/index';
-import type { ContextMenuItem } from '../../../overlay/context-menu/src/index';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useMemo } from "specifyjs/hooks";
+import { ContextMenu } from "../../../overlay/context-menu/src/index";
+import type { ContextMenuItem } from "../../../overlay/context-menu/src/index";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -40,7 +41,7 @@ export interface DesktopBackgroundProps {
 
   /** Overflow behavior for the background container. Default: 'visible'.
    *  Use 'hidden' to clip children at the container bounds. */
-  overflow?: 'hidden' | 'visible' | 'auto';
+  overflow?: "hidden" | "visible" | "auto";
 
   /** Content rendered on top of the background. */
   children?: unknown;
@@ -50,7 +51,7 @@ export interface DesktopBackgroundProps {
 // Constants
 // ---------------------------------------------------------------------------
 
-const DEFAULT_BG_COLOR = '#2c001e';
+const DEFAULT_BG_COLOR = "#2c001e";
 
 // ---------------------------------------------------------------------------
 // Component
@@ -65,7 +66,7 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
     contextMenuItems,
     onClick,
     onDoubleClick,
-    overflow = 'visible',
+    overflow = "visible",
     children,
   } = props;
 
@@ -73,19 +74,25 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
   // Event handlers -- only fire when clicking the background itself
   // -----------------------------------------------------------------------
 
-  const handleClick = useCallback((e: Event) => {
-    const me = e as MouseEvent;
-    if (me.target === me.currentTarget && onClick) {
-      onClick();
-    }
-  }, [onClick]);
+  const handleClick = useCallback(
+    (e: Event) => {
+      const me = e as MouseEvent;
+      if (me.target === me.currentTarget && onClick) {
+        onClick();
+      }
+    },
+    [onClick],
+  );
 
-  const handleDoubleClick = useCallback((e: Event) => {
-    const me = e as MouseEvent;
-    if (me.target === me.currentTarget && onDoubleClick) {
-      onDoubleClick();
-    }
-  }, [onDoubleClick]);
+  const handleDoubleClick = useCallback(
+    (e: Event) => {
+      const me = e as MouseEvent;
+      if (me.target === me.currentTarget && onDoubleClick) {
+        onDoubleClick();
+      }
+    },
+    [onDoubleClick],
+  );
 
   // -----------------------------------------------------------------------
   // Styles
@@ -93,13 +100,13 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
 
   const containerStyle = useMemo<Record<string, string>>(() => {
     const s: Record<string, string> = {
-      position: 'relative',
-      width: '100%',
-      height: '100%',
+      position: "relative",
+      width: "100%",
+      height: "100%",
       overflow,
-      cursor: 'default',
-      margin: '0',
-      padding: '0',
+      cursor: "default",
+      margin: "0",
+      padding: "0",
     };
 
     // Layer 1: background color
@@ -113,37 +120,42 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
     // Layer 3: image (only when opacity is 1 and no separate overlay needed)
     if (backgroundImage && backgroundImageOpacity >= 1) {
       s.backgroundImage = `url(${backgroundImage})`;
-      s.backgroundSize = 'cover';
-      s.backgroundPosition = 'center';
+      s.backgroundSize = "cover";
+      s.backgroundPosition = "center";
     }
 
     return s;
-  }, [backgroundColor, backgroundGradient, backgroundImage, backgroundImageOpacity]);
+  }, [
+    backgroundColor,
+    backgroundGradient,
+    backgroundImage,
+    backgroundImageOpacity,
+  ]);
 
   // Image overlay style (when opacity < 1)
   const imageOverlayStyle = useMemo<Record<string, string> | null>(() => {
     if (!backgroundImage || backgroundImageOpacity >= 1) return null;
     return {
-      position: 'absolute',
-      top: '0',
-      left: '0',
-      width: '100%',
-      height: '100%',
+      position: "absolute",
+      top: "0",
+      left: "0",
+      width: "100%",
+      height: "100%",
       backgroundImage: `url(${backgroundImage})`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
+      backgroundSize: "cover",
+      backgroundPosition: "center",
       opacity: String(backgroundImageOpacity),
-      pointerEvents: 'none',
-      zIndex: '0',
+      pointerEvents: "none",
+      zIndex: "0",
     };
   }, [backgroundImage, backgroundImageOpacity]);
 
   // Children wrapper style (above the image overlay)
   const childrenWrapperStyle: Record<string, string> = {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-    zIndex: '1',
+    position: "relative",
+    width: "100%",
+    height: "100%",
+    zIndex: "1",
   };
 
   // -----------------------------------------------------------------------
@@ -155,10 +167,10 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
   // Image overlay (when opacity < 1)
   if (imageOverlayStyle) {
     bgChildren.push(
-      createElement('div', {
-        className: 'desktop-background__image-overlay',
+      createElement("div", {
+        className: "desktop-background__image-overlay",
         style: imageOverlayStyle,
-        'aria-hidden': 'true',
+        "aria-hidden": "true",
       }),
     );
   }
@@ -166,9 +178,9 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
   // Children wrapper
   bgChildren.push(
     createElement(
-      'div',
+      "div",
       {
-        className: 'desktop-background__content',
+        className: "desktop-background__content",
         style: childrenWrapperStyle,
       },
       children,
@@ -177,15 +189,15 @@ export function DesktopBackground(props: DesktopBackgroundProps) {
 
   // The main background container
   const backgroundEl = createElement(
-    'div',
+    "div",
     {
-      className: 'desktop-background',
+      className: "desktop-background",
       style: containerStyle,
       onClick: handleClick,
       onDblClick: handleDoubleClick,
-      role: 'application',
-      'aria-label': 'Desktop workspace',
-      'data-theme': 'dark',
+      role: "application",
+      "aria-label": "Desktop workspace",
+      "data-theme": "dark",
     },
     ...bgChildren,
   );

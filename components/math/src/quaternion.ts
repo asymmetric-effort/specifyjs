@@ -1,8 +1,8 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from './vec';
-import { vec3, vec3Normalize, vec3Cross, vec3Dot, vec3Length } from './vec';
+import type { Vec3 } from "./vec";
+import { vec3, vec3Normalize, vec3Cross, vec3Dot, vec3Length } from "./vec";
 
 /** A quaternion representing a rotation, with w as the scalar component. */
 export interface Quaternion {
@@ -35,7 +35,11 @@ export function quatFromAxisAngle(axis: Vec3, radians: number): Quaternion {
  * @param yaw - Rotation around the Y axis in radians.
  * @param roll - Rotation around the Z axis in radians.
  */
-export function quatFromEuler(pitch: number, yaw: number, roll: number): Quaternion {
+export function quatFromEuler(
+  pitch: number,
+  yaw: number,
+  roll: number,
+): Quaternion {
   const cy = Math.cos(yaw * 0.5);
   const sy = Math.sin(yaw * 0.5);
   const cp = Math.cos(pitch * 0.5);
@@ -105,7 +109,10 @@ export function quatSlerp(a: Quaternion, b: Quaternion, t: number): Quaternion {
   let dot = quatDot(a, b);
 
   // If the dot product is negative, negate one quaternion to take the shorter path.
-  let bx = b.x, by = b.y, bz = b.z, bw = b.w;
+  let bx = b.x,
+    by = b.y,
+    bz = b.z,
+    bw = b.w;
   if (dot < 0) {
     dot = -dot;
     bx = -bx;
@@ -142,7 +149,10 @@ export function quatSlerp(a: Quaternion, b: Quaternion, t: number): Quaternion {
  * Uses the formula: v' = q * v * q^-1 (optimized).
  */
 export function quatRotateVec3(q: Quaternion, v: Vec3): Vec3 {
-  const ux = q.x, uy = q.y, uz = q.z, uw = q.w;
+  const ux = q.x,
+    uy = q.y,
+    uz = q.z,
+    uw = q.w;
   // t = 2 * cross(q.xyz, v)
   const tx = 2 * (uy * v.z - uz * v.y);
   const ty = 2 * (uz * v.x - ux * v.z);
@@ -197,9 +207,15 @@ export function quatLookAt(forward: Vec3, up: Vec3): Quaternion {
 
   // Convert rotation matrix to quaternion
   // The matrix columns are: right, correctedUp, f
-  const m00 = right.x, m01 = correctedUp.x, m02 = f.x;
-  const m10 = right.y, m11 = correctedUp.y, m12 = f.y;
-  const m20 = right.z, m21 = correctedUp.z, m22 = f.z;
+  const m00 = right.x,
+    m01 = correctedUp.x,
+    m02 = f.x;
+  const m10 = right.y,
+    m11 = correctedUp.y,
+    m12 = f.y;
+  const m20 = right.z,
+    m21 = correctedUp.z,
+    m22 = f.z;
 
   const trace = m00 + m11 + m22;
 

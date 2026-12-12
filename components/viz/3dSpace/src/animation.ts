@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { SceneObject } from './scene-object';
+import type { SceneObject } from "./scene-object";
 
 /**
  * Animation update function for a single scene object.
@@ -36,7 +36,10 @@ export class AnimationManager {
    * If an animation already exists for this objectId, it is replaced.
    */
   register(binding: AnimationBinding): void {
-    this.bindings.set(binding.objectId, { ...binding, active: binding.active ?? true });
+    this.bindings.set(binding.objectId, {
+      ...binding,
+      active: binding.active ?? true,
+    });
   }
 
   /**
@@ -81,7 +84,11 @@ export class AnimationManager {
    * Execute all active animations for the given frame.
    * Looks up each object in the scene graph by ID.
    */
-  update(scene: { getVisibleObjects(): SceneObject[] }, totalTime: number, deltaTime: number): void {
+  update(
+    scene: { getVisibleObjects(): SceneObject[] },
+    totalTime: number,
+    deltaTime: number,
+  ): void {
     // Build a lookup map from scene objects
     const objects = scene.getVisibleObjects();
     const objectMap = new Map<string, SceneObject>();
@@ -121,7 +128,11 @@ export function rotateY(radiansPerSecond: number): AnimationFn {
 /**
  * Create a bobbing animation (up and down on Y axis).
  */
-export function bob(amplitude: number, frequency: number, baseY: number = 0): AnimationFn {
+export function bob(
+  amplitude: number,
+  frequency: number,
+  baseY: number = 0,
+): AnimationFn {
   return (obj, totalTime) => {
     obj.position = {
       ...obj.position,
@@ -133,7 +144,12 @@ export function bob(amplitude: number, frequency: number, baseY: number = 0): An
 /**
  * Create a circular orbit animation in the XZ plane.
  */
-export function orbit(radius: number, speed: number, centerX: number = 0, centerZ: number = 0): AnimationFn {
+export function orbit(
+  radius: number,
+  speed: number,
+  centerX: number = 0,
+  centerZ: number = 0,
+): AnimationFn {
   return (obj, totalTime) => {
     const angle = totalTime * speed;
     obj.position = {

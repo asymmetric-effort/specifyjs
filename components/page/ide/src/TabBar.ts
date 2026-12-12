@@ -8,7 +8,7 @@
  * Supports clicking to switch tabs and an optional close button.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -31,37 +31,37 @@ export interface TabBarProps {
 // ---------------------------------------------------------------------------
 
 const tabBarStyle: Record<string, string> = {
-  height: '35px',
-  backgroundColor: '#252526',
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: '0',
+  height: "35px",
+  backgroundColor: "#252526",
+  display: "flex",
+  alignItems: "center",
+  flexShrink: "0",
 };
 
 const activeTabStyle: Record<string, string> = {
-  padding: '0 16px',
-  height: '35px',
-  lineHeight: '35px',
-  backgroundColor: '#1e1e1e',
-  color: '#ffffff',
-  fontSize: '13px',
-  cursor: 'pointer',
-  border: 'none',
-  borderBottom: '2px solid #007acc',
-  boxSizing: 'border-box',
+  padding: "0 16px",
+  height: "35px",
+  lineHeight: "35px",
+  backgroundColor: "#1e1e1e",
+  color: "#ffffff",
+  fontSize: "13px",
+  cursor: "pointer",
+  border: "none",
+  borderBottom: "2px solid #007acc",
+  boxSizing: "border-box",
 };
 
 const inactiveTabStyle: Record<string, string> = {
-  padding: '0 16px',
-  height: '35px',
-  lineHeight: '35px',
-  backgroundColor: '#2d2d2d',
-  color: '#999999',
-  fontSize: '13px',
-  cursor: 'pointer',
-  border: 'none',
-  borderBottom: '2px solid transparent',
-  boxSizing: 'border-box',
+  padding: "0 16px",
+  height: "35px",
+  lineHeight: "35px",
+  backgroundColor: "#2d2d2d",
+  color: "#999999",
+  fontSize: "13px",
+  cursor: "pointer",
+  border: "none",
+  borderBottom: "2px solid transparent",
+  boxSizing: "border-box",
 };
 
 // ---------------------------------------------------------------------------
@@ -75,20 +75,16 @@ export function TabBar(props: TabBarProps) {
   const tabElements = props.tabs.map((tab, i) => {
     const isActive = tab === props.activeTab;
     return createElement(
-      'button',
+      "button",
       {
         key: String(i),
         style: isActive ? activeTabStyle : inactiveTabStyle,
-        'aria-label': tab,
+        "aria-label": tab,
         onClick: () => props.onTabClick(tab),
       },
       tab,
     );
   });
 
-  return createElement(
-    'div',
-    { style: tabBarStyle },
-    ...tabElements,
-  );
+  return createElement("div", { style: tabBarStyle }, ...tabElements);
 }

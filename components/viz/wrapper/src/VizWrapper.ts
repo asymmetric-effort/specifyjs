@@ -10,13 +10,13 @@
  * rest of the DOM.
  */
 
-import { createElement, Fragment } from 'specifyjs';
-import { useMemo, useRef, useEffect } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+import { createElement, Fragment } from "specifyjs";
+import { useMemo, useRef, useEffect } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // -- Types ------------------------------------------------------------------
 
-export type Position = 'top' | 'bottom' | 'left' | 'right';
+export type Position = "top" | "bottom" | "left" | "right";
 
 export interface LegendItem {
   label: string;
@@ -24,7 +24,7 @@ export interface LegendItem {
   /** Optional dash pattern for line charts (e.g. '5,3') */
   dash?: string;
   /** Shape: circle, square, line (default: circle) */
-  shape?: 'circle' | 'square' | 'line';
+  shape?: "circle" | "square" | "line";
 }
 
 export interface VizWrapperProps {
@@ -33,7 +33,7 @@ export interface VizWrapperProps {
   /** Position of the title relative to content (default: 'top') */
   titlePosition?: Position;
   /** Title alignment: 'start' | 'center' | 'end' (default: 'center') */
-  titleAlign?: 'start' | 'center' | 'end';
+  titleAlign?: "start" | "center" | "end";
   /** Title font size (default: '16px') */
   titleFontSize?: string;
   /** Title font weight (default: '600') */
@@ -46,7 +46,7 @@ export interface VizWrapperProps {
   /** Position of the legend relative to content (default: 'bottom') */
   legendPosition?: Position;
   /** Legend alignment: 'start' | 'center' | 'end' (default: 'center') */
-  legendAlign?: 'start' | 'center' | 'end';
+  legendAlign?: "start" | "center" | "end";
   /** Legend font size (default: '12px') */
   legendFontSize?: string;
   /** Legend item spacing in px (default: 16) */
@@ -87,12 +87,12 @@ export interface VizWrapperProps {
 
 export function VizWrapper(props: VizWrapperProps) {
   const theme = useVizTheme();
-  const titlePos = props.titlePosition ?? 'top';
-  const legendPos = props.legendPosition ?? 'bottom';
-  const titleAlign = props.titleAlign ?? 'center';
-  const legendAlign = props.legendAlign ?? 'center';
-  const gap = props.gap ?? '12px';
-  const contain = props.contain ?? 'layout style paint';
+  const titlePos = props.titlePosition ?? "top";
+  const legendPos = props.legendPosition ?? "bottom";
+  const titleAlign = props.titleAlign ?? "center";
+  const legendAlign = props.legendAlign ?? "center";
+  const gap = props.gap ?? "12px";
+  const contain = props.contain ?? "layout style paint";
 
   // Theme-aware defaults — prop overrides take precedence
   const borderRadius = props.borderRadius ?? theme.border.radius;
@@ -100,74 +100,97 @@ export function VizWrapper(props: VizWrapperProps) {
   const fontFamily = props.fontFamily ?? theme.fontFamily;
   const titleFontSize = props.titleFontSize ?? theme.fontSize.title;
   const legendFontSize = props.legendFontSize ?? theme.fontSize.label;
-  const legendGap = props.legendGap ?? (parseInt(theme.legend.spacing, 10) || 16);
+  const legendGap =
+    props.legendGap ?? (parseInt(theme.legend.spacing, 10) || 16);
 
   // Build the outer container style
   const containerStyle: Record<string, string> = {
-    display: 'flex',
+    display: "flex",
     flexDirection: resolveDirection(titlePos, legendPos),
     gap,
-    width: typeof props.width === 'number' ? `${props.width}px` : (props.width ?? 'auto'),
-    height: typeof props.height === 'number' ? `${props.height}px` : (props.height ?? 'auto'),
-    backgroundColor: props.backgroundColor ?? '#ffffff',
+    width:
+      typeof props.width === "number"
+        ? `${props.width}px`
+        : (props.width ?? "auto"),
+    height:
+      typeof props.height === "number"
+        ? `${props.height}px`
+        : (props.height ?? "auto"),
+    backgroundColor: props.backgroundColor ?? "#ffffff",
     border: props.border ?? `${borderWidth} solid #e5e7eb`,
     borderRadius,
-    padding: props.padding ?? '16px',
+    padding: props.padding ?? "16px",
     fontFamily,
     contain,
-    overflow: 'hidden',
-    position: 'relative',
-    boxSizing: 'border-box',
+    overflow: "hidden",
+    position: "relative",
+    boxSizing: "border-box",
     ...(props.boxShadow ? { boxShadow: props.boxShadow } : {}),
     ...(props.style ?? {}),
   };
 
   // Title element
   const titleEl = props.title
-    ? createElement('div', {
-        className: 'viz-title',
-        style: {
-          fontSize: titleFontSize,
-          fontWeight: props.titleFontWeight ?? '600',
-          color: props.titleColor ?? '#1f2937',
-          textAlign: titleAlign,
-          flexShrink: '0',
-          fontFamily,
+    ? createElement(
+        "div",
+        {
+          className: "viz-title",
+          style: {
+            fontSize: titleFontSize,
+            fontWeight: props.titleFontWeight ?? "600",
+            color: props.titleColor ?? "#1f2937",
+            textAlign: titleAlign,
+            flexShrink: "0",
+            fontFamily,
+          },
         },
-      }, props.title)
+        props.title,
+      )
     : null;
 
   // Legend element
-  const legendEl = props.legend && props.legend.length > 0
-    ? buildLegend(props.legend, {
-        align: legendAlign,
-        fontSize: legendFontSize,
-        gap: legendGap,
-        direction: legendPos === 'left' || legendPos === 'right' ? 'column' : 'row',
-      })
-    : null;
+  const legendEl =
+    props.legend && props.legend.length > 0
+      ? buildLegend(props.legend, {
+          align: legendAlign,
+          fontSize: legendFontSize,
+          gap: legendGap,
+          direction:
+            legendPos === "left" || legendPos === "right" ? "column" : "row",
+        })
+      : null;
 
   // Content container — isolated with contain
-  const contentEl = createElement('div', {
-    className: 'viz-content',
-    style: {
-      flex: '1',
-      minWidth: '0',
-      minHeight: '0',
-      position: 'relative',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
+  const contentEl = createElement(
+    "div",
+    {
+      className: "viz-content",
+      style: {
+        flex: "1",
+        minWidth: "0",
+        minHeight: "0",
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
     },
-  }, props.children);
+    props.children,
+  );
 
   // Arrange: title, content, legend according to positions
-  const elements = arrangeElements(titleEl, contentEl, legendEl, titlePos, legendPos);
+  const elements = arrangeElements(
+    titleEl,
+    contentEl,
+    legendEl,
+    titlePos,
+    legendPos,
+  );
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `viz-wrapper ${props.className ?? ''}`.trim(),
+      className: `viz-wrapper ${props.className ?? ""}`.trim(),
       style: containerStyle,
     },
     ...elements,
@@ -185,7 +208,7 @@ export function VizWrapper(props: VizWrapperProps) {
  * in rows.
  */
 function resolveDirection(_titlePos: Position, _legendPos: Position): string {
-  return 'column';
+  return "column";
 }
 
 function arrangeElements(
@@ -199,64 +222,72 @@ function arrangeElements(
   const elements: unknown[] = [];
 
   // Title at top
-  if (titlePos === 'top' && titleEl) elements.push(titleEl);
+  if (titlePos === "top" && titleEl) elements.push(titleEl);
 
   // Middle section: handles left/right legend alongside content
-  if (legendPos === 'left' || legendPos === 'right') {
+  if (legendPos === "left" || legendPos === "right") {
     const rowChildren: unknown[] = [];
-    if (legendPos === 'left' && legendEl) rowChildren.push(legendEl);
+    if (legendPos === "left" && legendEl) rowChildren.push(legendEl);
 
     // If title is left/right, add it here
-    if (titlePos === 'left' && titleEl) rowChildren.push(titleEl);
+    if (titlePos === "left" && titleEl) rowChildren.push(titleEl);
     rowChildren.push(contentEl);
-    if (titlePos === 'right' && titleEl) rowChildren.push(titleEl);
+    if (titlePos === "right" && titleEl) rowChildren.push(titleEl);
 
-    if (legendPos === 'right' && legendEl) rowChildren.push(legendEl);
+    if (legendPos === "right" && legendEl) rowChildren.push(legendEl);
 
     elements.push(
-      createElement('div', {
-        style: {
-          display: 'flex',
-          flexDirection: 'row',
-          flex: '1',
-          gap: '12px',
-          minHeight: '0',
-          alignItems: 'stretch',
+      createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexDirection: "row",
+            flex: "1",
+            gap: "12px",
+            minHeight: "0",
+            alignItems: "stretch",
+          },
         },
-      }, ...rowChildren),
+        ...rowChildren,
+      ),
     );
-  } else if (titlePos === 'left' || titlePos === 'right') {
+  } else if (titlePos === "left" || titlePos === "right") {
     // Title is left/right, legend is top/bottom
-    if (legendPos === 'top' && legendEl) elements.push(legendEl);
+    if (legendPos === "top" && legendEl) elements.push(legendEl);
 
     const rowChildren: unknown[] = [];
-    if (titlePos === 'left' && titleEl) rowChildren.push(titleEl);
+    if (titlePos === "left" && titleEl) rowChildren.push(titleEl);
     rowChildren.push(contentEl);
-    if (titlePos === 'right' && titleEl) rowChildren.push(titleEl);
+    if (titlePos === "right" && titleEl) rowChildren.push(titleEl);
 
     elements.push(
-      createElement('div', {
-        style: {
-          display: 'flex',
-          flexDirection: 'row',
-          flex: '1',
-          gap: '12px',
-          minHeight: '0',
-          alignItems: 'center',
+      createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexDirection: "row",
+            flex: "1",
+            gap: "12px",
+            minHeight: "0",
+            alignItems: "center",
+          },
         },
-      }, ...rowChildren),
+        ...rowChildren,
+      ),
     );
 
-    if (legendPos === 'bottom' && legendEl) elements.push(legendEl);
+    if (legendPos === "bottom" && legendEl) elements.push(legendEl);
   } else {
     // Both title and legend are top/bottom
-    if (legendPos === 'top' && legendEl) elements.push(legendEl);
+    if (legendPos === "top" && legendEl) elements.push(legendEl);
     elements.push(contentEl);
-    if (legendPos === 'bottom' && legendEl) elements.push(legendEl);
+    if (legendPos === "bottom" && legendEl) elements.push(legendEl);
   }
 
   // Title at bottom
-  if (titlePos === 'bottom' && titleEl) elements.push(titleEl);
+  if (titlePos === "bottom" && titleEl) elements.push(titleEl);
 
   return elements;
 }
@@ -265,81 +296,86 @@ function arrangeElements(
 
 function buildLegend(
   items: LegendItem[],
-  opts: { align: string; fontSize: string; gap: number; direction: 'row' | 'column' },
+  opts: {
+    align: string;
+    fontSize: string;
+    gap: number;
+    direction: "row" | "column";
+  },
 ) {
   return createElement(
-    'div',
+    "div",
     {
-      className: 'viz-legend',
+      className: "viz-legend",
       style: {
-        display: 'flex',
+        display: "flex",
         flexDirection: opts.direction,
-        flexWrap: 'wrap',
+        flexWrap: "wrap",
         gap: `${opts.gap}px`,
         justifyContent: opts.align,
-        alignItems: 'center',
+        alignItems: "center",
         fontSize: opts.fontSize,
-        color: '#6b7280',
-        flexShrink: '0',
+        color: "#6b7280",
+        flexShrink: "0",
       },
     },
     ...items.map((item, i) =>
       createElement(
-        'div',
+        "div",
         {
           key: `legend-${i}`,
           style: {
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
           },
         },
         buildLegendSwatch(item),
-        createElement('span', null, item.label),
+        createElement("span", null, item.label),
       ),
     ),
   );
 }
 
 function buildLegendSwatch(item: LegendItem) {
-  const shape = item.shape ?? 'circle';
+  const shape = item.shape ?? "circle";
 
-  if (shape === 'line') {
+  if (shape === "line") {
     return createElement(
-      'svg',
-      { width: '20', height: '12', viewBox: '0 0 20 12' },
-      createElement('line', {
-        x1: '0',
-        y1: '6',
-        x2: '20',
-        y2: '6',
+      "svg",
+      { width: "20", height: "12", viewBox: "0 0 20 12" },
+      createElement("line", {
+        x1: "0",
+        y1: "6",
+        x2: "20",
+        y2: "6",
         stroke: item.color,
-        'stroke-width': '2',
-        'stroke-dasharray': item.dash ?? '',
+        "stroke-width": "2",
+        "stroke-dasharray": item.dash ?? "",
       }),
     );
   }
 
-  if (shape === 'square') {
-    return createElement('div', {
+  if (shape === "square") {
+    return createElement("div", {
       style: {
-        width: '12px',
-        height: '12px',
+        width: "12px",
+        height: "12px",
         backgroundColor: item.color,
-        borderRadius: '2px',
-        flexShrink: '0',
+        borderRadius: "2px",
+        flexShrink: "0",
       },
     });
   }
 
   // Default: circle
-  return createElement('div', {
+  return createElement("div", {
     style: {
-      width: '10px',
-      height: '10px',
+      width: "10px",
+      height: "10px",
       backgroundColor: item.color,
-      borderRadius: '50%',
-      flexShrink: '0',
+      borderRadius: "50%",
+      flexShrink: "0",
     },
   });
 }

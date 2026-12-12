@@ -9,7 +9,8 @@
  * touch swipe via pointer events, and fade/slide animation modes.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { cssVar } from "../../../theme/src/ColorTokens";
 import {
   useState,
   useEffect,
@@ -17,7 +18,7 @@ import {
   useCallback,
   useId,
   useMemo,
-} from 'specifyjs/hooks';
+} from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -42,7 +43,7 @@ export interface CarouselProps {
   /** Loop from last to first (default: true) */
   loop?: boolean;
   /** Transition animation type */
-  animation?: 'slide' | 'fade';
+  animation?: "slide" | "fade";
   /** Called when the active index changes */
   onChange?: (index: number) => void;
 }
@@ -57,9 +58,9 @@ export function Carousel(props: CarouselProps) {
   const loop = props.loop !== false;
   const showDots = props.showDots !== false;
   const showArrows = props.showArrows !== false;
-  const animation = props.animation ?? 'slide';
+  const animation = props.animation ?? "slide";
   const interval = props.interval ?? 5000;
-  const animId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const animId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   const [current, setCurrent] = useState(0);
   const pointerStart = useRef<number | null>(null);
@@ -102,13 +103,20 @@ export function Carousel(props: CarouselProps) {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') goPrev();
-      else if (e.key === 'ArrowRight') goNext();
+      if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "ArrowRight") goNext();
     };
     const el = containerRef.current;
     if (el) {
-      (el as unknown as HTMLElement).addEventListener('keydown', handler as EventListener);
-      return () => (el as unknown as HTMLElement).removeEventListener('keydown', handler as EventListener);
+      (el as unknown as HTMLElement).addEventListener(
+        "keydown",
+        handler as EventListener,
+      );
+      return () =>
+        (el as unknown as HTMLElement).removeEventListener(
+          "keydown",
+          handler as EventListener,
+        );
     }
   }, [goNext, goPrev]);
 
@@ -116,50 +124,51 @@ export function Carousel(props: CarouselProps) {
   // Keyframes
   // -----------------------------------------------------------------------
 
-  const fadeKeyframes = animation === 'fade'
-    ? `@keyframes liq-fade-in-${animId}{from{opacity:0}to{opacity:1}}`
-    : '';
+  const fadeKeyframes =
+    animation === "fade"
+      ? `@keyframes liq-fade-in-${animId}{from{opacity:0}to{opacity:1}}`
+      : "";
 
   // -----------------------------------------------------------------------
   // Styles
   // -----------------------------------------------------------------------
 
   const containerStyle: Record<string, string> = {
-    position: 'relative',
-    overflow: 'hidden',
-    width: '100%',
-    outline: 'none',
+    position: "relative",
+    overflow: "hidden",
+    width: "100%",
+    outline: "none",
   };
 
   const trackStyle = useMemo<Record<string, string>>(() => {
-    if (animation === 'fade') {
-      return { position: 'relative', width: '100%' } as Record<string, string>;
+    if (animation === "fade") {
+      return { position: "relative", width: "100%" } as Record<string, string>;
     }
     return {
-      display: 'flex',
-      transition: 'transform 0.4s ease',
+      display: "flex",
+      transition: "transform 0.4s ease",
       transform: `translateX(-${current * 100}%)`,
-      width: '100%',
+      width: "100%",
     } as Record<string, string>;
   }, [current, animation]);
 
   const arrowStyle: Record<string, string> = {
-    position: 'absolute',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: '2',
-    background: 'rgba(255,255,255,0.8)',
-    border: 'none',
-    borderRadius: '50%',
-    width: '36px',
-    height: '36px',
-    fontSize: '18px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#111827',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+    position: "absolute",
+    top: "50%",
+    transform: "translateY(-50%)",
+    zIndex: "2",
+    background: "rgba(255,255,255,0.8)",
+    border: "none",
+    borderRadius: "50%",
+    width: "36px",
+    height: "36px",
+    fontSize: "18px",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: cssVar("text"),
+    boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
   };
 
   // -----------------------------------------------------------------------
@@ -168,33 +177,33 @@ export function Carousel(props: CarouselProps) {
 
   const renderedItems = items.map((item, i) => {
     const itemStyle: Record<string, string> =
-      animation === 'fade'
+      animation === "fade"
         ? {
-            position: i === current ? 'relative' : 'absolute',
-            top: '0',
-            left: '0',
-            width: '100%',
-            opacity: i === current ? '1' : '0',
-            transition: 'opacity 0.4s ease',
+            position: i === current ? "relative" : "absolute",
+            top: "0",
+            left: "0",
+            width: "100%",
+            opacity: i === current ? "1" : "0",
+            transition: "opacity 0.4s ease",
           }
         : {
-            flex: '0 0 100%',
-            width: '100%',
+            flex: "0 0 100%",
+            width: "100%",
           };
 
     return createElement(
-      'div',
+      "div",
       { key: String(i), style: itemStyle },
       item.content,
       item.caption
         ? createElement(
-            'div',
+            "div",
             {
               style: {
-                textAlign: 'center',
-                padding: '8px 12px',
-                fontSize: '13px',
-                color: '#6b7280',
+                textAlign: "center",
+                padding: "8px 12px",
+                fontSize: "13px",
+                color: cssVar("textMuted"),
               },
             },
             item.caption,
@@ -209,29 +218,30 @@ export function Carousel(props: CarouselProps) {
 
   const dots = showDots
     ? createElement(
-        'div',
+        "div",
         {
           style: {
-            display: 'flex',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '12px 0',
+            display: "flex",
+            justifyContent: "center",
+            gap: "8px",
+            padding: "12px 0",
           },
         },
         ...items.map((_: unknown, i: number) =>
-          createElement('button', {
+          createElement("button", {
             key: String(i),
-            'aria-label': `Go to slide ${i + 1}`,
+            "aria-label": `Go to slide ${i + 1}`,
             onclick: () => goTo(i),
             style: {
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              border: 'none',
-              cursor: 'pointer',
-              backgroundColor: i === current ? '#3b82f6' : '#d1d5db',
-              transition: 'background-color 0.2s',
-              padding: '0',
+              width: "10px",
+              height: "10px",
+              borderRadius: "50%",
+              border: "none",
+              cursor: "pointer",
+              backgroundColor:
+                i === current ? cssVar("primary") : cssVar("border"),
+              transition: "background-color 0.2s",
+              padding: "0",
             },
           }),
         ),
@@ -243,12 +253,12 @@ export function Carousel(props: CarouselProps) {
   // -----------------------------------------------------------------------
 
   return createElement(
-    'div',
+    "div",
     {
       ref: containerRef,
-      tabindex: '0',
-      role: 'region',
-      'aria-label': 'Carousel',
+      tabindex: "0",
+      role: "region",
+      "aria-label": "Carousel",
       style: containerStyle,
       onpointerdown: (e: PointerEvent) => {
         pointerStart.current = e.clientX;
@@ -261,31 +271,31 @@ export function Carousel(props: CarouselProps) {
         pointerStart.current = null;
       },
     },
-    fadeKeyframes ? createElement('style', null, fadeKeyframes) : null,
+    fadeKeyframes ? createElement("style", null, fadeKeyframes) : null,
     // Track
-    createElement('div', { style: trackStyle }, ...renderedItems),
+    createElement("div", { style: trackStyle }, ...renderedItems),
     // Prev arrow
     showArrows && count > 1
       ? createElement(
-          'button',
+          "button",
           {
-            'aria-label': 'Previous slide',
+            "aria-label": "Previous slide",
             onclick: goPrev,
-            style: { ...arrowStyle, left: '8px' },
+            style: { ...arrowStyle, left: "8px" },
           },
-          '\u2039',
+          "\u2039",
         )
       : null,
     // Next arrow
     showArrows && count > 1
       ? createElement(
-          'button',
+          "button",
           {
-            'aria-label': 'Next slide',
+            "aria-label": "Next slide",
             onclick: goNext,
-            style: { ...arrowStyle, right: '8px' },
+            style: { ...arrowStyle, right: "8px" },
           },
-          '\u203A',
+          "\u203A",
         )
       : null,
     // Dots

@@ -1,8 +1,8 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { Mesh } from './mesh';
-import type { Color } from './types';
+import { Mesh } from "./mesh";
+import type { Color } from "./types";
 
 /**
  * Consumer-provided terrain height function.
@@ -15,7 +15,11 @@ export type HeightFunction = (x: number, z: number) => number;
  * Returns the color at a given (x, z) world position based on height.
  * If not provided, a default green-brown gradient based on height is used.
  */
-export type TerrainColorFunction = (x: number, z: number, height: number) => Color;
+export type TerrainColorFunction = (
+  x: number,
+  z: number,
+  height: number,
+) => Color;
 
 /**
  * Generate a terrain mesh from a consumer-provided height function.
@@ -160,12 +164,16 @@ export function generateTerrain(
  * Simple procedural terrain using sine waves (no external noise library).
  * Returns height values between -amplitude and +amplitude.
  */
-export function sineTerrain(amplitude: number = 3, frequency: number = 0.3): HeightFunction {
+export function sineTerrain(
+  amplitude: number = 3,
+  frequency: number = 0.3,
+): HeightFunction {
   return (x: number, z: number) => {
-    return amplitude * (
-      Math.sin(x * frequency) * Math.cos(z * frequency * 0.7) +
-      Math.sin(x * frequency * 2.3 + 1.7) * 0.3 +
-      Math.cos(z * frequency * 1.5 + 0.5) * 0.4
+    return (
+      amplitude *
+      (Math.sin(x * frequency) * Math.cos(z * frequency * 0.7) +
+        Math.sin(x * frequency * 2.3 + 1.7) * 0.3 +
+        Math.cos(z * frequency * 1.5 + 0.5) * 0.4)
     );
   };
 }
@@ -173,11 +181,19 @@ export function sineTerrain(amplitude: number = 3, frequency: number = 0.3): Hei
 /**
  * Default terrain coloring: green at low elevation, brown at mid, white at peaks.
  */
-export function heightGradientColor(minH: number, maxH: number): TerrainColorFunction {
+export function heightGradientColor(
+  minH: number,
+  maxH: number,
+): TerrainColorFunction {
   return (_x: number, _z: number, h: number) => {
     const t = (h - minH) / (maxH - minH); // 0 to 1
     if (t < 0.3) return { r: 0.2, g: 0.5 + t, b: 0.15, a: 1 }; // green
     if (t < 0.7) return { r: 0.5 + (t - 0.3) * 0.5, g: 0.4, b: 0.2, a: 1 }; // brown
-    return { r: 0.8 + (t - 0.7) * 0.6, g: 0.8 + (t - 0.7) * 0.6, b: 0.85 + (t - 0.7) * 0.5, a: 1 }; // snow
+    return {
+      r: 0.8 + (t - 0.7) * 0.6,
+      g: 0.8 + (t - 0.7) * 0.6,
+      b: 0.85 + (t - 0.7) * 0.5,
+      a: 1,
+    }; // snow
   };
 }

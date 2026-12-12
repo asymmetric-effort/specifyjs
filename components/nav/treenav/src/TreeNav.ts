@@ -9,12 +9,26 @@
  * NavWrapper with role="tree" and assigns role="treeitem" to each node row.
  */
 
-import { createElement, type FunctionComponent } from 'specifyjs';
-import { useState, useCallback, useMemo, useRef, useEffect } from 'specifyjs/hooks';
-import { NavWrapper, buildNavItemStyle, useHover } from '../../wrapper/src/NavWrapper';
-import type { NavItemStyle, NavWrapperStyle } from '../../wrapper/src/NavWrapper';
-import { TreeNode } from './TreeNode';
-import type { TreeNodeData } from './TreeNode';
+import { createElement, type FunctionComponent } from "specifyjs";
+import {
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+} from "specifyjs/hooks";
+import {
+  NavWrapper,
+  buildNavItemStyle,
+  useHover,
+} from "../../wrapper/src/NavWrapper";
+import type {
+  NavItemStyle,
+  NavWrapperStyle,
+} from "../../wrapper/src/NavWrapper";
+import { TreeNode } from "./TreeNode";
+import type { TreeNodeData } from "./TreeNode";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Props ------------------------------------------------------------------
 
@@ -142,15 +156,15 @@ function TreeNodeRow(props: TreeNodeRowProps) {
     const showVertical = ancestor ? !isLastChild(ancestor) : false;
 
     connectors.push(
-      createElement('span', {
+      createElement("span", {
         key: `connector-${d}`,
-        'aria-hidden': 'true',
+        "aria-hidden": "true",
         style: {
-          display: 'inline-block',
+          display: "inline-block",
           width: `${indentPx}px`,
-          height: '100%',
-          position: 'relative' as const,
-          flexShrink: '0',
+          height: "100%",
+          position: "relative" as const,
+          flexShrink: "0",
           ...(showVertical
             ? {
                 borderLeft: `${lineWidth}px solid ${lineColor}`,
@@ -164,15 +178,15 @@ function TreeNodeRow(props: TreeNodeRowProps) {
   // Horizontal connector from parent's vertical line to this node
   const horizontalConnector =
     depth > 0
-      ? createElement('span', {
-          'aria-hidden': 'true',
+      ? createElement("span", {
+          "aria-hidden": "true",
           style: {
-            display: 'inline-block',
+            display: "inline-block",
             width: `${Math.floor(indentPx / 2)}px`,
-            height: '0',
+            height: "0",
             borderTop: `${lineWidth}px solid ${lineColor}`,
-            flexShrink: '0',
-            alignSelf: 'center',
+            flexShrink: "0",
+            alignSelf: "center",
             marginLeft: `-${indentPx}px`,
           },
         })
@@ -181,24 +195,24 @@ function TreeNodeRow(props: TreeNodeRowProps) {
   // Expand/collapse toggle icon
   const toggleIcon = !isLeaf
     ? createElement(
-        'span',
+        "span",
         {
-          'aria-hidden': 'true',
-          role: 'button',
+          "aria-hidden": "true",
+          role: "button",
           tabIndex: 0,
           style: {
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '18px',
-            height: '18px',
-            fontSize: '14px',
-            lineHeight: '1',
-            cursor: 'pointer',
-            userSelect: 'none',
-            flexShrink: '0',
-            marginRight: '4px',
-            fontFamily: 'monospace',
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "18px",
+            height: "18px",
+            fontSize: "14px",
+            lineHeight: "1",
+            cursor: "pointer",
+            userSelect: "none",
+            flexShrink: "0",
+            marginRight: "4px",
+            fontFamily: "monospace",
           },
           onClick: (e: Event) => {
             e.stopPropagation();
@@ -207,13 +221,13 @@ function TreeNodeRow(props: TreeNodeRowProps) {
         },
         node.expanded ? iconExpanded : iconCollapsed,
       )
-    : createElement('span', {
-        'aria-hidden': 'true',
+    : createElement("span", {
+        "aria-hidden": "true",
         style: {
-          display: 'inline-block',
-          width: '18px',
-          flexShrink: '0',
-          marginRight: '4px',
+          display: "inline-block",
+          width: "18px",
+          flexShrink: "0",
+          marginRight: "4px",
         },
       });
 
@@ -221,21 +235,17 @@ function TreeNodeRow(props: TreeNodeRowProps) {
   const nodeContent = renderNode
     ? renderNode(node, isSelected)
     : createElement(
-        'span',
+        "span",
         {
           style: {
-            flex: '1',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            flex: "1",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           },
         },
         node.icon
-          ? createElement(
-              'span',
-              { style: { marginRight: '6px' } },
-              node.icon,
-            )
+          ? createElement("span", { style: { marginRight: "6px" } }, node.icon)
           : null,
         node.label,
       );
@@ -247,19 +257,19 @@ function TreeNodeRow(props: TreeNodeRowProps) {
   });
 
   return createElement(
-    'div',
+    "div",
     {
       ref: rowRef,
-      role: 'treeitem',
-      'aria-expanded': isLeaf ? undefined : String(node.expanded),
-      'aria-selected': isSelected ? 'true' : 'false',
-      'aria-level': depth + 1,
+      role: "treeitem",
+      "aria-expanded": isLeaf ? undefined : String(node.expanded),
+      "aria-selected": isSelected ? "true" : "false",
+      "aria-level": depth + 1,
       tabIndex: isFocused ? 0 : -1,
       style: {
         ...itemStyle,
-        display: 'flex',
-        alignItems: 'stretch',
-        padding: '0',
+        display: "flex",
+        alignItems: "stretch",
+        padding: "0",
       },
       onMouseEnter: hoverState.onMouseEnter,
       onMouseLeave: hoverState.onMouseLeave,
@@ -270,14 +280,14 @@ function TreeNodeRow(props: TreeNodeRowProps) {
     horizontalConnector,
     // Inner content area with padding from nodeStyle
     createElement(
-      'span',
+      "span",
       {
         style: {
-          display: 'flex',
-          alignItems: 'center',
-          flex: '1',
-          padding: nodeStyle.padding ?? '6px 10px',
-          minWidth: '0',
+          display: "flex",
+          alignItems: "center",
+          flex: "1",
+          padding: nodeStyle.padding ?? "6px 10px",
+          minWidth: "0",
         },
       },
       toggleIcon,
@@ -296,11 +306,11 @@ export function TreeNav(props: TreeNavProps) {
     onNodeCollapse,
     selectedId,
     expandAll: expandAllProp = false,
-    lineColor = '#000',
+    lineColor = "#000",
     lineWidth = 1,
     indentPx = 20,
-    iconExpanded = '\u2212',
-    iconCollapsed = '+',
+    iconExpanded = "\u2212",
+    iconCollapsed = "+",
     nodeStyle = {},
     wrapperStyle,
     renderNode,
@@ -358,24 +368,26 @@ export function TreeNav(props: TreeNavProps) {
       const ke = e as KeyboardEvent;
       if (!focusedId) return;
 
-      const currentIndex = visibleNodes.findIndex((n: TreeNode) => n.id === focusedId);
+      const currentIndex = visibleNodes.findIndex(
+        (n: TreeNode) => n.id === focusedId,
+      );
       if (currentIndex === -1) return;
       const currentNode = visibleNodes[currentIndex];
 
       switch (ke.key) {
-        case 'ArrowDown': {
+        case "ArrowDown": {
           ke.preventDefault();
           const next = visibleNodes[currentIndex + 1];
           if (next) setFocusedId(next.id);
           break;
         }
-        case 'ArrowUp': {
+        case "ArrowUp": {
           ke.preventDefault();
           const prev = visibleNodes[currentIndex - 1];
           if (prev) setFocusedId(prev.id);
           break;
         }
-        case 'ArrowRight': {
+        case "ArrowRight": {
           ke.preventDefault();
           if (!currentNode.isLeaf()) {
             if (!currentNode.expanded) {
@@ -386,7 +398,7 @@ export function TreeNav(props: TreeNavProps) {
           }
           break;
         }
-        case 'ArrowLeft': {
+        case "ArrowLeft": {
           ke.preventDefault();
           if (!currentNode.isLeaf() && currentNode.expanded) {
             handleToggle(currentNode);
@@ -395,24 +407,24 @@ export function TreeNav(props: TreeNavProps) {
           }
           break;
         }
-        case 'Enter': {
+        case "Enter": {
           ke.preventDefault();
           handleClick(currentNode);
           break;
         }
-        case ' ': {
+        case " ": {
           ke.preventDefault();
           if (!currentNode.isLeaf()) {
             handleToggle(currentNode);
           }
           break;
         }
-        case 'Home': {
+        case "Home": {
           ke.preventDefault();
           if (visibleNodes.length > 0) setFocusedId(visibleNodes[0].id);
           break;
         }
-        case 'End': {
+        case "End": {
           ke.preventDefault();
           if (visibleNodes.length > 0)
             setFocusedId(visibleNodes[visibleNodes.length - 1].id);
@@ -445,16 +457,16 @@ export function TreeNav(props: TreeNavProps) {
   return createElement(
     NavWrapper,
     {
-      role: 'tree',
-      ariaLabel: 'Tree navigation',
+      role: "tree",
+      ariaLabel: "Tree navigation",
       styling: wrapperStyle,
       keyboardNav: false, // We handle keyboard nav ourselves
     },
     createElement(
-      'div',
+      "div",
       {
         onKeyDown: handleKeyDown,
-        style: { outline: 'none' },
+        style: { outline: "none" },
       },
       ...rows,
     ),

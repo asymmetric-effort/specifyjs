@@ -11,39 +11,39 @@
  * - Exposes imperative API via apiRef
  */
 
-import { createElement } from 'specifyjs';
-import { useRef, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import type { Vec3 } from '../../../math/src/vec';
-import type { Quaternion } from '../../../math/src/quaternion';
-import type { Color } from '../../3dSpace/src/types';
-import { SceneObject } from '../../3dSpace/src/scene-object';
-import { SceneGraph } from '../../3dSpace/src/scene-graph';
-import { Mesh } from '../../3dSpace/src/mesh';
-import { createMaterial } from '../../3dSpace/src/material';
-import { createGeomSphere } from '../../3dSpace/src/geom-sphere';
+import { createElement } from "specifyjs";
+import { useRef, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import type { Vec3 } from "../../../math/src/vec";
+import type { Quaternion } from "../../../math/src/quaternion";
+import type { Color } from "../../3dSpace/src/types";
+import { SceneObject } from "../../3dSpace/src/scene-object";
+import { SceneGraph } from "../../3dSpace/src/scene-graph";
+import { Mesh } from "../../3dSpace/src/mesh";
+import { createMaterial } from "../../3dSpace/src/material";
+import { createGeomSphere } from "../../3dSpace/src/geom-sphere";
 import {
   createGeomPolyhedron,
   cubeGeometry,
   tetrahedronGeometry,
   octahedronGeometry,
   icosahedronGeometry,
-} from '../../3dSpace/src/geom-polyhedron';
-import { Camera } from '../../3dSpace/src/camera';
-import { CpuPipeline } from '../../3dSpace/src/cpu-pipeline';
-import { createPipeline } from '../../3dSpace/src/pipeline-factory';
-import { FlatShading } from '../../3dSpace/src/lighting-model';
-import { Viewport } from '../../3dSpace/src/viewport';
-import { screenToRay, pickObjects } from '../../3dSpace/src/raycast';
-import { mat4Multiply } from '../../../math/src/mat4';
+} from "../../3dSpace/src/geom-polyhedron";
+import { Camera } from "../../3dSpace/src/camera";
+import { CpuPipeline } from "../../3dSpace/src/cpu-pipeline";
+import { createPipeline } from "../../3dSpace/src/pipeline-factory";
+import { FlatShading } from "../../3dSpace/src/lighting-model";
+import { Viewport } from "../../3dSpace/src/viewport";
+import { screenToRay, pickObjects } from "../../3dSpace/src/raycast";
+import { mat4Multiply } from "../../../math/src/mat4";
 import type {
   ForceGraph3DNode,
   ForceGraph3DEdge,
   ForceGraph3DProps,
   ForceGraph3DAPI,
-} from './types';
-import type { SimNode, SimEdge, SimConfig } from './force-sim';
-import { stepSimulation, computeKineticEnergy } from './force-sim';
+} from "./types";
+import type { SimNode, SimEdge, SimConfig } from "./force-sim";
+import { stepSimulation, computeKineticEnergy } from "./force-sim";
 
 // ---- Internal state types ---------------------------------------------------
 
@@ -119,10 +119,10 @@ export function createNodeSceneObject(
 ): SceneObject {
   const color = node.color ?? DEFAULT_COLOR;
   const size = Math.max(0.01, node.size ?? 1.0);
-  const shape = node.shape ?? 'sphere';
+  const shape = node.shape ?? "sphere";
   const sceneId = `node-${nodeId}`;
 
-  if (shape === 'sphere') {
+  if (shape === "sphere") {
     return createGeomSphere(sceneId, position, {
       radius: size,
       surfaceColor: color,
@@ -134,19 +134,19 @@ export function createNodeSceneObject(
   // For polyhedra, map shape to geometry
   let geometry;
   switch (shape) {
-    case 'cube':
+    case "cube":
       geometry = cubeGeometry();
       break;
-    case 'tetrahedron':
+    case "tetrahedron":
       geometry = tetrahedronGeometry();
       break;
-    case 'octahedron':
+    case "octahedron":
       geometry = octahedronGeometry();
       break;
-    case 'icosahedron':
+    case "icosahedron":
       geometry = icosahedronGeometry();
       break;
-    case 'custom':
+    case "custom":
       if (node.customGeometry) {
         geometry = node.customGeometry;
       } else {
@@ -173,15 +173,18 @@ export function createEdgeSceneObject(
   target: string,
   edge: ForceGraph3DEdge,
 ): SceneObject {
-  const style = edge.style ?? 'cylinder-solid';
+  const style = edge.style ?? "cylinder-solid";
   const color = edge.color ?? DEFAULT_EDGE_COLOR;
   const sceneId = `edge-${source}-${target}`;
 
   const obj = new SceneObject(sceneId);
 
-  if (style === 'cylinder-mesh') {
-    obj.mesh = Mesh.createCylinderMesh(1, 1, { radialSegments: 8, heightSegments: 1 });
-    obj.renderMode = 'lines';
+  if (style === "cylinder-mesh") {
+    obj.mesh = Mesh.createCylinderMesh(1, 1, {
+      radialSegments: 8,
+      heightSegments: 1,
+    });
+    obj.renderMode = "lines";
   } else {
     // cylinder-solid or line (we use thin cylinder for line)
     obj.mesh = Mesh.createCylinderSolid(1, 1, { radialSegments: 8 });
@@ -232,7 +235,8 @@ export function updateEdgeTransform(
 /** ForceGraph3D component. */
 export function ForceGraph3D(props: ForceGraph3DProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt'; void isCrisp;
+  const isCrisp = theme.lineCap === "butt";
+  void isCrisp;
   // Theme is consumed by future 3D label/overlay theming; suppress unused warning
   void theme;
   const {
@@ -302,127 +306,142 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
 
   // ---- Node/Edge CRUD helpers -----------------------------------------------
 
-  const addNodeInternal = useCallback((node: ForceGraph3DNode, scene: SceneGraph) => {
-    const ns = nodeStatesRef.current;
-    const simNodes = simNodesRef.current;
+  const addNodeInternal = useCallback(
+    (node: ForceGraph3DNode, scene: SceneGraph) => {
+      const ns = nodeStatesRef.current;
+      const simNodes = simNodesRef.current;
 
-    if (ns.has(node.id)) return; // duplicate
+      if (ns.has(node.id)) return; // duplicate
 
-    // Initial position
-    const pos: Vec3 = node.position ?? {
-      x: (Math.random() - 0.5) * 20,
-      y: (Math.random() - 0.5) * 20,
-      z: (Math.random() - 0.5) * 20,
-    };
+      // Initial position
+      const pos: Vec3 = node.position ?? {
+        x: (Math.random() - 0.5) * 20,
+        y: (Math.random() - 0.5) * 20,
+        z: (Math.random() - 0.5) * 20,
+      };
 
-    // Simulation node
-    const nodeSize = Math.max(0.01, node.size ?? 1.0);
-    const simNode: SimNode = {
-      id: node.id,
-      position: { x: pos.x, y: pos.y, z: pos.z },
-      velocity: { x: 0, y: 0, z: 0 },
-      mass: Math.max(0.001, node.mass ?? 1.0),
-      fixed: node.fixed ?? false,
-      collisionRadius: node.collisionRadius ?? nodeSize,
-    };
-    simNodes.set(node.id, simNode);
+      // Simulation node
+      const nodeSize = Math.max(0.01, node.size ?? 1.0);
+      const simNode: SimNode = {
+        id: node.id,
+        position: { x: pos.x, y: pos.y, z: pos.z },
+        velocity: { x: 0, y: 0, z: 0 },
+        mass: Math.max(0.001, node.mass ?? 1.0),
+        fixed: node.fixed ?? false,
+        collisionRadius: node.collisionRadius ?? nodeSize,
+      };
+      simNodes.set(node.id, simNode);
 
-    // Scene object
-    const obj = createNodeSceneObject(node.id, node, pos);
-    obj.boundingRadius = nodeSize;
-    scene.register(obj);
-    objectMapRef.current.set(obj.id, obj);
+      // Scene object
+      const obj = createNodeSceneObject(node.id, node, pos);
+      obj.boundingRadius = nodeSize;
+      scene.register(obj);
+      objectMapRef.current.set(obj.id, obj);
 
-    const state: NodeState = {
-      config: node,
-      sceneObjectId: obj.id,
-    };
-    ns.set(node.id, state);
-  }, []);
+      const state: NodeState = {
+        config: node,
+        sceneObjectId: obj.id,
+      };
+      ns.set(node.id, state);
+    },
+    [],
+  );
 
-  const removeNodeInternal = useCallback((nodeId: string, scene: SceneGraph) => {
-    const ns = nodeStatesRef.current;
-    const simNodes = simNodesRef.current;
-    const es = edgeStatesRef.current;
+  const removeNodeInternal = useCallback(
+    (nodeId: string, scene: SceneGraph) => {
+      const ns = nodeStatesRef.current;
+      const simNodes = simNodesRef.current;
+      const es = edgeStatesRef.current;
 
-    const state = ns.get(nodeId);
-    if (!state) return;
+      const state = ns.get(nodeId);
+      if (!state) return;
 
-    // Remove scene object
-    scene.unregister(state.sceneObjectId);
+      // Remove scene object
+      scene.unregister(state.sceneObjectId);
 
-    // Remove connected edges
-    const edgesToRemove: string[] = [];
-    for (const [key, edgeState] of es.entries()) {
-      if (edgeState.config.source === nodeId || edgeState.config.target === nodeId) {
-        edgesToRemove.push(key);
+      // Remove connected edges
+      const edgesToRemove: string[] = [];
+      for (const [key, edgeState] of es.entries()) {
+        if (
+          edgeState.config.source === nodeId ||
+          edgeState.config.target === nodeId
+        ) {
+          edgesToRemove.push(key);
+        }
       }
-    }
-    for (const key of edgesToRemove) {
-      const edgeState = es.get(key);
-      if (edgeState) {
-        scene.unregister(edgeState.sceneObjectId);
-        es.delete(key);
+      for (const key of edgesToRemove) {
+        const edgeState = es.get(key);
+        if (edgeState) {
+          scene.unregister(edgeState.sceneObjectId);
+          es.delete(key);
+        }
       }
-    }
-    // Remove from sim edges
-    simEdgesRef.current = simEdgesRef.current.filter(
-      e => e.source !== nodeId && e.target !== nodeId,
-    );
+      // Remove from sim edges
+      simEdgesRef.current = simEdgesRef.current.filter(
+        (e) => e.source !== nodeId && e.target !== nodeId,
+      );
 
-    // Remove from maps
-    ns.delete(nodeId);
-    simNodes.delete(nodeId);
-  }, []);
+      // Remove from maps
+      ns.delete(nodeId);
+      simNodes.delete(nodeId);
+    },
+    [],
+  );
 
-  const addEdgeInternal = useCallback((edge: ForceGraph3DEdge, scene: SceneGraph) => {
-    const es = edgeStatesRef.current;
-    const ns = nodeStatesRef.current;
-    const key = edgeKey(edge.source, edge.target);
+  const addEdgeInternal = useCallback(
+    (edge: ForceGraph3DEdge, scene: SceneGraph) => {
+      const es = edgeStatesRef.current;
+      const ns = nodeStatesRef.current;
+      const key = edgeKey(edge.source, edge.target);
 
-    // Validate endpoints exist
-    if (!ns.has(edge.source) || !ns.has(edge.target)) return;
-    // Skip self-loops
-    if (edge.source === edge.target) return;
-    // Skip duplicates
-    if (es.has(key)) return;
+      // Validate endpoints exist
+      if (!ns.has(edge.source) || !ns.has(edge.target)) return;
+      // Skip self-loops
+      if (edge.source === edge.target) return;
+      // Skip duplicates
+      if (es.has(key)) return;
 
-    const restLen = edge.length ?? autoRestLength(nodeStatesRef.current.size);
-    const stiffness = edge.stiffness ?? 0.1;
+      const restLen = edge.length ?? autoRestLength(nodeStatesRef.current.size);
+      const stiffness = edge.stiffness ?? 0.1;
 
-    // Simulation edge
-    const simEdge: SimEdge = {
-      source: edge.source,
-      target: edge.target,
-      restLength: restLen,
-      stiffness,
-    };
-    simEdgesRef.current.push(simEdge);
+      // Simulation edge
+      const simEdge: SimEdge = {
+        source: edge.source,
+        target: edge.target,
+        restLength: restLen,
+        stiffness,
+      };
+      simEdgesRef.current.push(simEdge);
 
-    // Scene object
-    const obj = createEdgeSceneObject(edge.source, edge.target, edge);
-    scene.register(obj);
-    objectMapRef.current.set(obj.id, obj);
+      // Scene object
+      const obj = createEdgeSceneObject(edge.source, edge.target, edge);
+      scene.register(obj);
+      objectMapRef.current.set(obj.id, obj);
 
-    const state: EdgeState = {
-      config: edge,
-      sceneObjectId: obj.id,
-    };
-    es.set(key, state);
-  }, []);
+      const state: EdgeState = {
+        config: edge,
+        sceneObjectId: obj.id,
+      };
+      es.set(key, state);
+    },
+    [],
+  );
 
-  const removeEdgeInternal = useCallback((source: string, target: string, scene: SceneGraph) => {
-    const es = edgeStatesRef.current;
-    const key = edgeKey(source, target);
-    const state = es.get(key);
-    if (!state) return;
+  const removeEdgeInternal = useCallback(
+    (source: string, target: string, scene: SceneGraph) => {
+      const es = edgeStatesRef.current;
+      const key = edgeKey(source, target);
+      const state = es.get(key);
+      if (!state) return;
 
-    scene.unregister(state.sceneObjectId);
-    es.delete(key);
-    simEdgesRef.current = simEdgesRef.current.filter(
-      e => !(e.source === source && e.target === target),
-    );
-  }, []);
+      scene.unregister(state.sceneObjectId);
+      es.delete(key);
+      simEdgesRef.current = simEdgesRef.current.filter(
+        (e) => !(e.source === source && e.target === target),
+      );
+    },
+    [],
+  );
 
   // ---- Camera helpers -------------------------------------------------------
 
@@ -436,9 +455,9 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     let maxDist = 0;
     for (const node of simNodes.values()) {
       const d = Math.sqrt(
-        node.position.x * node.position.x
-        + node.position.y * node.position.y
-        + node.position.z * node.position.z,
+        node.position.x * node.position.x +
+          node.position.y * node.position.y +
+          node.position.z * node.position.z,
       );
       if (d > maxDist) maxDist = d;
     }
@@ -455,23 +474,28 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     const H = height;
 
     // 1. Create canvas, append to container
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
-    canvas.style.display = 'block';
+    canvas.style.display = "block";
     node.appendChild(canvas);
 
     // 2. Create scene, pipeline, camera, viewport, lighting
     const scene = new SceneGraph();
     // Start with CPU pipeline immediately; async-upgrade to GPU if available
-    let activePipeline: import('../../3dSpace/src/render-pipeline').RenderPipeline = new CpuPipeline();
+    let activePipeline: import("../../3dSpace/src/render-pipeline").RenderPipeline =
+      new CpuPipeline();
     activePipeline.initialize(canvas);
-    createPipeline(canvas).then(gpuPipeline => {
-      if (gpuPipeline.name !== 'cpu') {
-        activePipeline.dispose();
-        activePipeline = gpuPipeline;
-      }
-    }).catch(() => { /* keep CPU */ });
+    createPipeline(canvas)
+      .then((gpuPipeline) => {
+        if (gpuPipeline.name !== "cpu") {
+          activePipeline.dispose();
+          activePipeline = gpuPipeline;
+        }
+      })
+      .catch(() => {
+        /* keep CPU */
+      });
     const lighting = new FlatShading();
 
     const dist = computeCameraDistance();
@@ -528,16 +552,24 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
 
           const simNode = simNodesRef.current.get(nodeId);
           if (simNode) {
-            if (updates.mass !== undefined) simNode.mass = Math.max(0.001, updates.mass);
+            if (updates.mass !== undefined)
+              simNode.mass = Math.max(0.001, updates.mass);
             if (updates.fixed !== undefined) simNode.fixed = updates.fixed;
             if (updates.position !== undefined) {
-              (simNode.position as { x: number; y: number; z: number }).x = updates.position.x;
-              (simNode.position as { x: number; y: number; z: number }).y = updates.position.y;
-              (simNode.position as { x: number; y: number; z: number }).z = updates.position.z;
+              (simNode.position as { x: number; y: number; z: number }).x =
+                updates.position.x;
+              (simNode.position as { x: number; y: number; z: number }).y =
+                updates.position.y;
+              (simNode.position as { x: number; y: number; z: number }).z =
+                updates.position.z;
             }
           }
         },
-        updateEdge: (source: string, target: string, updates: Partial<ForceGraph3DEdge>) => {
+        updateEdge: (
+          source: string,
+          target: string,
+          updates: Partial<ForceGraph3DEdge>,
+        ) => {
           const es = edgeStatesRef.current;
           const key = edgeKey(source, target);
           const state = es.get(key);
@@ -546,11 +578,13 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
           state.config = { ...state.config, ...updates };
 
           const simEdge = simEdgesRef.current.find(
-            e => e.source === source && e.target === target,
+            (e) => e.source === source && e.target === target,
           );
           if (simEdge) {
-            if (updates.length !== undefined) simEdge.restLength = updates.length;
-            if (updates.stiffness !== undefined) simEdge.stiffness = updates.stiffness;
+            if (updates.length !== undefined)
+              simEdge.restLength = updates.length;
+            if (updates.stiffness !== undefined)
+              simEdge.stiffness = updates.stiffness;
           }
         },
         getNodePositions: (): Map<string, Vec3> => {
@@ -590,7 +624,10 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
           cam.position = { x: 0, y: d * 0.3, z: d };
           cam.lookAt({ x: 0, y: 0, z: 0 });
         },
-        loadGraph: (graph: { nodes: ForceGraph3DNode[]; edges: ForceGraph3DEdge[] }) => {
+        loadGraph: (graph: {
+          nodes: ForceGraph3DNode[];
+          edges: ForceGraph3DEdge[];
+        }) => {
           // Clear everything
           for (const [, ns] of nodeStatesRef.current) {
             scene.unregister(ns.sceneObjectId);
@@ -625,7 +662,10 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     const orbitSpeed = 0.15; // radians per second
 
     const frame = (timestamp: number) => {
-      const dt = timestamp > 0 ? (timestamp - (frame as any)._last || timestamp) / 1000 : 0.016;
+      const dt =
+        timestamp > 0
+          ? (timestamp - (frame as any)._last || timestamp) / 1000
+          : 0.016;
       (frame as any)._last = timestamp;
 
       if (runningRef.current) {
@@ -643,7 +683,11 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
           if (!simNode) continue;
           const obj = objectMap.get(state.sceneObjectId);
           if (obj) {
-            obj.position = { x: simNode.position.x, y: simNode.position.y, z: simNode.position.z };
+            obj.position = {
+              x: simNode.position.x,
+              y: simNode.position.y,
+              z: simNode.position.z,
+            };
           }
         }
 
@@ -655,7 +699,12 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
           const thickness = edgeState.config.thickness ?? 0.1;
           const obj = objectMap.get(edgeState.sceneObjectId);
           if (obj) {
-            updateEdgeTransform(obj, sourceNode.position, targetNode.position, thickness);
+            updateEdgeTransform(
+              obj,
+              sourceNode.position,
+              targetNode.position,
+              thickness,
+            );
           }
         }
 
@@ -669,7 +718,11 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
       // Compute live bounding sphere from current node positions
       let maxNodeDist = 0;
       for (const sn of simNodesRef.current.values()) {
-        const d = Math.sqrt(sn.position.x * sn.position.x + sn.position.y * sn.position.y + sn.position.z * sn.position.z);
+        const d = Math.sqrt(
+          sn.position.x * sn.position.x +
+            sn.position.y * sn.position.y +
+            sn.position.z * sn.position.z,
+        );
         if (d > maxNodeDist) maxNodeDist = d;
       }
       const liveDist = Math.max(30, maxNodeDist * 2.5);
@@ -695,7 +748,9 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     let hoveredNodeId: string | null = null;
     let hoveredEdgeKey: string | null = null;
 
-    const hitTest = (e: MouseEvent): { nodeId: string; node: ForceGraph3DNode } | null => {
+    const hitTest = (
+      e: MouseEvent,
+    ): { nodeId: string; node: ForceGraph3DNode } | null => {
       const rect = canvas.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
@@ -705,7 +760,9 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
       const vpMat = mat4Multiply(projMat, viewMat);
 
       const ray = screenToRay(sx, sy, W, H, vpMat);
-      const allObjects = scene.getVisibleObjects().filter(o => o.boundingRadius !== undefined && o.boundingRadius > 0);
+      const allObjects = scene
+        .getVisibleObjects()
+        .filter((o) => o.boundingRadius !== undefined && o.boundingRadius > 0);
       const hit = pickObjects(ray, allObjects);
       if (!hit) return null;
 
@@ -725,7 +782,8 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     };
     const onMouseDblClick = (e: MouseEvent) => {
       const result = hitTest(e);
-      if (result && onNodeDoubleClick) onNodeDoubleClick(result.nodeId, result.node, e);
+      if (result && onNodeDoubleClick)
+        onNodeDoubleClick(result.nodeId, result.node, e);
     };
     const onMouseContextMenu = (e: MouseEvent) => {
       const result = hitTest(e);
@@ -736,7 +794,8 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
     };
     const onMouseDown = (e: MouseEvent) => {
       const result = hitTest(e);
-      if (result && onNodeMouseDown) onNodeMouseDown(result.nodeId, result.node, e);
+      if (result && onNodeMouseDown)
+        onNodeMouseDown(result.nodeId, result.node, e);
     };
     const onMouseUp = (e: MouseEvent) => {
       const result = hitTest(e);
@@ -747,26 +806,28 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
       const newHoveredId = result ? result.nodeId : null;
       if (newHoveredId !== hoveredNodeId) {
         hoveredNodeId = newHoveredId;
-        if (onNodeHover) onNodeHover(newHoveredId, result ? result.node : null, e);
+        if (onNodeHover)
+          onNodeHover(newHoveredId, result ? result.node : null, e);
       }
     };
 
-    if (onNodeClick) canvas.addEventListener('click', onMouseClick);
-    if (onNodeDoubleClick) canvas.addEventListener('dblclick', onMouseDblClick);
-    if (onNodeRightClick) canvas.addEventListener('contextmenu', onMouseContextMenu);
-    if (onNodeMouseDown) canvas.addEventListener('mousedown', onMouseDown);
-    if (onNodeMouseUp) canvas.addEventListener('mouseup', onMouseUp);
-    if (onNodeHover) canvas.addEventListener('mousemove', onMouseMove);
+    if (onNodeClick) canvas.addEventListener("click", onMouseClick);
+    if (onNodeDoubleClick) canvas.addEventListener("dblclick", onMouseDblClick);
+    if (onNodeRightClick)
+      canvas.addEventListener("contextmenu", onMouseContextMenu);
+    if (onNodeMouseDown) canvas.addEventListener("mousedown", onMouseDown);
+    if (onNodeMouseUp) canvas.addEventListener("mouseup", onMouseUp);
+    if (onNodeHover) canvas.addEventListener("mousemove", onMouseMove);
 
     // 8. Store cleanup
     cleanupRef.current = () => {
       cancelAnimationFrame(raf);
-      canvas.removeEventListener('click', onMouseClick);
-      canvas.removeEventListener('dblclick', onMouseDblClick);
-      canvas.removeEventListener('contextmenu', onMouseContextMenu);
-      canvas.removeEventListener('mousedown', onMouseDown);
-      canvas.removeEventListener('mouseup', onMouseUp);
-      canvas.removeEventListener('mousemove', onMouseMove);
+      canvas.removeEventListener("click", onMouseClick);
+      canvas.removeEventListener("dblclick", onMouseDblClick);
+      canvas.removeEventListener("contextmenu", onMouseContextMenu);
+      canvas.removeEventListener("mousedown", onMouseDown);
+      canvas.removeEventListener("mouseup", onMouseUp);
+      canvas.removeEventListener("mousemove", onMouseMove);
       if (canvas.parentNode) {
         canvas.parentNode.removeChild(canvas);
       }
@@ -775,7 +836,7 @@ export function ForceGraph3D(props: ForceGraph3DProps) {
 
   // ---- Render ---------------------------------------------------------------
 
-  return createElement('div', {
+  return createElement("div", {
     ref: containerCallback,
     style: { width: `${width}px`, height: `${height}px` },
   });

@@ -8,9 +8,10 @@
  * collapsible middle items, and proper ARIA semantics for accessibility.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback } from 'specifyjs/hooks';
-import { NavWrapper } from '../../wrapper/src/NavWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback } from "specifyjs/hooks";
+import { NavWrapper } from "../../wrapper/src/NavWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Types ------------------------------------------------------------------
 
@@ -23,7 +24,7 @@ export interface BreadcrumbItem {
   onClick?: () => void;
 }
 
-export type BreadcrumbSize = 'sm' | 'md' | 'lg';
+export type BreadcrumbSize = "sm" | "md" | "lg";
 
 export interface BreadcrumbProps {
   /** Ordered list of breadcrumb items (first = root, last = current page) */
@@ -38,21 +39,17 @@ export interface BreadcrumbProps {
 
 // -- Helpers ----------------------------------------------------------------
 
-const SIZE_MAP: Record<BreadcrumbSize, { fontSize: string; padding: string }> = {
-  sm: { fontSize: '12px', padding: '4px 0' },
-  md: { fontSize: '14px', padding: '6px 0' },
-  lg: { fontSize: '16px', padding: '8px 0' },
-};
+const SIZE_MAP: Record<BreadcrumbSize, { fontSize: string; padding: string }> =
+  {
+    sm: { fontSize: "12px", padding: "4px 0" },
+    md: { fontSize: "14px", padding: "6px 0" },
+    lg: { fontSize: "16px", padding: "8px 0" },
+  };
 
 // -- Component --------------------------------------------------------------
 
 export function Breadcrumb(props: BreadcrumbProps) {
-  const {
-    items,
-    separator = '/',
-    maxItems,
-    size = 'md',
-  } = props;
+  const { items, separator = "/", maxItems, size = "md" } = props;
 
   const [expanded, setExpanded] = useState(false);
   const sizeStyle = SIZE_MAP[size];
@@ -71,36 +68,40 @@ export function Breadcrumb(props: BreadcrumbProps) {
     const tailCount = maxItems - 1;
     visibleItems = [
       ...items.slice(0, headCount),
-      { label: '...' } as BreadcrumbItem,
+      { label: "..." } as BreadcrumbItem,
       ...items.slice(items.length - tailCount),
     ];
   }
 
   const separatorEl = (node: string | unknown) => {
-    if (typeof node === 'string') {
+    if (typeof node === "string") {
       return createElement(
-        'span',
+        "span",
         {
-          'aria-hidden': 'true',
+          "aria-hidden": "true",
           style: {
-            margin: '0 8px',
-            color: '#9ca3af',
-            userSelect: 'none',
+            margin: "0 8px",
+            color: cssVar("textDisabled"),
+            userSelect: "none",
           },
         },
         node,
       );
     }
     return createElement(
-      'span',
-      { 'aria-hidden': 'true', style: { margin: '0 8px' } },
+      "span",
+      { "aria-hidden": "true", style: { margin: "0 8px" } },
       node,
     );
   };
 
-  const renderItem = (item: BreadcrumbItem, index: number, arr: BreadcrumbItem[]) => {
+  const renderItem = (
+    item: BreadcrumbItem,
+    index: number,
+    arr: BreadcrumbItem[],
+  ) => {
     const isLast = index === arr.length - 1;
-    const isEllipsis = collapsed && item.label === '...' && index === 1;
+    const isEllipsis = collapsed && item.label === "..." && index === 1;
 
     const children: unknown[] = [];
 
@@ -113,34 +114,34 @@ export function Breadcrumb(props: BreadcrumbProps) {
       // Expandable ellipsis button
       children.push(
         createElement(
-          'button',
+          "button",
           {
-            type: 'button',
+            type: "button",
             onClick: handleExpand,
             style: {
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '2px 4px',
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: "2px 4px",
               fontSize: sizeStyle.fontSize,
-              color: '#6b7280',
-              fontFamily: 'inherit',
+              color: cssVar("textMuted"),
+              fontFamily: "inherit",
             },
-            'aria-label': 'Show all breadcrumb items',
+            "aria-label": "Show all breadcrumb items",
           },
-          '...',
+          "...",
         ),
       );
     } else if (isLast) {
       // Current page — no link
       children.push(
         createElement(
-          'span',
+          "span",
           {
-            'aria-current': 'page',
+            "aria-current": "page",
             style: {
-              color: '#1f2937',
-              fontWeight: '600',
+              color: cssVar("text"),
+              fontWeight: "600",
               fontSize: sizeStyle.fontSize,
             },
           },
@@ -150,7 +151,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
     } else if (item.href) {
       children.push(
         createElement(
-          'a',
+          "a",
           {
             href: item.href,
             onClick: item.onClick
@@ -160,8 +161,8 @@ export function Breadcrumb(props: BreadcrumbProps) {
                 }
               : undefined,
             style: {
-              color: '#2563eb',
-              textDecoration: 'none',
+              color: cssVar("primaryHover"),
+              textDecoration: "none",
               fontSize: sizeStyle.fontSize,
             },
           },
@@ -171,18 +172,18 @@ export function Breadcrumb(props: BreadcrumbProps) {
     } else if (item.onClick) {
       children.push(
         createElement(
-          'button',
+          "button",
           {
-            type: 'button',
+            type: "button",
             onClick: item.onClick,
             style: {
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#2563eb',
-              padding: '0',
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              color: cssVar("primaryHover"),
+              padding: "0",
               fontSize: sizeStyle.fontSize,
-              fontFamily: 'inherit',
+              fontFamily: "inherit",
             },
           },
           item.label,
@@ -191,20 +192,22 @@ export function Breadcrumb(props: BreadcrumbProps) {
     } else {
       children.push(
         createElement(
-          'span',
-          { style: { color: '#6b7280', fontSize: sizeStyle.fontSize } },
+          "span",
+          {
+            style: { color: cssVar("textMuted"), fontSize: sizeStyle.fontSize },
+          },
           item.label,
         ),
       );
     }
 
     return createElement(
-      'li',
+      "li",
       {
         key: String(index),
         style: {
-          display: 'inline-flex',
-          alignItems: 'center',
+          display: "inline-flex",
+          alignItems: "center",
         },
       },
       ...children,
@@ -218,27 +221,27 @@ export function Breadcrumb(props: BreadcrumbProps) {
   return createElement(
     NavWrapper,
     {
-      orientation: 'horizontal',
-      role: 'navigation',
-      ariaLabel: 'Breadcrumb',
+      orientation: "horizontal",
+      role: "navigation",
+      ariaLabel: "Breadcrumb",
       keyboardNav: false,
       styling: {
-        border: 'none',
-        borderRadius: '0',
+        border: "none",
+        borderRadius: "0",
         padding: sizeStyle.padding,
-        backgroundColor: 'transparent',
+        backgroundColor: "transparent",
       },
     },
     createElement(
-      'ol',
+      "ol",
       {
         style: {
-          display: 'flex',
-          alignItems: 'center',
-          listStyle: 'none',
-          margin: '0',
-          padding: '0',
-          flexWrap: 'wrap',
+          display: "flex",
+          alignItems: "center",
+          listStyle: "none",
+          margin: "0",
+          padding: "0",
+          flexWrap: "wrap",
         },
       },
       ...listItems,

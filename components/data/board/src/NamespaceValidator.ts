@@ -9,8 +9,8 @@
  * A parent and descendant cannot share names.
  */
 
-import type { BoardItem, Container, Card } from './types';
-import { isCard, isContainer, getItemId } from './types';
+import type { BoardItem, Container, Card } from "./types";
+import { isCard, isContainer, getItemId } from "./types";
 
 // ---------------------------------------------------------------------------
 // Collect all names in a scope (container + all descendants)
@@ -73,7 +73,10 @@ export function validateNameInScope(
   }
 
   // Collect all names from contents and descendants
-  const existingNames = collectContainerNamesInScope(container.contents, excludeId);
+  const existingNames = collectContainerNamesInScope(
+    container.contents,
+    excludeId,
+  );
   return !existingNames.has(name);
 }
 

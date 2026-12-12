@@ -5,10 +5,17 @@
  * MultilineField — Multi-line textarea with FormFieldWrapper.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useId } from 'specifyjs/hooks';
-import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
-import type { FormFieldWrapperStyle, InputBaseStyle } from '../../wrapper/src/FormFieldWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useId } from "specifyjs/hooks";
+import {
+  FormFieldWrapper,
+  buildInputStyle,
+} from "../../wrapper/src/FormFieldWrapper";
+import type {
+  FormFieldWrapperStyle,
+  InputBaseStyle,
+} from "../../wrapper/src/FormFieldWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface MultilineFieldProps {
   /** Current value (controlled) */
@@ -57,9 +64,9 @@ export interface MultilineFieldProps {
 export function MultilineField(props: MultilineFieldProps) {
   const [focused, setFocused] = useState(false);
   const [charCount, setCharCount] = useState(
-    (props.value ?? props.defaultValue ?? '').length,
+    (props.value ?? props.defaultValue ?? "").length,
   );
-  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = props.id ?? `ml-${autoId}`;
 
   const baseStyle = buildInputStyle(props.inputStyle ?? {}, {
@@ -69,8 +76,8 @@ export function MultilineField(props: MultilineFieldProps) {
 
   const textareaStyle: Record<string, string> = {
     ...baseStyle,
-    resize: props.autoResize ? 'none' : 'vertical',
-    lineHeight: '1.5',
+    resize: props.autoResize ? "none" : "vertical",
+    lineHeight: "1.5",
     ...(props.minHeight ? { minHeight: props.minHeight } : {}),
     ...(props.maxHeight ? { maxHeight: props.maxHeight } : {}),
   };
@@ -84,14 +91,14 @@ export function MultilineField(props: MultilineFieldProps) {
 
       // Auto-resize
       if (props.autoResize) {
-        target.style.height = 'auto';
+        target.style.height = "auto";
         target.style.height = `${target.scrollHeight}px`;
       }
     },
     [props.onChange, props.autoResize],
   );
 
-  const textarea = createElement('textarea', {
+  const textarea = createElement("textarea", {
     id: inputId,
     name: props.name,
     value: props.value,
@@ -100,9 +107,9 @@ export function MultilineField(props: MultilineFieldProps) {
     maxLength: props.maxLength ? String(props.maxLength) : undefined,
     readOnly: props.readOnly,
     disabled: props.disabled,
-    'aria-invalid': props.error ? 'true' : undefined,
-    'aria-required': props.required ? 'true' : undefined,
-    className: `multiline-input ${props.className ?? ''}`.trim(),
+    "aria-invalid": props.error ? "true" : undefined,
+    "aria-required": props.required ? "true" : undefined,
+    className: `multiline-input ${props.className ?? ""}`.trim(),
     style: textareaStyle,
     onFocus: () => setFocused(true),
     onBlur: (e: Event) => {
@@ -115,21 +122,31 @@ export function MultilineField(props: MultilineFieldProps) {
   const counter =
     props.showCount && props.maxLength
       ? createElement(
-          'div',
+          "div",
           {
             style: {
-              fontSize: '11px',
-              color: charCount > (props.maxLength ?? Infinity) * 0.9 ? '#ef4444' : '#9ca3af',
-              textAlign: 'right',
-              marginTop: '2px',
+              fontSize: "11px",
+              color:
+                charCount > (props.maxLength ?? Infinity) * 0.9
+                  ? cssVar("danger")
+                  : cssVar("textMuted"),
+              textAlign: "right",
+              marginTop: "2px",
             },
           },
           `${charCount}/${props.maxLength}`,
         )
       : props.showCount
         ? createElement(
-            'div',
-            { style: { fontSize: '11px', color: '#9ca3af', textAlign: 'right', marginTop: '2px' } },
+            "div",
+            {
+              style: {
+                fontSize: "11px",
+                color: cssVar("textMuted"),
+                textAlign: "right",
+                marginTop: "2px",
+              },
+            },
             `${charCount} characters`,
           )
         : null;

@@ -9,29 +9,29 @@
  * smaller monospace-friendly fonts, no animation.
  */
 
-import type { VizTheme } from './VizTheme.types';
-import { deepFreeze } from './freeze';
+import type { VizTheme } from "./VizTheme.types";
+import { deepFreeze } from "./freeze";
 
 export const crisp: VizTheme = deepFreeze({
   fontFamily: '"Inter", "Helvetica Neue", Arial, sans-serif',
   fontFamilyMono: '"JetBrains Mono", "Fira Code", "Consolas", monospace',
   fontSize: {
-    axis: '11px',
-    label: '11px',
-    title: '13px',
+    axis: "11px",
+    label: "11px",
+    title: "13px",
   },
   lineWidth: {
     grid: 0.4,
     axis: 0.75,
     series: 1,
   },
-  lineCap: 'butt',
+  lineCap: "butt",
   spacing: {
     padding: { top: 12, right: 12, bottom: 32, left: 44 },
   },
   border: {
-    radius: '0',
-    width: '0',
+    radius: "0",
+    width: "0",
   },
   axis: {
     showGrid: true,
@@ -48,7 +48,7 @@ export const crisp: VizTheme = deepFreeze({
   },
   legend: {
     swatchSize: 8,
-    spacing: '6px',
+    spacing: "6px",
   },
   animation: {
     duration: 0,

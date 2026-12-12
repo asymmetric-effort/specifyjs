@@ -1,13 +1,13 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { SceneObject } from './scene-object';
+import type { Vec3 } from "../../../math/src/vec";
+import type { SceneObject } from "./scene-object";
 
 /**
  * Boundary behavior when an object reaches the edge of finite space.
  */
-export type BoundaryMode = 'none' | 'clamp' | 'wrap' | 'bounce' | 'destroy';
+export type BoundaryMode = "none" | "clamp" | "wrap" | "bounce" | "destroy";
 
 /** Axis-aligned bounding box defined by min and max corners. */
 export interface SpaceBounds {
@@ -29,9 +29,14 @@ export function clampToBounds(
 
 /** Check if a position is within bounds. */
 export function isInBounds(position: Vec3, bounds: SpaceBounds): boolean {
-  return position.x >= bounds.min.x && position.x <= bounds.max.x &&
-         position.y >= bounds.min.y && position.y <= bounds.max.y &&
-         position.z >= bounds.min.z && position.z <= bounds.max.z;
+  return (
+    position.x >= bounds.min.x &&
+    position.x <= bounds.max.x &&
+    position.y >= bounds.min.y &&
+    position.y <= bounds.max.y &&
+    position.z >= bounds.min.z &&
+    position.z <= bounds.max.z
+  );
 }
 
 /** Compute the center of bounds. */
@@ -67,16 +72,16 @@ export function applyBoundary(
   mode: BoundaryMode,
   velocity?: { x: number; y: number; z: number },
 ): boolean {
-  if (mode === 'none') return true;
+  if (mode === "none") return true;
 
   const pos = obj.position;
 
   switch (mode) {
-    case 'clamp':
+    case "clamp":
       obj.position = clampToBounds(pos, bounds);
       return true;
 
-    case 'wrap': {
+    case "wrap": {
       const size = boundsSize(bounds);
       let { x, y, z } = pos;
       if (x < bounds.min.x) x = bounds.max.x - ((bounds.min.x - x) % size.x);
@@ -89,15 +94,33 @@ export function applyBoundary(
       return true;
     }
 
-    case 'bounce': {
+    case "bounce": {
       let { x, y, z } = pos;
       const vel = velocity ?? { x: 0, y: 0, z: 0 };
-      if (x < bounds.min.x) { x = bounds.min.x; vel.x = Math.abs(vel.x); }
-      if (x > bounds.max.x) { x = bounds.max.x; vel.x = -Math.abs(vel.x); }
-      if (y < bounds.min.y) { y = bounds.min.y; vel.y = Math.abs(vel.y); }
-      if (y > bounds.max.y) { y = bounds.max.y; vel.y = -Math.abs(vel.y); }
-      if (z < bounds.min.z) { z = bounds.min.z; vel.z = Math.abs(vel.z); }
-      if (z > bounds.max.z) { z = bounds.max.z; vel.z = -Math.abs(vel.z); }
+      if (x < bounds.min.x) {
+        x = bounds.min.x;
+        vel.x = Math.abs(vel.x);
+      }
+      if (x > bounds.max.x) {
+        x = bounds.max.x;
+        vel.x = -Math.abs(vel.x);
+      }
+      if (y < bounds.min.y) {
+        y = bounds.min.y;
+        vel.y = Math.abs(vel.y);
+      }
+      if (y > bounds.max.y) {
+        y = bounds.max.y;
+        vel.y = -Math.abs(vel.y);
+      }
+      if (z < bounds.min.z) {
+        z = bounds.min.z;
+        vel.z = Math.abs(vel.z);
+      }
+      if (z > bounds.max.z) {
+        z = bounds.max.z;
+        vel.z = -Math.abs(vel.z);
+      }
       obj.position = { x, y, z };
       if (velocity) {
         velocity.x = vel.x;
@@ -107,7 +130,7 @@ export function applyBoundary(
       return true;
     }
 
-    case 'destroy':
+    case "destroy":
       return isInBounds(pos, bounds);
   }
 }

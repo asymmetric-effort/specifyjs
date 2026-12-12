@@ -8,9 +8,10 @@
  * the current color as a swatch. Supports onChange callback.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useRef, useId } from 'specifyjs/hooks';
-import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback, useRef, useId } from "specifyjs/hooks";
+import { FormFieldWrapper } from "../../wrapper/src/FormFieldWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface ColorWheelProps {
   /** Current color value (hex string) */
@@ -30,10 +31,10 @@ export interface ColorWheelProps {
 }
 
 export function ColorWheel(props: ColorWheelProps) {
-  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = props.id ?? `cw-${autoId}`;
   const {
-    value = '#000000',
+    value = "#000000",
     onChange,
     size = 32,
     showLabel = true,
@@ -55,64 +56,66 @@ export function ColorWheel(props: ColorWheelProps) {
   );
 
   const containerStyle: Record<string, string> = {
-    display: 'inline-flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '4px',
+    display: "inline-flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "4px",
   };
 
   const swatchStyle: Record<string, string> = {
     width: `${size}px`,
     height: `${size}px`,
-    borderRadius: '6px',
-    border: '2px solid #d1d5db',
+    borderRadius: "6px",
+    border: "2px solid #d1d5db",
     backgroundColor: color,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    position: 'relative',
-    overflow: 'hidden',
+    cursor: disabled ? "not-allowed" : "pointer",
+    position: "relative",
+    overflow: "hidden",
   };
 
   const inputStyle: Record<string, string> = {
-    position: 'absolute',
-    top: '0',
-    left: '0',
-    width: '100%',
-    height: '100%',
-    opacity: '0',
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    border: 'none',
-    padding: '0',
+    position: "absolute",
+    top: "0",
+    left: "0",
+    width: "100%",
+    height: "100%",
+    opacity: "0",
+    cursor: disabled ? "not-allowed" : "pointer",
+    border: "none",
+    padding: "0",
   };
 
-  return createElement(FormFieldWrapper, {
-    label,
-    htmlFor: inputId,
-  },
+  return createElement(
+    FormFieldWrapper,
+    {
+      label,
+      htmlFor: inputId,
+    },
     createElement(
-      'div',
+      "div",
       { style: containerStyle },
       createElement(
-        'div',
+        "div",
         { style: swatchStyle },
-        createElement('input', {
+        createElement("input", {
           id: inputId,
           ref: inputRef,
-          type: 'color',
+          type: "color",
           value: color,
           onInput: handleChange,
           disabled,
           style: inputStyle,
-          'aria-label': label || 'Color',
+          "aria-label": label || "Color",
         }),
       ),
       showLabel
         ? createElement(
-            'span',
+            "span",
             {
               style: {
-                fontSize: '11px',
-                fontFamily: 'monospace',
-                color: '#64748b',
+                fontSize: "11px",
+                fontFamily: "monospace",
+                color: cssVar("textMuted"),
               },
             },
             color,

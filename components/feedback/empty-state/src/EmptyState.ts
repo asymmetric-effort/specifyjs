@@ -8,7 +8,8 @@
  * descriptive text, and an optional call-to-action button.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -38,45 +39,49 @@ export interface EmptyStateProps {
 
 export function EmptyState(props: EmptyStateProps) {
   return createElement(
-    'div',
+    "div",
     {
       style: {
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '48px 24px',
-        gap: '16px',
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        padding: "48px 24px",
+        gap: "16px",
       },
     },
     // Image
     props.image
-      ? createElement('img', {
+      ? createElement("img", {
           src: props.image,
-          alt: '',
-          style: { maxWidth: '200px', maxHeight: '160px', objectFit: 'contain' },
+          alt: "",
+          style: {
+            maxWidth: "200px",
+            maxHeight: "160px",
+            objectFit: "contain",
+          },
         })
       : null,
     // Icon
     props.icon
       ? createElement(
-          'div',
-          { style: { fontSize: '48px', lineHeight: '1' } },
+          "div",
+          { style: { fontSize: "48px", lineHeight: "1" } },
           props.icon,
         )
       : null,
     // Title
     props.title
       ? createElement(
-          'h3',
+          "h3",
           {
             style: {
-              margin: '0',
-              fontSize: '20px',
-              fontWeight: '600',
-              color: '#111827',
-              lineHeight: '1.4',
+              margin: "0",
+              fontSize: "20px",
+              fontWeight: "600",
+              color: cssVar("text"),
+              lineHeight: "1.4",
             },
           },
           props.title,
@@ -85,14 +90,14 @@ export function EmptyState(props: EmptyStateProps) {
     // Description
     props.description
       ? createElement(
-          'p',
+          "p",
           {
             style: {
-              margin: '0',
-              fontSize: '14px',
-              color: '#6b7280',
-              maxWidth: '360px',
-              lineHeight: '1.6',
+              margin: "0",
+              fontSize: "14px",
+              color: cssVar("textMuted"),
+              maxWidth: "360px",
+              lineHeight: "1.6",
             },
           },
           props.description,
@@ -101,19 +106,19 @@ export function EmptyState(props: EmptyStateProps) {
     // Action button
     props.action
       ? createElement(
-          'button',
+          "button",
           {
             onclick: props.action.onClick,
             style: {
-              marginTop: '8px',
-              padding: '10px 24px',
-              fontSize: '14px',
-              fontWeight: '500',
-              color: '#ffffff',
-              backgroundColor: '#3b82f6',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
+              marginTop: "8px",
+              padding: "10px 24px",
+              fontSize: "14px",
+              fontWeight: "500",
+              color: "#ffffff",
+              backgroundColor: cssVar("primary"),
+              border: "none",
+              borderRadius: "6px",
+              cursor: "pointer",
             },
           },
           props.action.label,

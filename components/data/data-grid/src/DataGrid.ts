@@ -6,8 +6,15 @@
  * selection, filtering, and sticky header support.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import {
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface DataGridColumn {
   /** Property key in the row data */
@@ -38,9 +45,9 @@ export interface DataGridProps {
   /** Current sort column key */
   sortBy?: string;
   /** Sort direction */
-  sortDir?: 'asc' | 'desc';
+  sortDir?: "asc" | "desc";
   /** Sort change handler */
-  onSort?: (columnKey: string, direction: 'asc' | 'desc') => void;
+  onSort?: (columnKey: string, direction: "asc" | "desc") => void;
   /** Enable row selection checkboxes */
   selectable?: boolean;
   /** Currently selected row indices */
@@ -60,88 +67,93 @@ export interface DataGridProps {
 // ── Styles ──────────────────────────────────────────────────────────────
 
 const baseTableStyle: Record<string, string> = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  fontSize: '14px',
-  color: '#1f2937',
+  width: "100%",
+  borderCollapse: "collapse",
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontSize: "14px",
+  color: cssVar("text"),
 };
 
 const baseHeaderCellStyle: Record<string, string> = {
-  padding: '10px 12px',
-  textAlign: 'left',
-  fontWeight: '600',
-  backgroundColor: '#f9fafb',
-  borderBottom: '2px solid #e5e7eb',
-  userSelect: 'none',
-  whiteSpace: 'nowrap',
+  padding: "10px 12px",
+  textAlign: "left",
+  fontWeight: "600",
+  backgroundColor: cssVar("surfaceSubtle"),
+  borderBottom: `2px solid ${cssVar("border")}`,
+  userSelect: "none",
+  whiteSpace: "nowrap",
 };
 
 const baseCellStyle: Record<string, string> = {
-  padding: '10px 12px',
-  borderBottom: '1px solid #e5e7eb',
+  padding: "10px 12px",
+  borderBottom: `1px solid ${cssVar("border")}`,
 };
 
-const compactCellPadding = '6px 8px';
+const compactCellPadding = "6px 8px";
 
 const sortIndicatorStyle: Record<string, string> = {
-  marginLeft: '4px',
-  fontSize: '12px',
-  color: '#6b7280',
+  marginLeft: "4px",
+  fontSize: "12px",
+  color: cssVar("textMuted"),
 };
 
 const filterInputStyle: Record<string, string> = {
-  width: '100%',
-  padding: '4px 8px',
-  border: '1px solid #d1d5db',
-  borderRadius: '4px',
-  fontSize: '12px',
-  boxSizing: 'border-box',
+  width: "100%",
+  padding: "4px 8px",
+  border: `1px solid ${cssVar("border")}`,
+  borderRadius: "4px",
+  fontSize: "12px",
+  boxSizing: "border-box",
 };
 
 const paginationWrapperStyle: Record<string, string> = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '10px 12px',
-  fontSize: '13px',
-  color: '#6b7280',
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  padding: "10px 12px",
+  fontSize: "13px",
+  color: cssVar("textMuted"),
 };
 
 const pageButtonStyle: Record<string, string> = {
-  padding: '4px 10px',
-  margin: '0 2px',
-  border: '1px solid #d1d5db',
-  borderRadius: '4px',
-  backgroundColor: '#fff',
-  cursor: 'pointer',
-  fontSize: '13px',
+  padding: "4px 10px",
+  margin: "0 2px",
+  border: `1px solid ${cssVar("border")}`,
+  borderRadius: "4px",
+  backgroundColor: cssVar("surface"),
+  cursor: "pointer",
+  fontSize: "13px",
 };
 
 const pageButtonActiveStyle: Record<string, string> = {
   ...pageButtonStyle,
-  backgroundColor: '#3b82f6',
-  color: '#fff',
-  borderColor: '#3b82f6',
+  backgroundColor: cssVar("primary"),
+  color: "#fff",
+  borderColor: cssVar("primary"),
 };
 
 const pageButtonDisabledStyle: Record<string, string> = {
   ...pageButtonStyle,
-  opacity: '0.5',
-  cursor: 'default',
+  opacity: "0.5",
+  cursor: "default",
 };
 
 const checkboxStyle: Record<string, string> = {
-  cursor: 'pointer',
-  width: '16px',
-  height: '16px',
+  cursor: "pointer",
+  width: "16px",
+  height: "16px",
 };
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 
-function getSortIndicator(columnKey: string, sortBy?: string, sortDir?: 'asc' | 'desc'): string {
-  if (columnKey !== sortBy) return '\u2195'; // up-down arrow
-  return sortDir === 'asc' ? '\u2191' : '\u2193';
+function getSortIndicator(
+  columnKey: string,
+  sortBy?: string,
+  sortDir?: "asc" | "desc",
+): string {
+  if (columnKey !== sortBy) return "\u2195"; // up-down arrow
+  return sortDir === "asc" ? "\u2191" : "\u2193";
 }
 
 // ── Component ───────────────────────────────────────────────────────────
@@ -168,8 +180,10 @@ export function DataGrid(props: DataGridProps) {
   // ── Internal state (uncontrolled fallbacks) ─────────────────────────
 
   const [internalPage, setInternalPage] = useState(0);
-  const [internalSortBy, setInternalSortBy] = useState<string | undefined>(undefined);
-  const [internalSortDir, setInternalSortDir] = useState<'asc' | 'desc'>('asc');
+  const [internalSortBy, setInternalSortBy] = useState<string | undefined>(
+    undefined,
+  );
+  const [internalSortDir, setInternalSortDir] = useState<"asc" | "desc">("asc");
   const [internalSelected, setInternalSelected] = useState<number[]>([]);
   const [filters, setFilters] = useState<Record<string, string>>({});
 
@@ -181,11 +195,13 @@ export function DataGrid(props: DataGridProps) {
   // ── Filtering ───────────────────────────────────────────────────────
 
   const filteredData = useMemo(() => {
-    const activeFilters = Object.entries(filters).filter(([, v]) => v.length > 0);
+    const activeFilters = Object.entries(filters).filter(
+      ([, v]) => v.length > 0,
+    );
     if (activeFilters.length === 0) return data;
     return data.filter((row) =>
       activeFilters.every(([key, term]) => {
-        const cellValue = String(row[key] ?? '').toLowerCase();
+        const cellValue = String(row[key] ?? "").toLowerCase();
         return cellValue.includes(term.toLowerCase());
       }),
     );
@@ -202,13 +218,13 @@ export function DataGrid(props: DataGridProps) {
       if (aVal == null && bVal == null) return 0;
       if (aVal == null) return 1;
       if (bVal == null) return -1;
-      if (typeof aVal === 'number' && typeof bVal === 'number') {
-        return sortDir === 'asc' ? aVal - bVal : bVal - aVal;
+      if (typeof aVal === "number" && typeof bVal === "number") {
+        return sortDir === "asc" ? aVal - bVal : bVal - aVal;
       }
       const aStr = String(aVal);
       const bStr = String(bVal);
       const cmp = aStr.localeCompare(bStr);
-      return sortDir === 'asc' ? cmp : -cmp;
+      return sortDir === "asc" ? cmp : -cmp;
     });
     return sorted;
   }, [filteredData, sortByKey, sortDir]);
@@ -216,8 +232,12 @@ export function DataGrid(props: DataGridProps) {
   // ── Pagination ──────────────────────────────────────────────────────
 
   const totalRows = sortedData.length;
-  const totalPages = pageSize ? Math.max(1, Math.ceil(totalRows / pageSize)) : 1;
-  const pagedData = pageSize ? sortedData.slice(page * pageSize, (page + 1) * pageSize) : sortedData;
+  const totalPages = pageSize
+    ? Math.max(1, Math.ceil(totalRows / pageSize))
+    : 1;
+  const pagedData = pageSize
+    ? sortedData.slice(page * pageSize, (page + 1) * pageSize)
+    : sortedData;
 
   const setPage = useCallback(
     (p: number) => {
@@ -231,7 +251,7 @@ export function DataGrid(props: DataGridProps) {
 
   const handleSort = useCallback(
     (key: string) => {
-      const newDir = sortByKey === key && sortDir === 'asc' ? 'desc' : 'asc';
+      const newDir = sortByKey === key && sortDir === "asc" ? "desc" : "asc";
       if (onSort) {
         onSort(key, newDir);
       } else {
@@ -256,7 +276,9 @@ export function DataGrid(props: DataGridProps) {
   );
 
   const toggleAll = useCallback(() => {
-    const allIndices = pagedData.map((_, i) => (pageSize ? page * pageSize + i : i));
+    const allIndices = pagedData.map((_, i) =>
+      pageSize ? page * pageSize + i : i,
+    );
     const allSelected = allIndices.every((i) => selected.includes(i));
     const next = allSelected
       ? selected.filter((i) => !allIndices.includes(i))
@@ -289,26 +311,34 @@ export function DataGrid(props: DataGridProps) {
   const headerCells: unknown[] = [];
 
   if (selectable) {
-    const allPageIndices = pagedData.map((_, i) => (pageSize ? page * pageSize + i : i));
-    const allChecked = allPageIndices.length > 0 && allPageIndices.every((i) => selected.includes(i));
+    const allPageIndices = pagedData.map((_, i) =>
+      pageSize ? page * pageSize + i : i,
+    );
+    const allChecked =
+      allPageIndices.length > 0 &&
+      allPageIndices.every((i) => selected.includes(i));
 
     headerCells.push(
-      createElement('th', {
-        key: '__select_all',
-        style: {
-          ...baseHeaderCellStyle,
-          padding: cellPad,
-          width: '40px',
-          textAlign: 'center',
-          ...(stickyHeader ? { position: 'sticky', top: '0', zIndex: '2' } : {}),
+      createElement(
+        "th",
+        {
+          key: "__select_all",
+          style: {
+            ...baseHeaderCellStyle,
+            padding: cellPad,
+            width: "40px",
+            textAlign: "center",
+            ...(stickyHeader
+              ? { position: "sticky", top: "0", zIndex: "2" }
+              : {}),
+          },
         },
-      },
-        createElement('input', {
-          type: 'checkbox',
+        createElement("input", {
+          type: "checkbox",
           checked: allChecked,
           onChange: toggleAll,
           style: checkboxStyle,
-          'aria-label': 'Select all rows',
+          "aria-label": "Select all rows",
         }),
       ),
     );
@@ -319,35 +349,50 @@ export function DataGrid(props: DataGridProps) {
       ...baseHeaderCellStyle,
       padding: cellPad,
       ...(col.width ? { width: col.width } : {}),
-      ...(col.sortable ? { cursor: 'pointer' } : {}),
-      ...(bordered ? { border: '1px solid #e5e7eb' } : {}),
-      ...(stickyHeader ? { position: 'sticky', top: '0', zIndex: '2' } : {}),
+      ...(col.sortable ? { cursor: "pointer" } : {}),
+      ...(bordered ? { border: `1px solid ${cssVar("border")}` } : {}),
+      ...(stickyHeader ? { position: "sticky", top: "0", zIndex: "2" } : {}),
     };
 
     const children: unknown[] = [col.header];
 
     if (col.sortable) {
       children.push(
-        createElement('span', { style: sortIndicatorStyle }, getSortIndicator(col.key, sortByKey, sortDir)),
+        createElement(
+          "span",
+          { style: sortIndicatorStyle },
+          getSortIndicator(col.key, sortByKey, sortDir),
+        ),
       );
     }
 
     headerCells.push(
-      createElement('th', {
-        key: col.key,
-        style: cellStyle,
-        onClick: col.sortable ? () => handleSort(col.key) : undefined,
-        onKeyDown: col.sortable ? (e: Event) => {
-          const key = (e as KeyboardEvent).key;
-          if (key === 'Enter' || key === ' ') {
-            e.preventDefault();
-            handleSort(col.key);
-          }
-        } : undefined,
-        tabIndex: col.sortable ? 0 : undefined,
-        role: col.sortable ? 'columnheader' : undefined,
-        'aria-sort': sortByKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined,
-      }, ...children),
+      createElement(
+        "th",
+        {
+          key: col.key,
+          style: cellStyle,
+          onClick: col.sortable ? () => handleSort(col.key) : undefined,
+          onKeyDown: col.sortable
+            ? (e: Event) => {
+                const key = (e as KeyboardEvent).key;
+                if (key === "Enter" || key === " ") {
+                  e.preventDefault();
+                  handleSort(col.key);
+                }
+              }
+            : undefined,
+          tabIndex: col.sortable ? 0 : undefined,
+          role: col.sortable ? "columnheader" : undefined,
+          "aria-sort":
+            sortByKey === col.key
+              ? sortDir === "asc"
+                ? "ascending"
+                : "descending"
+              : undefined,
+        },
+        ...children,
+      ),
     );
   }
 
@@ -360,31 +405,40 @@ export function DataGrid(props: DataGridProps) {
 
     if (selectable) {
       filterCells.push(
-        createElement('th', { key: '__filter_spacer', style: { padding: cellPad } }),
+        createElement("th", {
+          key: "__filter_spacer",
+          style: { padding: cellPad },
+        }),
       );
     }
 
     for (const col of columns) {
       filterCells.push(
-        createElement('th', {
-          key: `filter_${col.key}`,
-          style: { padding: '4px 8px', backgroundColor: '#f9fafb' },
-        },
+        createElement(
+          "th",
+          {
+            key: `filter_${col.key}`,
+            style: {
+              padding: "4px 8px",
+              backgroundColor: cssVar("surfaceSubtle"),
+            },
+          },
           col.filterable
-            ? createElement('input', {
-                type: 'text',
+            ? createElement("input", {
+                type: "text",
                 placeholder: `Filter ${col.header}...`,
                 style: filterInputStyle,
-                value: filters[col.key] ?? '',
-                onInput: (e: Event) => handleFilter(col.key, (e.target as HTMLInputElement).value),
-                'aria-label': `Filter by ${col.header}`,
+                value: filters[col.key] ?? "",
+                onInput: (e: Event) =>
+                  handleFilter(col.key, (e.target as HTMLInputElement).value),
+                "aria-label": `Filter by ${col.header}`,
               })
             : null,
         ),
       );
     }
 
-    filterRow = createElement('tr', { key: '__filter_row' }, ...filterCells);
+    filterRow = createElement("tr", { key: "__filter_row" }, ...filterCells);
   }
 
   // ── Build body rows ─────────────────────────────────────────────────
@@ -397,23 +451,31 @@ export function DataGrid(props: DataGridProps) {
     const isSelected = selected.includes(absoluteIndex);
 
     const rowStyle: Record<string, string> = {};
-    if (striped && i % 2 === 1) rowStyle.backgroundColor = '#f9fafb';
-    if (isSelected) rowStyle.backgroundColor = '#eff6ff';
+    if (striped && i % 2 === 1)
+      rowStyle.backgroundColor = cssVar("surfaceSubtle");
+    if (isSelected) rowStyle.backgroundColor = cssVar("selection");
 
     const cells: unknown[] = [];
 
     if (selectable) {
       cells.push(
-        createElement('td', {
-          key: '__select',
-          style: { padding: cellPad, textAlign: 'center', ...baseCellStyle, ...(bordered ? { border: '1px solid #e5e7eb' } : {}) },
-        },
-          createElement('input', {
-            type: 'checkbox',
+        createElement(
+          "td",
+          {
+            key: "__select",
+            style: {
+              padding: cellPad,
+              textAlign: "center",
+              ...baseCellStyle,
+              ...(bordered ? { border: "1px solid #e5e7eb" } : {}),
+            },
+          },
+          createElement("input", {
+            type: "checkbox",
             checked: isSelected,
             onChange: () => toggleRow(absoluteIndex),
             style: checkboxStyle,
-            'aria-label': `Select row ${absoluteIndex + 1}`,
+            "aria-label": `Select row ${absoluteIndex + 1}`,
           }),
         ),
       );
@@ -421,22 +483,32 @@ export function DataGrid(props: DataGridProps) {
 
     for (const col of columns) {
       const value = row[col.key];
-      const cellContent = col.render ? col.render(value, row) : String(value ?? '');
+      const cellContent = col.render
+        ? col.render(value, row)
+        : String(value ?? "");
 
       cells.push(
-        createElement('td', {
-          key: col.key,
-          style: {
-            ...baseCellStyle,
-            padding: cellPad,
-            ...(bordered ? { border: '1px solid #e5e7eb' } : {}),
+        createElement(
+          "td",
+          {
+            key: col.key,
+            style: {
+              ...baseCellStyle,
+              padding: cellPad,
+              ...(bordered ? { border: `1px solid ${cssVar("border")}` } : {}),
+            },
           },
-        }, cellContent),
+          cellContent,
+        ),
       );
     }
 
     bodyRows.push(
-      createElement('tr', { key: String(absoluteIndex), style: rowStyle }, ...cells),
+      createElement(
+        "tr",
+        { key: String(absoluteIndex), style: rowStyle },
+        ...cells,
+      ),
     );
   }
 
@@ -452,13 +524,17 @@ export function DataGrid(props: DataGridProps) {
 
     // Previous button
     pageButtons.push(
-      createElement('button', {
-        key: 'prev',
-        style: page === 0 ? pageButtonDisabledStyle : pageButtonStyle,
-        onClick: page > 0 ? () => setPage(page - 1) : undefined,
-        disabled: page === 0,
-        'aria-label': 'Previous page',
-      }, '\u2190 Prev'),
+      createElement(
+        "button",
+        {
+          key: "prev",
+          style: page === 0 ? pageButtonDisabledStyle : pageButtonStyle,
+          onClick: page > 0 ? () => setPage(page - 1) : undefined,
+          disabled: page === 0,
+          "aria-label": "Previous page",
+        },
+        "\u2190 Prev",
+      ),
     );
 
     // Page number buttons (show up to 7 pages with ellipsis)
@@ -471,81 +547,124 @@ export function DataGrid(props: DataGridProps) {
 
     if (startPage > 0) {
       pageButtons.push(
-        createElement('button', { key: 'p0', style: pageButtonStyle, onClick: () => setPage(0) }, '1'),
+        createElement(
+          "button",
+          { key: "p0", style: pageButtonStyle, onClick: () => setPage(0) },
+          "1",
+        ),
       );
       if (startPage > 1) {
-        pageButtons.push(createElement('span', { key: 'e1', style: { margin: '0 4px' } }, '...'));
+        pageButtons.push(
+          createElement(
+            "span",
+            { key: "e1", style: { margin: "0 4px" } },
+            "...",
+          ),
+        );
       }
     }
 
     for (let p = startPage; p < endPage; p++) {
       pageButtons.push(
-        createElement('button', {
-          key: `p${p}`,
-          style: p === page ? pageButtonActiveStyle : pageButtonStyle,
-          onClick: p !== page ? () => setPage(p) : undefined,
-          'aria-current': p === page ? 'page' : undefined,
-        }, String(p + 1)),
+        createElement(
+          "button",
+          {
+            key: `p${p}`,
+            style: p === page ? pageButtonActiveStyle : pageButtonStyle,
+            onClick: p !== page ? () => setPage(p) : undefined,
+            "aria-current": p === page ? "page" : undefined,
+          },
+          String(p + 1),
+        ),
       );
     }
 
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) {
-        pageButtons.push(createElement('span', { key: 'e2', style: { margin: '0 4px' } }, '...'));
+        pageButtons.push(
+          createElement(
+            "span",
+            { key: "e2", style: { margin: "0 4px" } },
+            "...",
+          ),
+        );
       }
       pageButtons.push(
-        createElement('button', {
-          key: `p${totalPages - 1}`,
-          style: pageButtonStyle,
-          onClick: () => setPage(totalPages - 1),
-        }, String(totalPages)),
+        createElement(
+          "button",
+          {
+            key: `p${totalPages - 1}`,
+            style: pageButtonStyle,
+            onClick: () => setPage(totalPages - 1),
+          },
+          String(totalPages),
+        ),
       );
     }
 
     // Next button
     pageButtons.push(
-      createElement('button', {
-        key: 'next',
-        style: page >= totalPages - 1 ? pageButtonDisabledStyle : pageButtonStyle,
-        onClick: page < totalPages - 1 ? () => setPage(page + 1) : undefined,
-        disabled: page >= totalPages - 1,
-        'aria-label': 'Next page',
-      }, 'Next \u2192'),
+      createElement(
+        "button",
+        {
+          key: "next",
+          style:
+            page >= totalPages - 1 ? pageButtonDisabledStyle : pageButtonStyle,
+          onClick: page < totalPages - 1 ? () => setPage(page + 1) : undefined,
+          disabled: page >= totalPages - 1,
+          "aria-label": "Next page",
+        },
+        "Next \u2192",
+      ),
     );
 
-    pagination = createElement('div', { style: paginationWrapperStyle },
-      createElement('span', null, `Showing ${startRow}\u2013${endRow} of ${totalRows}`),
-      createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '2px' } }, ...pageButtons),
+    pagination = createElement(
+      "div",
+      { style: paginationWrapperStyle },
+      createElement(
+        "span",
+        null,
+        `Showing ${startRow}\u2013${endRow} of ${totalRows}`,
+      ),
+      createElement(
+        "div",
+        { style: { display: "flex", alignItems: "center", gap: "2px" } },
+        ...pageButtons,
+      ),
     );
   }
 
   // ── Assemble table ──────────────────────────────────────────────────
 
   const wrapperStyle: Record<string, string> = {
-    width: '100%',
-    ...(stickyHeader ? { overflow: 'auto', maxHeight: '600px' } : {}),
+    width: "100%",
+    ...(stickyHeader ? { overflow: "auto", maxHeight: "600px" } : {}),
   };
 
   const tableStyle: Record<string, string> = {
     ...baseTableStyle,
-    ...(bordered ? { border: '1px solid #e5e7eb' } : {}),
+    ...(bordered ? { border: `1px solid ${cssVar("border")}` } : {}),
   };
 
-  const thead = createElement('thead', null,
-    createElement('tr', null, ...headerCells),
+  const thead = createElement(
+    "thead",
+    null,
+    createElement("tr", null, ...headerCells),
     filterRow,
   );
 
-  const tbody = createElement('tbody', null, ...bodyRows);
+  const tbody = createElement("tbody", null, ...bodyRows);
 
-  const table = createElement('table', {
-    style: tableStyle,
-    role: 'grid',
-    'aria-rowcount': String(totalRows),
-  }, thead, tbody);
-
-  return createElement('div', { style: wrapperStyle },
-    table,
-    pagination,
+  const table = createElement(
+    "table",
+    {
+      style: tableStyle,
+      role: "grid",
+      "aria-rowcount": String(totalRows),
+    },
+    thead,
+    tbody,
   );
+
+  return createElement("div", { style: wrapperStyle }, table, pagination);
 }

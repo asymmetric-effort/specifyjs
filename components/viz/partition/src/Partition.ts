@@ -14,10 +14,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -38,7 +41,7 @@ export interface PartitionProps {
   /** SVG height in pixels (default: 400) */
   height?: number;
   /** Layout orientation (default: 'horizontal') */
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: "horizontal" | "vertical";
   /** Show labels inside cells (default: true) */
   showLabels?: boolean;
   /** Show values inside cells (default: true) */
@@ -60,8 +63,16 @@ export interface PartitionProps {
 // -- Constants ----------------------------------------------------------------
 
 const DEFAULT_COLORS = [
-  '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#22c55e",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 // -- Layout types -------------------------------------------------------------
@@ -102,7 +113,9 @@ function computeNodeValue(node: PartitionNode): number {
 /** Compute max depth iteratively. */
 function computeMaxDepth(root: PartitionNode): number {
   let maxDepth = 0;
-  const stack: { node: PartitionNode; depth: number }[] = [{ node: root, depth: 0 }];
+  const stack: { node: PartitionNode; depth: number }[] = [
+    { node: root, depth: 0 },
+  ];
   while (stack.length > 0) {
     const { node, depth } = stack.pop()!;
     if (depth > maxDepth) maxDepth = depth;
@@ -123,7 +136,7 @@ function computePartitionLayout(
   chartY: number,
   chartW: number,
   chartH: number,
-  orientation: 'horizontal' | 'vertical',
+  orientation: "horizontal" | "vertical",
   colors: string[],
 ): PartitionRect[] {
   const results: PartitionRect[] = [];
@@ -135,10 +148,8 @@ function computePartitionLayout(
 
   // In horizontal mode: each depth level is a row (top to bottom), children span width
   // In vertical mode: each depth level is a column (left to right), children span height
-  const isHorizontal = orientation === 'horizontal';
-  const levelSize = isHorizontal
-    ? chartH / numLevels
-    : chartW / numLevels;
+  const isHorizontal = orientation === "horizontal";
+  const levelSize = isHorizontal ? chartH / numLevels : chartW / numLevels;
 
   // BFS queue
   const queue: {
@@ -222,11 +233,11 @@ export function Partition(props: PartitionProps) {
     data,
     width = 600,
     height = 400,
-    orientation = 'horizontal',
+    orientation = "horizontal",
     showLabels = true,
     showValues = true,
     colors = DEFAULT_COLORS,
-    borderColor = '#ffffff',
+    borderColor = "#ffffff",
     borderWidth = theme.segments.strokeWidth,
     title,
     padding = 10,
@@ -244,37 +255,46 @@ export function Partition(props: PartitionProps) {
 
   if (totalValue <= 0 || chartW <= 0 || chartH <= 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Empty partition diagram',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Empty partition diagram",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: '#9ca3af',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "#9ca3af",
         },
-        'No data to display',
+        "No data to display",
       ),
     );
   }
 
   const rects = useMemo(
-    () => computePartitionLayout(data, chartX, chartY, chartW, chartH, orientation, colors),
+    () =>
+      computePartitionLayout(
+        data,
+        chartX,
+        chartY,
+        chartW,
+        chartH,
+        orientation,
+        colors,
+      ),
     [data, chartX, chartY, chartW, chartH, orientation, colors],
   );
 
   // Crisp theme: 3D rounded-edge flat surface shading
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   const elements: ReturnType<typeof createElement>[] = [];
 
@@ -285,54 +305,108 @@ export function Partition(props: PartitionProps) {
     // Shared gradient overlays for 3D rounded-edge effect (objectBoundingBox)
     // Top-left highlight
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'cell3d-top',
-        id: 'cell3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "cell3d-top",
+          id: "cell3d-top",
+          x1: "0",
+          y1: "0",
+          x2: "0",
+          y2: "1",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.25",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "8%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.08",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "92%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.12",
+        }),
       ),
     );
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'cell3d-left',
-        id: 'cell3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "cell3d-left",
+          id: "cell3d-left",
+          x1: "0",
+          y1: "0",
+          x2: "1",
+          y2: "0",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.2",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "6%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.05",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "94%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.08",
+        }),
       ),
     );
   }
 
   if (defsChildren.length > 0 || colorblindPatterns) {
     if (colorblindPatterns) {
-      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+      defsChildren.push(
+        createPatternDefs() as ReturnType<typeof createElement>,
+      );
     }
-    elements.push(createElement('defs', { key: 'partition-defs' }, ...defsChildren));
+    elements.push(
+      createElement("defs", { key: "partition-defs" }, ...defsChildren),
+    );
   }
 
   // Title
   if (title) {
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding + 16),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -345,42 +419,42 @@ export function Partition(props: PartitionProps) {
 
     // Rectangle
     elements.push(
-      createElement('rect', {
+      createElement("rect", {
         key: `cell-${i}`,
         x: String(r.x),
         y: String(r.y),
         width: String(Math.max(0, r.w)),
         height: String(Math.max(0, r.h)),
         fill: r.color,
-        stroke: borderWidth > 0 ? borderColor : 'none',
-        'stroke-width': borderWidth > 0 ? String(borderWidth) : undefined,
-        role: 'graphics-symbol',
-        'aria-label': `${r.label}: ${r.value}`,
+        stroke: borderWidth > 0 ? borderColor : "none",
+        "stroke-width": borderWidth > 0 ? String(borderWidth) : undefined,
+        role: "graphics-symbol",
+        "aria-label": `${r.label}: ${r.value}`,
       }),
     );
 
     // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
     if (isCrisp && r.w > 2 && r.h > 2) {
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-3d-top-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
-          fill: 'url(#cell3d-top)',
-          'pointer-events': 'none',
+          fill: "url(#cell3d-top)",
+          "pointer-events": "none",
         }),
       );
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-3d-left-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
-          fill: 'url(#cell3d-left)',
-          'pointer-events': 'none',
+          fill: "url(#cell3d-left)",
+          "pointer-events": "none",
         }),
       );
     }
@@ -388,14 +462,14 @@ export function Partition(props: PartitionProps) {
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-pattern-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
           fill: getPatternFill(i),
-          'pointer-events': 'none',
+          "pointer-events": "none",
         }),
       );
     }
@@ -403,22 +477,23 @@ export function Partition(props: PartitionProps) {
     // Label
     if (showLabels && r.w > 20 && r.h > 14) {
       const maxChars = Math.floor(r.w / 7);
-      const displayLabel = r.label.length > maxChars
-        ? r.label.substring(0, Math.max(1, maxChars - 2)) + '..'
-        : r.label;
+      const displayLabel =
+        r.label.length > maxChars
+          ? r.label.substring(0, Math.max(1, maxChars - 2)) + ".."
+          : r.label;
 
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `label-${i}`,
             x: String(r.x + r.w / 2),
             y: String(r.y + r.h / 2 + (showValues ? -2 : 4)),
-            'text-anchor': 'middle',
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            fill: '#ffffff',
-            'pointer-events': 'none',
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            fill: "#ffffff",
+            "pointer-events": "none",
           },
           displayLabel,
         ),
@@ -429,16 +504,16 @@ export function Partition(props: PartitionProps) {
     if (showValues && r.w > 30 && r.h > 28) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `value-${i}`,
             x: String(r.x + r.w / 2),
             y: String(r.y + r.h / 2 + 12),
-            'text-anchor': 'middle',
-            'font-size': '10',
-            'font-family': theme.fontFamily,
-            fill: 'rgba(255,255,255,0.8)',
-            'pointer-events': 'none',
+            "text-anchor": "middle",
+            "font-size": "10",
+            "font-family": theme.fontFamily,
+            fill: "rgba(255,255,255,0.8)",
+            "pointer-events": "none",
           },
           String(r.value),
         ),
@@ -447,14 +522,14 @@ export function Partition(props: PartitionProps) {
   }
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Partition diagram',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Partition diagram",
       style: { fontFamily: theme.fontFamily },
     },
     ...elements,

@@ -9,10 +9,10 @@
  * and arranging windows.
  */
 
-import { createElement } from 'specifyjs';
-import { createContext } from 'specifyjs';
-import { useState, useCallback, useMemo, useContext } from 'specifyjs/hooks';
-import type { SpecNode } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { createContext } from "specifyjs";
+import { useState, useCallback, useMemo, useContext } from "specifyjs/hooks";
+import type { SpecNode } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // App-to-Shell signaling types
@@ -60,7 +60,7 @@ export interface WindowState {
   /** Current size (pixels) */
   size: { width: number; height: number };
   /** Window display state */
-  windowState: 'normal' | 'maximized' | 'minimized';
+  windowState: "normal" | "maximized" | "minimized";
   /** Z-index for stacking order */
   zIndex: number;
   /** Whether this window is currently focused */
@@ -219,12 +219,15 @@ function compactZIndices(windows: WindowState[]): WindowState[] {
 /**
  * Find the next highest z-order window (excluding a given id).
  */
-function findNextFocusable(windows: WindowState[], excludeId: string): WindowState | null {
+function findNextFocusable(
+  windows: WindowState[],
+  excludeId: string,
+): WindowState | null {
   let best: WindowState | null = null;
   for (let i = 0; i < windows.length; i++) {
     const w = windows[i];
     if (w.id === excludeId) continue;
-    if (w.windowState === 'minimized') continue;
+    if (w.windowState === "minimized") continue;
     if (best === null || w.zIndex > best.zIndex) {
       best = w;
     }
@@ -276,7 +279,10 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
                 ...w,
                 focused: true,
                 zIndex: newZ,
-                windowState: w.windowState === 'minimized' ? 'normal' as const : w.windowState,
+                windowState:
+                  w.windowState === "minimized"
+                    ? ("normal" as const)
+                    : w.windowState,
               };
             }
             return { ...w, focused: false };
@@ -289,7 +295,8 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
 
         // Create new window
         const size = config.size ?? defaultSize;
-        const position = config.position ??
+        const position =
+          config.position ??
           computeCascadePosition(prev.length, cascadeOff, bounds, size);
         const maxZ = getMaxZIndex(prev);
         const newZ = maxZ + 1;
@@ -300,7 +307,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
           icon: config.icon,
           position,
           size,
-          windowState: 'normal',
+          windowState: "normal",
           zIndex: newZ,
           focused: true,
           appProps: config.appProps,
@@ -320,7 +327,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [defaultSize, cascadeOff, bounds, props.onWindowOpen, props.onFocusChange],
-  ) as WindowManagerContextValue['openWindow'];
+  ) as WindowManagerContextValue["openWindow"];
 
   const closeWindow = useCallback(
     ((...args: unknown[]) => {
@@ -370,7 +377,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [props.onWindowClose, props.onFocusChange],
-  ) as WindowManagerContextValue['closeWindow'];
+  ) as WindowManagerContextValue["closeWindow"];
 
   const focusWindow = useCallback(
     ((...args: unknown[]) => {
@@ -398,7 +405,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [props.onFocusChange],
-  ) as WindowManagerContextValue['focusWindow'];
+  ) as WindowManagerContextValue["focusWindow"];
 
   const minimizeWindow = useCallback(
     ((...args: unknown[]) => {
@@ -409,7 +416,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
 
         let updated = prev.map((w: WindowState) => {
           if (w.id === id) {
-            return { ...w, windowState: 'minimized' as const, focused: false };
+            return { ...w, windowState: "minimized" as const, focused: false };
           }
           return w;
         });
@@ -432,7 +439,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [props.onFocusChange],
-  ) as WindowManagerContextValue['minimizeWindow'];
+  ) as WindowManagerContextValue["minimizeWindow"];
 
   const maximizeWindow = useCallback(
     ((...args: unknown[]) => {
@@ -440,14 +447,14 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       setWindows((prev: WindowState[]) => {
         return prev.map((w: WindowState) => {
           if (w.id === id) {
-            return { ...w, windowState: 'maximized' as const };
+            return { ...w, windowState: "maximized" as const };
           }
           return w;
         });
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['maximizeWindow'];
+  ) as WindowManagerContextValue["maximizeWindow"];
 
   const restoreWindow = useCallback(
     ((...args: unknown[]) => {
@@ -455,14 +462,14 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       setWindows((prev: WindowState[]) => {
         return prev.map((w: WindowState) => {
           if (w.id === id) {
-            return { ...w, windowState: 'normal' as const };
+            return { ...w, windowState: "normal" as const };
           }
           return w;
         });
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['restoreWindow'];
+  ) as WindowManagerContextValue["restoreWindow"];
 
   const moveWindow = useCallback(
     ((...args: unknown[]) => {
@@ -478,7 +485,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['moveWindow'];
+  ) as WindowManagerContextValue["moveWindow"];
 
   const resizeWindow = useCallback(
     ((...args: unknown[]) => {
@@ -494,18 +501,24 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['resizeWindow'];
+  ) as WindowManagerContextValue["resizeWindow"];
 
   const tileWindows = useCallback(
     ((..._args: unknown[]) => {
       setWindows((prev: WindowState[]) => {
         const nonMinimized = prev.filter(
-          (w: WindowState) => w.windowState !== 'minimized',
+          (w: WindowState) => w.windowState !== "minimized",
         );
         if (nonMinimized.length === 0) return prev;
 
         const count = nonMinimized.length;
-        const tiled = new Map<string, { position: { x: number; y: number }; size: { width: number; height: number } }>();
+        const tiled = new Map<
+          string,
+          {
+            position: { x: number; y: number };
+            size: { width: number; height: number };
+          }
+        >();
 
         if (count === 1) {
           // Full workspace
@@ -538,7 +551,10 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
           });
           tiled.set(nonMinimized[2].id, {
             position: { x: bounds.left + halfW, y: bounds.top + halfH },
-            size: { width: bounds.width - halfW, height: bounds.height - halfH },
+            size: {
+              width: bounds.width - halfW,
+              height: bounds.height - halfH,
+            },
           });
         } else {
           // NxM grid
@@ -567,7 +583,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
               ...w,
               position: tile.position,
               size: tile.size,
-              windowState: 'normal' as const,
+              windowState: "normal" as const,
             };
           }
           return w;
@@ -575,22 +591,30 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [bounds],
-  ) as WindowManagerContextValue['tileWindows'];
+  ) as WindowManagerContextValue["tileWindows"];
 
   const cascadeWindows = useCallback(
     ((..._args: unknown[]) => {
       setWindows((prev: WindowState[]) => {
         const nonMinimized = prev.filter(
-          (w: WindowState) => w.windowState !== 'minimized',
+          (w: WindowState) => w.windowState !== "minimized",
         );
         if (nonMinimized.length === 0) return prev;
 
         // Sort by current z-index
         const sorted = [...nonMinimized].sort((a, b) => a.zIndex - b.zIndex);
-        const cascaded = new Map<string, { position: { x: number; y: number }; zIndex: number }>();
+        const cascaded = new Map<
+          string,
+          { position: { x: number; y: number }; zIndex: number }
+        >();
 
         for (let i = 0; i < sorted.length; i++) {
-          const pos = computeCascadePosition(i, cascadeOff, bounds, sorted[i].size);
+          const pos = computeCascadePosition(
+            i,
+            cascadeOff,
+            bounds,
+            sorted[i].size,
+          );
           cascaded.set(sorted[i].id, { position: pos, zIndex: i + 1 });
         }
 
@@ -601,7 +625,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
               ...w,
               position: casc.position,
               zIndex: casc.zIndex,
-              windowState: 'normal' as const,
+              windowState: "normal" as const,
             };
           }
           return w;
@@ -609,14 +633,14 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [cascadeOff, bounds],
-  ) as WindowManagerContextValue['cascadeWindows'];
+  ) as WindowManagerContextValue["cascadeWindows"];
 
   const minimizeAll = useCallback(
     ((..._args: unknown[]) => {
       setWindows((prev: WindowState[]) => {
         const result = prev.map((w: WindowState) => ({
           ...w,
-          windowState: 'minimized' as const,
+          windowState: "minimized" as const,
           focused: false,
         }));
         if (props.onFocusChange) props.onFocusChange(null);
@@ -624,7 +648,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [props.onFocusChange],
-  ) as WindowManagerContextValue['minimizeAll'];
+  ) as WindowManagerContextValue["minimizeAll"];
 
   const focusedWindowId = useMemo(() => {
     const focused = windows.find((w: WindowState) => w.focused);
@@ -636,16 +660,21 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
   // -------------------------------------------------------------------------
 
   const [menuBars, setMenuBars] = useState<Record<string, AppMenuBar>>({});
-  const [dockSignals, setDockSignals] = useState<Map<string, DockSignal>>(new Map());
+  const [dockSignals, setDockSignals] = useState<Map<string, DockSignal>>(
+    new Map(),
+  );
 
   const setMenuBar = useCallback(
     ((...args: unknown[]) => {
       const appId = args[0] as string;
       const menuBar = args[1] as AppMenuBar;
-      setMenuBars((prev: Record<string, AppMenuBar>) => ({ ...prev, [appId]: menuBar }));
+      setMenuBars((prev: Record<string, AppMenuBar>) => ({
+        ...prev,
+        [appId]: menuBar,
+      }));
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['setMenuBar'];
+  ) as WindowManagerContextValue["setMenuBar"];
 
   const clearMenuBar = useCallback(
     ((...args: unknown[]) => {
@@ -657,7 +686,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['clearMenuBar'];
+  ) as WindowManagerContextValue["clearMenuBar"];
 
   const activeMenuBar = useMemo(() => {
     if (focusedWindowId && menuBars[focusedWindowId]) {
@@ -678,7 +707,7 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
       });
     }) as (...args: unknown[]) => unknown,
     [],
-  ) as WindowManagerContextValue['signalDock'];
+  ) as WindowManagerContextValue["signalDock"];
 
   const value: WindowManagerContextValue = useMemo(
     () => ({
@@ -723,7 +752,11 @@ export function WindowManagerProvider(props: WindowManagerProps): SpecNode {
     ],
   );
 
-  return createElement(WindowManagerContext.Provider, { value }, props.children);
+  return createElement(
+    WindowManagerContext.Provider,
+    { value },
+    props.children,
+  );
 }
 
 // ---------------------------------------------------------------------------

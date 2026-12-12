@@ -11,8 +11,8 @@
  *   createElement(GoogleAnalytics, { measurementId: 'G-XXXXXXXXXX' })
  */
 
-import { createElement } from 'specifyjs';
-import { useEffect } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useEffect } from "specifyjs/hooks";
 
 export interface GoogleAnalyticsProps {
   /** Google Analytics measurement ID (e.g., 'G-XXXXXXXXXX') */
@@ -37,12 +37,12 @@ declare const window: Window & {
  * Only injects once even if multiple GoogleAnalytics components mount.
  */
 function injectGtagScript(measurementId: string): void {
-  if (typeof document === 'undefined') return;
+  if (typeof document === "undefined") return;
 
-  const scriptId = 'specifyjs-gtag';
+  const scriptId = "specifyjs-gtag";
   if (document.getElementById(scriptId)) return;
 
-  const script = document.createElement('script');
+  const script = document.createElement("script");
   script.id = scriptId;
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
@@ -53,7 +53,7 @@ function injectGtagScript(measurementId: string): void {
  * Initialize the gtag dataLayer and define the gtag function.
  */
 function initDataLayer(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
 
   window.dataLayer = window.dataLayer || [];
   if (!window.gtag) {
@@ -61,15 +61,21 @@ function initDataLayer(): void {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments);
     };
-    window.gtag('js', new Date());
+    window.gtag("js", new Date());
   }
 }
 
 export function GoogleAnalytics(props: GoogleAnalyticsProps) {
-  const { measurementId, disabled = false, debug = false, anonymizeIp = false, config } = props;
+  const {
+    measurementId,
+    disabled = false,
+    debug = false,
+    anonymizeIp = false,
+    config,
+  } = props;
 
   useEffect(() => {
-    if (disabled || typeof window === 'undefined') return;
+    if (disabled || typeof window === "undefined") return;
 
     injectGtagScript(measurementId);
     initDataLayer();
@@ -87,12 +93,12 @@ export function GoogleAnalytics(props: GoogleAnalyticsProps) {
     }
 
     if (window.gtag) {
-      window.gtag('config', measurementId, gtagConfig);
+      window.gtag("config", measurementId, gtagConfig);
     }
 
     return () => {
       // Cleanup: remove the script tag on unmount
-      const script = document.getElementById('specifyjs-gtag');
+      const script = document.getElementById("specifyjs-gtag");
       if (script) script.remove();
     };
   }, [measurementId, disabled, debug, anonymizeIp]);

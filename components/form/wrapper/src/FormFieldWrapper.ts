@@ -8,9 +8,9 @@
  * and styling. Foundation for textfield, multiline, texteditor, etc.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { cssVar } from '../../../theme/src/ColorTokens';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface FormFieldWrapperStyle {
   /** Container font family */
@@ -65,47 +65,57 @@ export function FormFieldWrapper(props: FormFieldWrapperProps) {
   const hasError = !!props.error;
 
   const containerStyle: Record<string, string> = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: s.gap ?? '4px',
-    width: typeof s.width === 'number' ? `${s.width}px` : (s.width ?? '100%'),
-    fontFamily: s.fontFamily ?? 'inherit',
-    fontSize: s.fontSize ?? '14px',
-    opacity: props.disabled ? '0.6' : '1',
+    display: "flex",
+    flexDirection: "column",
+    gap: s.gap ?? "4px",
+    width: typeof s.width === "number" ? `${s.width}px` : (s.width ?? "100%"),
+    fontFamily: s.fontFamily ?? "inherit",
+    fontSize: s.fontSize ?? "14px",
+    opacity: props.disabled ? "0.6" : "1",
     ...(s.custom ?? {}),
   };
 
   const labelStyle: Record<string, string> = {
-    color: s.labelColor ?? cssVar('text'),
-    fontWeight: s.labelFontWeight ?? '500',
-    fontSize: s.labelFontSize ?? '14px',
+    color: s.labelColor ?? cssVar("text"),
+    fontWeight: s.labelFontWeight ?? "500",
+    fontSize: s.labelFontSize ?? "14px",
   };
 
   const helpStyle: Record<string, string> = {
-    fontSize: '12px',
-    color: hasError ? (s.errorColor ?? cssVar('danger')) : (s.helpColor ?? cssVar('textMuted')),
-    marginTop: '2px',
+    fontSize: "12px",
+    color: hasError
+      ? (s.errorColor ?? cssVar("danger"))
+      : (s.helpColor ?? cssVar("textMuted")),
+    marginTop: "2px",
   };
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `form-field ${hasError ? 'form-field--error' : ''} ${props.className ?? ''}`.trim(),
+      className:
+        `form-field ${hasError ? "form-field--error" : ""} ${props.className ?? ""}`.trim(),
       style: containerStyle,
     },
     // Label
     props.label
       ? createElement(
-          'label',
+          "label",
           {
             htmlFor: props.htmlFor,
             style: labelStyle,
           },
           props.label,
           props.required
-            ? createElement('span', {
-                style: { color: s.errorColor ?? '#ef4444', marginLeft: '2px' },
-              }, '*')
+            ? createElement(
+                "span",
+                {
+                  style: {
+                    color: s.errorColor ?? "#ef4444",
+                    marginLeft: "2px",
+                  },
+                },
+                "*",
+              )
             : null,
         )
       : null,
@@ -113,9 +123,17 @@ export function FormFieldWrapper(props: FormFieldWrapperProps) {
     props.children,
     // Help text or error
     props.error
-      ? createElement('div', { className: 'form-field__error', style: helpStyle, role: 'alert' }, props.error)
+      ? createElement(
+          "div",
+          { className: "form-field__error", style: helpStyle, role: "alert" },
+          props.error,
+        )
       : props.helpText
-        ? createElement('div', { className: 'form-field__help', style: helpStyle }, props.helpText)
+        ? createElement(
+            "div",
+            { className: "form-field__help", style: helpStyle },
+            props.helpText,
+          )
         : null,
   );
 }
@@ -142,24 +160,28 @@ export function buildInputStyle(
   state: { focused: boolean; error: boolean },
 ): Record<string, string> {
   const borderColor = state.error
-    ? (s.errorBorderColor ?? cssVar('borderError'))
+    ? (s.errorBorderColor ?? cssVar("borderError"))
     : state.focused
-      ? (s.focusBorderColor ?? cssVar('borderFocus'))
+      ? (s.focusBorderColor ?? cssVar("borderFocus"))
       : undefined;
 
   return {
-    padding: s.padding ?? '8px 12px',
-    border: borderColor ? `1px solid ${borderColor}` : (s.border ?? `1px solid ${cssVar('border')}`),
-    borderRadius: s.borderRadius ?? '6px',
-    fontSize: s.fontSize ?? '14px',
-    fontFamily: s.fontFamily ?? 'inherit',
-    backgroundColor: s.backgroundColor ?? cssVar('surface'),
-    color: s.color ?? cssVar('text'),
-    outline: 'none',
-    transition: s.transition ?? 'border-color 0.15s',
-    width: '100%',
-    boxSizing: 'border-box',
-    ...(state.focused && borderColor ? { boxShadow: `0 0 0 3px ${cssVar('focusRing')}` } : {}),
+    padding: s.padding ?? "8px 12px",
+    border: borderColor
+      ? `1px solid ${borderColor}`
+      : (s.border ?? `1px solid ${cssVar("border")}`),
+    borderRadius: s.borderRadius ?? "6px",
+    fontSize: s.fontSize ?? "14px",
+    fontFamily: s.fontFamily ?? "inherit",
+    backgroundColor: s.backgroundColor ?? cssVar("surface"),
+    color: s.color ?? cssVar("text"),
+    outline: "none",
+    transition: s.transition ?? "border-color 0.15s",
+    width: "100%",
+    boxSizing: "border-box",
+    ...(state.focused && borderColor
+      ? { boxShadow: `0 0 0 3px ${cssVar("focusRing")}` }
+      : {}),
     ...(s.custom ?? {}),
   };
 }

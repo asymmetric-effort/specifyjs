@@ -1,14 +1,14 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { RenderPipeline } from './render-pipeline';
-import type { SceneGraph } from './scene-graph';
-import type { Camera } from './camera';
-import type { Viewport } from './viewport';
-import type { LightingModel } from './lighting-model';
-import type { Light } from './light';
-import type { SceneObject } from './scene-object';
-import { mat4Multiply } from '../../../math/src/mat4';
+import type { RenderPipeline } from "./render-pipeline";
+import type { SceneGraph } from "./scene-graph";
+import type { Camera } from "./camera";
+import type { Viewport } from "./viewport";
+import type { LightingModel } from "./lighting-model";
+import type { Light } from "./light";
+import type { SceneObject } from "./scene-object";
+import { mat4Multiply } from "../../../math/src/mat4";
 
 /**
  * Convert a Float64Array to Float32Array for WebGL uniform uploads.
@@ -37,7 +37,7 @@ export function compileShader(
 ): WebGLShader {
   const shader = gl.createShader(type);
   if (!shader) {
-    throw new Error('Failed to create shader');
+    throw new Error("Failed to create shader");
   }
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
@@ -64,7 +64,7 @@ export function linkProgram(
 ): WebGLProgram {
   const program = gl.createProgram();
   if (!program) {
-    throw new Error('Failed to create program');
+    throw new Error("Failed to create program");
   }
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);
@@ -106,22 +106,24 @@ export function setUniform(
     } else if (value.length === 1) {
       gl.uniform1f(location, (value as number[])[0]!);
     }
-  } else if (typeof value === 'number') {
+  } else if (typeof value === "number") {
     gl.uniform1f(location, value);
   }
 }
 
 /** WebGL-based render pipeline implementing the RenderPipeline interface. */
 export class WebGLPipeline implements RenderPipeline {
-  name = 'webgl';
+  name = "webgl";
 
   private gl: WebGLRenderingContext | null = null;
   private shaderCache: Map<string, WebGLProgram> = new Map();
 
   initialize(canvas: HTMLCanvasElement): void {
-    const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true }) || canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
+    const gl =
+      canvas.getContext("webgl", { preserveDrawingBuffer: true }) ||
+      canvas.getContext("experimental-webgl", { preserveDrawingBuffer: true });
     if (!gl) {
-      throw new Error('WebGL not available');
+      throw new Error("WebGL not available");
     }
     this.gl = gl as WebGLRenderingContext;
     this.gl.enable(this.gl.DEPTH_TEST);
@@ -146,7 +148,7 @@ export class WebGLPipeline implements RenderPipeline {
   ): void {
     const gl = this.gl;
     if (!gl) {
-      throw new Error('WebGLPipeline not initialized');
+      throw new Error("WebGLPipeline not initialized");
     }
 
     // 1. Set viewport
@@ -166,14 +168,22 @@ export class WebGLPipeline implements RenderPipeline {
     const projData = camera.getProjectionMatrix();
 
     // Set view and projection matrix uniforms if the shader uses them
-    setUniform(gl, program, 'uViewMatrix', toFloat32(viewData));
-    setUniform(gl, program, 'uProjectionMatrix', toFloat32(projData));
+    setUniform(gl, program, "uViewMatrix", toFloat32(viewData));
+    setUniform(gl, program, "uProjectionMatrix", toFloat32(projData));
 
     // 5. Traverse scene and render visible objects with meshes
     const activeLights = lights ?? [];
     const objects = scene.getVisibleObjects();
     for (let i = 0; i < objects.length; i++) {
-      this.renderObject(gl, program, objects[i]!, viewData, projData, lighting, activeLights);
+      this.renderObject(
+        gl,
+        program,
+        objects[i]!,
+        viewData,
+        projData,
+        lighting,
+        activeLights,
+      );
     }
   }
 
@@ -185,8 +195,16 @@ export class WebGLPipeline implements RenderPipeline {
     const cached = this.shaderCache.get(lighting.name);
     if (cached) return cached;
 
-    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, lighting.vertexShaderSource());
-    const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, lighting.fragmentShaderSource());
+    const vertexShader = compileShader(
+      gl,
+      gl.VERTEX_SHADER,
+      lighting.vertexShaderSource(),
+    );
+    const fragmentShader = compileShader(
+      gl,
+      gl.FRAGMENT_SHADER,
+      lighting.fragmentShaderSource(),
+    );
     const program = linkProgram(gl, vertexShader, fragmentShader);
 
     // Shaders can be detached/deleted after linking
@@ -222,10 +240,10 @@ export class WebGLPipeline implements RenderPipeline {
     const mvp = mat4Multiply(projData, mv);
 
     // Set the MVP uniform (used by FlatShading and similar models)
-    setUniform(gl, program, 'uModelViewProjection', toFloat32(mvp));
+    setUniform(gl, program, "uModelViewProjection", toFloat32(mvp));
 
     // Set individual matrix uniforms for more advanced shaders (matches LambertianShading's uModel)
-    setUniform(gl, program, 'uModel', toFloat32(modelData));
+    setUniform(gl, program, "uModel", toFloat32(modelData));
 
     // Set lighting model uniforms (e.g., uColor for FlatShading, light params for Lambertian)
     const uniforms = lighting.uniforms(lights, material);
@@ -235,7 +253,7 @@ export class WebGLPipeline implements RenderPipeline {
       const value = uniforms[name];
       if (Array.isArray(value)) {
         setUniform(gl, program, name, value);
-      } else if (typeof value === 'number') {
+      } else if (typeof value === "number") {
         setUniform(gl, program, name, value);
       }
     }
@@ -245,7 +263,7 @@ export class WebGLPipeline implements RenderPipeline {
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
 
-    const aPosition = gl.getAttribLocation(program, 'aPosition');
+    const aPosition = gl.getAttribLocation(program, "aPosition");
     if (aPosition >= 0) {
       gl.enableVertexAttribArray(aPosition);
       gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
@@ -256,7 +274,7 @@ export class WebGLPipeline implements RenderPipeline {
     gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.normals, gl.STATIC_DRAW);
 
-    const aNormal = gl.getAttribLocation(program, 'aNormal');
+    const aNormal = gl.getAttribLocation(program, "aNormal");
     if (aNormal >= 0) {
       gl.enableVertexAttribArray(aNormal);
       gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
@@ -267,9 +285,9 @@ export class WebGLPipeline implements RenderPipeline {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
 
     // WebGL1 requires Uint16Array for element indices unless OES_element_index_uint is available
-    const hasUint32 = gl.getExtension('OES_element_index_uint');
+    const hasUint32 = gl.getExtension("OES_element_index_uint");
     // Determine draw mode: renderMode on SceneObject takes priority, then material.wireframe
-    const useLines = obj.renderMode === 'lines' || material.wireframe;
+    const useLines = obj.renderMode === "lines" || material.wireframe;
 
     if (hasUint32) {
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);

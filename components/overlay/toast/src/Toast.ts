@@ -5,18 +5,25 @@
  * Toast — Notification system with toaster factory, container, and hook.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useEffect, useRef, useCallback, useMemo } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export type ToastPosition =
-  | 'top-right'
-  | 'top-left'
-  | 'bottom-right'
-  | 'bottom-left'
-  | 'top-center'
-  | 'bottom-center';
+  | "top-right"
+  | "top-left"
+  | "bottom-right"
+  | "bottom-left"
+  | "top-center"
+  | "bottom-center";
 
-export type ToastType = 'info' | 'success' | 'warning' | 'error';
+export type ToastType = "info" | "success" | "warning" | "error";
 
 export interface ToastAction {
   label: string;
@@ -70,7 +77,7 @@ function generateId(): string {
  */
 export function createToaster(config: ToasterConfig = {}): Toaster {
   const resolvedConfig: Required<ToasterConfig> = {
-    position: config.position ?? 'top-right',
+    position: config.position ?? "top-right",
     maxToasts: config.maxToasts ?? 5,
     defaultDuration: config.defaultDuration ?? 4000,
   };
@@ -87,7 +94,7 @@ export function createToaster(config: ToasterConfig = {}): Toaster {
     const item: ToastItem = {
       id,
       message,
-      type: opts.type ?? 'info',
+      type: opts.type ?? "info",
       duration: opts.duration ?? resolvedConfig.defaultDuration,
       action: opts.action,
       createdAt: Date.now(),
@@ -113,7 +120,9 @@ export function createToaster(config: ToasterConfig = {}): Toaster {
     dismissAll,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     getToasts: () => toasts,
     config: resolvedConfig,
@@ -122,37 +131,50 @@ export function createToaster(config: ToasterConfig = {}): Toaster {
 
 // ---- Color schemes for toast types ----
 
-const typeColors: Record<ToastType, { bg: string; border: string; icon: string }> = {
-  info:    { bg: '#eff6ff', border: '#3b82f6', icon: '\u2139\uFE0F' },
-  success: { bg: '#f0fdf4', border: '#22c55e', icon: '\u2705' },
-  warning: { bg: '#fffbeb', border: '#f59e0b', icon: '\u26A0\uFE0F' },
-  error:   { bg: '#fef2f2', border: '#ef4444', icon: '\u274C' },
+const typeColors: Record<
+  ToastType,
+  { bg: string; border: string; icon: string }
+> = {
+  info: {
+    bg: cssVar("selection"),
+    border: cssVar("primary"),
+    icon: "\u2139\uFE0F",
+  },
+  success: { bg: "#f0fdf4", border: cssVar("success"), icon: "\u2705" },
+  warning: { bg: "#fffbeb", border: cssVar("warning"), icon: "\u26A0\uFE0F" },
+  error: { bg: "#fef2f2", border: cssVar("danger"), icon: "\u274C" },
 };
 
 // ---- Position styles for the container ----
 
 function getContainerPosition(pos: ToastPosition): Record<string, string> {
   const base: Record<string, string> = {
-    position: 'fixed',
-    zIndex: '10100',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    padding: '16px',
-    pointerEvents: 'none',
+    position: "fixed",
+    zIndex: "10100",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "16px",
+    pointerEvents: "none",
   };
 
-  const isTop = pos.startsWith('top');
-  const isBottom = pos.startsWith('bottom');
-  const isLeft = pos.endsWith('left');
-  const isRight = pos.endsWith('right');
-  const isCenter = pos.endsWith('center');
+  const isTop = pos.startsWith("top");
+  const isBottom = pos.startsWith("bottom");
+  const isLeft = pos.endsWith("left");
+  const isRight = pos.endsWith("right");
+  const isCenter = pos.endsWith("center");
 
-  if (isTop) base.top = '0';
-  if (isBottom) { base.bottom = '0'; base.flexDirection = 'column-reverse'; }
-  if (isLeft) base.left = '0';
-  if (isRight) base.right = '0';
-  if (isCenter) { base.left = '50%'; base.transform = 'translateX(-50%)'; }
+  if (isTop) base.top = "0";
+  if (isBottom) {
+    base.bottom = "0";
+    base.flexDirection = "column-reverse";
+  }
+  if (isLeft) base.left = "0";
+  if (isRight) base.right = "0";
+  if (isCenter) {
+    base.left = "50%";
+    base.transform = "translateX(-50%)";
+  }
 
   return base;
 }
@@ -160,7 +182,10 @@ function getContainerPosition(pos: ToastPosition): Record<string, string> {
 /**
  * Single toast item renderer.
  */
-function ToastItemView(props: { item: ToastItem; onDismiss: (id: string) => void }) {
+function ToastItemView(props: {
+  item: ToastItem;
+  onDismiss: (id: string) => void;
+}) {
   const { item, onDismiss } = props;
   const colors = typeColors[item.type];
 
@@ -174,58 +199,58 @@ function ToastItemView(props: { item: ToastItem; onDismiss: (id: string) => void
   const style: Record<string, string> = {
     backgroundColor: colors.bg,
     borderLeft: `4px solid ${colors.border}`,
-    borderRadius: '6px',
-    padding: '12px 16px',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    pointerEvents: 'auto',
-    minWidth: '280px',
-    maxWidth: '420px',
-    animation: 'specifyjs-toast-slide-in 0.3s ease forwards',
+    borderRadius: "6px",
+    padding: "12px 16px",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+    pointerEvents: "auto",
+    minWidth: "280px",
+    maxWidth: "420px",
+    animation: "specifyjs-toast-slide-in 0.3s ease forwards",
   };
 
   const messageStyle: Record<string, string> = {
-    flex: '1',
-    fontSize: '14px',
-    color: '#1f2937',
-    lineHeight: '1.4',
+    flex: "1",
+    fontSize: "14px",
+    color: cssVar("text"),
+    lineHeight: "1.4",
   };
 
   const closeStyle: Record<string, string> = {
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    fontSize: '16px',
-    color: '#9ca3af',
-    padding: '2px 6px',
-    lineHeight: '1',
-    flexShrink: '0',
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: "16px",
+    color: cssVar("textDisabled"),
+    padding: "2px 6px",
+    lineHeight: "1",
+    flexShrink: "0",
   };
 
   const actionStyle: Record<string, string> = {
-    background: 'none',
+    background: "none",
     border: `1px solid ${colors.border}`,
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontSize: '12px',
-    fontWeight: '600',
+    borderRadius: "4px",
+    cursor: "pointer",
+    fontSize: "12px",
+    fontWeight: "600",
     color: colors.border,
-    padding: '4px 10px',
-    flexShrink: '0',
+    padding: "4px 10px",
+    flexShrink: "0",
   };
 
   const children: unknown[] = [
-    createElement('span', null, colors.icon),
-    createElement('span', { style: messageStyle }, item.message),
+    createElement("span", null, colors.icon),
+    createElement("span", { style: messageStyle }, item.message),
   ];
 
   if (item.action) {
     children.push(
       createElement(
-        'button',
-        { type: 'button', style: actionStyle, onClick: item.action.onClick },
+        "button",
+        { type: "button", style: actionStyle, onClick: item.action.onClick },
         item.action.label,
       ),
     );
@@ -233,18 +258,18 @@ function ToastItemView(props: { item: ToastItem; onDismiss: (id: string) => void
 
   children.push(
     createElement(
-      'button',
+      "button",
       {
-        type: 'button',
+        type: "button",
         style: closeStyle,
         onClick: () => onDismiss(item.id),
-        'aria-label': 'Dismiss toast',
+        "aria-label": "Dismiss toast",
       },
-      '\u00D7',
+      "\u00D7",
     ),
   );
 
-  return createElement('div', { style, role: 'alert' }, ...children);
+  return createElement("div", { style, role: "alert" }, ...children);
 }
 
 /**
@@ -267,9 +292,9 @@ export function ToastContainer(props: { toaster: Toaster }) {
 
   // Inject keyframes style element
   useEffect(() => {
-    const styleId = 'specifyjs-toast-keyframes';
+    const styleId = "specifyjs-toast-keyframes";
     if (document.getElementById(styleId)) return;
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.id = styleId;
     style.textContent = `
       @keyframes specifyjs-toast-slide-in {
@@ -290,7 +315,7 @@ export function ToastContainer(props: { toaster: Toaster }) {
     createElement(ToastItemView, { key: item.id, item, onDismiss: dismiss }),
   );
 
-  return createElement('div', { style: containerStyle }, ...toastElements);
+  return createElement("div", { style: containerStyle }, ...toastElements);
 }
 
 /**

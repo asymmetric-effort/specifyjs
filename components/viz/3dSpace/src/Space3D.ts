@@ -1,25 +1,25 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { createElement } from 'specifyjs';
-import { useState, useEffect, useRef, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import type { Vec3 } from '../../../math/src/vec';
-import type { RenderPipeline } from './render-pipeline';
-import type { LightingModel } from './lighting-model';
-import type { ObjectPicker, Color } from './types';
-import type { CameraControllerFn } from './camera-controller';
-import type { Light } from './light';
-import type { AnimationManager } from './animation';
-import type { BoundaryMode } from './bounds';
-import type { CollisionManager } from './collision';
-import { FlatShading } from './lighting-model';
-import { DefaultObjectPicker } from './types';
-import { Camera } from './camera';
-import { Viewport } from './viewport';
-import { SceneGraph } from './scene-graph';
-import { SceneObject } from './scene-object';
-import { CpuPipeline } from './cpu-pipeline';
+import { createElement } from "specifyjs";
+import { useState, useEffect, useRef, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import type { Vec3 } from "../../../math/src/vec";
+import type { RenderPipeline } from "./render-pipeline";
+import type { LightingModel } from "./lighting-model";
+import type { ObjectPicker, Color } from "./types";
+import type { CameraControllerFn } from "./camera-controller";
+import type { Light } from "./light";
+import type { AnimationManager } from "./animation";
+import type { BoundaryMode } from "./bounds";
+import type { CollisionManager } from "./collision";
+import { FlatShading } from "./lighting-model";
+import { DefaultObjectPicker } from "./types";
+import { Camera } from "./camera";
+import { Viewport } from "./viewport";
+import { SceneGraph } from "./scene-graph";
+import { SceneObject } from "./scene-object";
+import { CpuPipeline } from "./cpu-pipeline";
 
 /** Props for the Space3D component. */
 export interface Space3DProps {
@@ -52,7 +52,7 @@ export interface Space3DProps {
   /** Grid divisions (default: 20). */
   gridDivisions?: number;
   /** Preferred renderer: 'webgl' | 'cpu' | 'auto' (default 'auto'). */
-  renderer?: 'webgl' | 'cpu' | 'auto';
+  renderer?: "webgl" | "cpu" | "auto";
   /** Pluggable camera controller function, called each frame with camera, input state, and delta time. */
   cameraController?: CameraControllerFn;
   /** Animation manager for per-object animations */
@@ -81,7 +81,11 @@ function createDefaultCamera(width: number, height: number): Camera {
 /**
  * Create a default viewport covering the full canvas.
  */
-function createDefaultViewport(width: number, height: number, camera: Camera): Viewport {
+function createDefaultViewport(
+  width: number,
+  height: number,
+  camera: Camera,
+): Viewport {
   return new Viewport({
     x: 0,
     y: 0,
@@ -96,16 +100,20 @@ function createDefaultViewport(width: number, height: number, camera: Camera): V
  * For 'auto', tries WebGL first and falls back to CPU.
  * For v1, only CPU pipeline is implemented.
  */
-function createPipeline(preference: 'webgl' | 'cpu' | 'auto', canvas: HTMLCanvasElement): RenderPipeline {
-  if (preference === 'cpu') {
+function createPipeline(
+  preference: "webgl" | "cpu" | "auto",
+  canvas: HTMLCanvasElement,
+): RenderPipeline {
+  if (preference === "cpu") {
     const pipeline = new CpuPipeline();
     pipeline.initialize(canvas);
     return pipeline;
   }
 
   // 'auto' or 'webgl': try WebGL first, fall back to CPU
-  if (preference === 'auto' || preference === 'webgl') {
-    const glContext = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (preference === "auto" || preference === "webgl") {
+    const glContext =
+      canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
     if (glContext) {
       // WebGL pipeline not yet implemented — fall back to CPU
       const pipeline = new CpuPipeline();
@@ -136,7 +144,7 @@ export function Space3D(props: Space3DProps) {
     cameras: propCameras,
     viewports: propViewports,
     objects,
-    renderer = 'auto',
+    renderer = "auto",
   } = props;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -246,10 +254,10 @@ export function Space3D(props: Space3DProps) {
     registeredIdsRef.current = currentIds;
   }, [objects]);
 
-  return createElement('canvas', {
+  return createElement("canvas", {
     ref: canvasRef,
     width,
     height,
-    style: { display: 'block' },
+    style: { display: "block" },
   });
 }

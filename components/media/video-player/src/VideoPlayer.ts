@@ -9,14 +9,15 @@
  * overlaid on the native video element.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { cssVar } from "../../../theme/src/ColorTokens";
 import {
   useState,
   useRef,
   useEffect,
   useCallback,
   useId,
-} from 'specifyjs/hooks';
+} from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -54,10 +55,10 @@ export interface VideoPlayerProps {
 // ---------------------------------------------------------------------------
 
 function formatTime(seconds: number): string {
-  if (!isFinite(seconds) || seconds < 0) return '0:00';
+  if (!isFinite(seconds) || seconds < 0) return "0:00";
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
+  return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -67,7 +68,7 @@ function formatTime(seconds: number): string {
 export function VideoPlayer(props: VideoPlayerProps) {
   const showControls = props.controls !== false;
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const animId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const animId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -76,8 +77,14 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const [muted, setMuted] = useState(!!props.muted);
   const [showControlBar, setShowControlBar] = useState(true);
 
-  const cssWidth = typeof props.width === 'number' ? `${props.width}px` : (props.width ?? '100%');
-  const cssHeight = typeof props.height === 'number' ? `${props.height}px` : (props.height ?? 'auto');
+  const cssWidth =
+    typeof props.width === "number"
+      ? `${props.width}px`
+      : (props.width ?? "100%");
+  const cssHeight =
+    typeof props.height === "number"
+      ? `${props.height}px`
+      : (props.height ?? "auto");
 
   // -----------------------------------------------------------------------
   // Video event wiring
@@ -108,18 +115,18 @@ export function VideoPlayer(props: VideoPlayerProps) {
       setDuration(v.duration);
     };
 
-    v.addEventListener('play', onPlay);
-    v.addEventListener('pause', onPause);
-    v.addEventListener('ended', onEnded);
-    v.addEventListener('timeupdate', onTimeUpdate);
-    v.addEventListener('loadedmetadata', onLoadedMetadata);
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("ended", onEnded);
+    v.addEventListener("timeupdate", onTimeUpdate);
+    v.addEventListener("loadedmetadata", onLoadedMetadata);
 
     return () => {
-      v.removeEventListener('play', onPlay);
-      v.removeEventListener('pause', onPause);
-      v.removeEventListener('ended', onEnded);
-      v.removeEventListener('timeupdate', onTimeUpdate);
-      v.removeEventListener('loadedmetadata', onLoadedMetadata);
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("ended", onEnded);
+      v.removeEventListener("timeupdate", onTimeUpdate);
+      v.removeEventListener("loadedmetadata", onLoadedMetadata);
     };
   }, [props.onPlay, props.onPause, props.onEnded, props.onTimeUpdate]);
 
@@ -163,7 +170,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
   // -----------------------------------------------------------------------
 
   if (!showControls) {
-    return createElement('video', {
+    return createElement("video", {
       ref: videoRef,
       src: props.src,
       poster: props.poster,
@@ -171,7 +178,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
       autoplay: props.autoPlay ? true : undefined,
       loop: props.loop ? true : undefined,
       muted: props.muted ? true : undefined,
-      style: { width: cssWidth, height: cssHeight, display: 'block' },
+      style: { width: cssWidth, height: cssHeight, display: "block" },
     });
   }
 
@@ -182,93 +189,118 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   const btnStyle: Record<string, string> = {
-    background: 'none',
-    border: 'none',
-    color: '#ffffff',
-    cursor: 'pointer',
-    fontSize: '16px',
-    padding: '4px 8px',
-    lineHeight: '1',
+    background: "none",
+    border: "none",
+    color: "#ffffff",
+    cursor: "pointer",
+    fontSize: "16px",
+    padding: "4px 8px",
+    lineHeight: "1",
   };
 
   const controlBar = createElement(
-    'div',
+    "div",
     {
       style: {
-        position: 'absolute',
-        bottom: '0',
-        left: '0',
-        right: '0',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        padding: '8px 12px',
-        background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
-        opacity: showControlBar ? '1' : '0',
-        transition: 'opacity 0.3s',
+        position: "absolute",
+        bottom: "0",
+        left: "0",
+        right: "0",
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        padding: "8px 12px",
+        background: "linear-gradient(transparent, rgba(0,0,0,0.7))",
+        opacity: showControlBar ? "1" : "0",
+        transition: "opacity 0.3s",
       },
     },
     // Play/Pause
-    createElement('button', { 'aria-label': playing ? 'Pause' : 'Play', onclick: togglePlay, style: btnStyle }, playing ? '\u23F8' : '\u25B6'),
+    createElement(
+      "button",
+      {
+        "aria-label": playing ? "Pause" : "Play",
+        onclick: togglePlay,
+        style: btnStyle,
+      },
+      playing ? "\u23F8" : "\u25B6",
+    ),
     // Progress bar
     createElement(
-      'div',
+      "div",
       {
         onclick: seek,
         style: {
-          flex: '1',
-          height: '4px',
-          backgroundColor: 'rgba(255,255,255,0.3)',
-          borderRadius: '2px',
-          cursor: 'pointer',
-          position: 'relative',
+          flex: "1",
+          height: "4px",
+          backgroundColor: "rgba(255,255,255,0.3)",
+          borderRadius: "2px",
+          cursor: "pointer",
+          position: "relative",
         },
       },
-      createElement('div', {
+      createElement("div", {
         style: {
           width: `${progressPct}%`,
-          height: '100%',
-          backgroundColor: '#3b82f6',
-          borderRadius: '2px',
-          transition: 'width 0.1s linear',
+          height: "100%",
+          backgroundColor: cssVar("primary"),
+          borderRadius: "2px",
+          transition: "width 0.1s linear",
         },
       }),
     ),
     // Time display
     createElement(
-      'span',
-      { style: { color: '#ffffff', fontSize: '12px', whiteSpace: 'nowrap', fontFamily: 'monospace' } },
+      "span",
+      {
+        style: {
+          color: "#ffffff",
+          fontSize: "12px",
+          whiteSpace: "nowrap",
+          fontFamily: "monospace",
+        },
+      },
       `${formatTime(currentTime)} / ${formatTime(duration)}`,
     ),
     // Volume slider
-    createElement('input', {
-      type: 'range',
-      min: '0',
-      max: '1',
-      step: '0.05',
+    createElement("input", {
+      type: "range",
+      min: "0",
+      max: "1",
+      step: "0.05",
       value: String(muted ? 0 : volume),
       oninput: changeVolume,
-      'aria-label': 'Volume',
-      style: { width: '60px', cursor: 'pointer' },
+      "aria-label": "Volume",
+      style: { width: "60px", cursor: "pointer" },
     }),
     // Fullscreen
-    createElement('button', { 'aria-label': 'Fullscreen', onclick: toggleFullscreen, style: btnStyle }, '\u26F6'),
+    createElement(
+      "button",
+      {
+        "aria-label": "Fullscreen",
+        onclick: toggleFullscreen,
+        style: btnStyle,
+      },
+      "\u26F6",
+    ),
   );
 
   return createElement(
-    'div',
+    "div",
     {
       style: {
-        position: 'relative',
+        position: "relative",
         width: cssWidth,
         height: cssHeight,
-        backgroundColor: '#000',
-        overflow: 'hidden',
+        backgroundColor: "#000",
+        overflow: "hidden",
       },
       onmouseenter: () => setShowControlBar(true),
-      onmouseleave: () => { if (playing) setShowControlBar(false); },
+      onmouseleave: () => {
+        if (playing) setShowControlBar(false);
+      },
     },
-    createElement('video', {
+    createElement("video", {
       ref: videoRef,
       src: props.src,
       poster: props.poster,
@@ -277,7 +309,12 @@ export function VideoPlayer(props: VideoPlayerProps) {
       muted: props.muted ? true : undefined,
       playsinline: true,
       onclick: togglePlay,
-      style: { width: '100%', height: '100%', display: 'block', objectFit: 'contain' },
+      style: {
+        width: "100%",
+        height: "100%",
+        display: "block",
+        objectFit: "contain",
+      },
     }),
     controlBar,
   );

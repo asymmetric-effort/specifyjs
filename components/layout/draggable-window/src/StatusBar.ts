@@ -9,7 +9,8 @@
  * hover highlight.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -25,7 +26,7 @@ export interface StatusBarItem {
   /** Optional click handler */
   onClick?: () => void;
   /** Alignment within the status bar. Default: 'left' */
-  align?: 'left' | 'right';
+  align?: "left" | "right";
 }
 
 export interface StatusBarProps {
@@ -46,101 +47,124 @@ export interface StatusBarProps {
 export function StatusBar(props: StatusBarProps) {
   const {
     items,
-    backgroundColor = '#007acc',
-    color = '#ffffff',
+    backgroundColor = "#007acc",
+    color = "#ffffff",
     height = 22,
   } = props;
 
-  const leftItems = items.filter((item: StatusBarItem) => item.align !== 'right');
-  const rightItems = items.filter((item: StatusBarItem) => item.align === 'right');
+  const leftItems = items.filter(
+    (item: StatusBarItem) => item.align !== "right",
+  );
+  const rightItems = items.filter(
+    (item: StatusBarItem) => item.align === "right",
+  );
 
   const containerStyle: Record<string, string> = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
     height: `${height}px`,
     backgroundColor,
     color,
-    fontSize: '12px',
-    flexShrink: '0',
-    padding: '0 8px',
-    overflow: 'hidden',
-    userSelect: 'none',
+    fontSize: "12px",
+    flexShrink: "0",
+    padding: "0 8px",
+    overflow: "hidden",
+    userSelect: "none",
   };
 
   function renderItem(item: StatusBarItem) {
-    const isClickable = typeof item.onClick === 'function';
+    const isClickable = typeof item.onClick === "function";
     const itemStyle: Record<string, string> = {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '4px',
-      padding: '0 6px',
-      height: '100%',
-      whiteSpace: 'nowrap',
-      cursor: isClickable ? 'pointer' : 'default',
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      padding: "0 6px",
+      height: "100%",
+      whiteSpace: "nowrap",
+      cursor: isClickable ? "pointer" : "default",
     };
 
     const children: unknown[] = [];
 
     if (item.icon) {
       children.push(
-        createElement('span', {
-          className: 'status-bar__item-icon',
-          style: { fontSize: '12px', lineHeight: '1' },
-        }, item.icon),
+        createElement(
+          "span",
+          {
+            className: "status-bar__item-icon",
+            style: { fontSize: "12px", lineHeight: "1" },
+          },
+          item.icon,
+        ),
       );
     }
 
     children.push(
-      createElement('span', {
-        className: 'status-bar__item-label',
-      }, item.label),
+      createElement(
+        "span",
+        {
+          className: "status-bar__item-label",
+        },
+        item.label,
+      ),
     );
 
     const itemProps: Record<string, unknown> = {
       key: item.key,
-      className: `status-bar__item${isClickable ? ' status-bar__item--clickable' : ''}`,
+      className: `status-bar__item${isClickable ? " status-bar__item--clickable" : ""}`,
       style: itemStyle,
     };
 
     if (isClickable) {
       itemProps.onClick = item.onClick;
       itemProps.onMouseEnter = (e: Event) => {
-        (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
+        (e.currentTarget as HTMLElement).style.backgroundColor =
+          "rgba(255, 255, 255, 0.15)";
       };
       itemProps.onMouseLeave = (e: Event) => {
-        (e.currentTarget as HTMLElement).style.backgroundColor = '';
+        (e.currentTarget as HTMLElement).style.backgroundColor = "";
       };
     }
 
-    return createElement('span', itemProps, ...children);
+    return createElement("span", itemProps, ...children);
   }
 
   const leftGroup = createElement(
-    'div',
+    "div",
     {
-      className: 'status-bar__left',
-      style: { display: 'flex', alignItems: 'center', height: '100%', overflow: 'hidden' },
+      className: "status-bar__left",
+      style: {
+        display: "flex",
+        alignItems: "center",
+        height: "100%",
+        overflow: "hidden",
+      },
     },
     ...leftItems.map(renderItem),
   );
 
   const rightGroup = createElement(
-    'div',
+    "div",
     {
-      className: 'status-bar__right',
-      style: { display: 'flex', alignItems: 'center', height: '100%', overflow: 'hidden' },
+      className: "status-bar__right",
+      style: {
+        display: "flex",
+        alignItems: "center",
+        height: "100%",
+        overflow: "hidden",
+      },
     },
     ...rightItems.map(renderItem),
   );
 
   return createElement(
-    'div',
+    "div",
     {
-      className: 'status-bar',
+      className: "status-bar",
       style: containerStyle,
-      role: 'status',
-      'aria-label': 'Status bar',
+      role: "status",
+      "aria-label": "Status bar",
     },
     leftGroup,
     rightGroup,

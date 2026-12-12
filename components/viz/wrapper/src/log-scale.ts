@@ -8,15 +8,19 @@
  * Default scale type is 'linear' (no visual change for existing consumers).
  */
 
-export type ScaleType = 'linear' | 'log';
+export type ScaleType = "linear" | "log";
 
 /**
  * Transform a value according to the given scale type.
  * For 'linear', returns the value unchanged.
  * For 'log', returns log_base(value). Zero/negative values are clamped to 0.
  */
-export function scaleValue(value: number, scaleType: ScaleType, logBase: number): number {
-  if (scaleType === 'linear') return value;
+export function scaleValue(
+  value: number,
+  scaleType: ScaleType,
+  logBase: number,
+): number {
+  if (scaleType === "linear") return value;
   if (value <= 0) return 0;
   return Math.log(value) / Math.log(logBase);
 }
@@ -26,8 +30,12 @@ export function scaleValue(value: number, scaleType: ScaleType, logBase: number)
  * For 'linear', returns the value unchanged.
  * For 'log', returns base^scaled.
  */
-export function inverseScale(scaled: number, scaleType: ScaleType, logBase: number): number {
-  if (scaleType === 'linear') return scaled;
+export function inverseScale(
+  scaled: number,
+  scaleType: ScaleType,
+  logBase: number,
+): number {
+  if (scaleType === "linear") return scaled;
   return Math.pow(logBase, scaled);
 }
 
@@ -35,7 +43,11 @@ export function inverseScale(scaled: number, scaleType: ScaleType, logBase: numb
  * Generate tick values for a logarithmic axis.
  * Returns powers of `logBase` that span from `min` to `max`.
  */
-export function generateLogTicks(min: number, max: number, logBase: number): number[] {
+export function generateLogTicks(
+  min: number,
+  max: number,
+  logBase: number,
+): number[] {
   const ticks: number[] = [];
   const minPow = Math.floor(Math.log(Math.max(min, 1)) / Math.log(logBase));
   const maxPow = Math.ceil(Math.log(max) / Math.log(logBase));

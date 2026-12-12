@@ -1,8 +1,8 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { MatN } from './mat';
-import { matN, matNCopy, matNIdentity } from './mat';
+import type { MatN } from "./mat";
+import { matN, matNCopy, matNIdentity } from "./mat";
 
 /** Tolerance for treating a pivot as zero (singular detection). */
 const EPSILON = 1e-12;
@@ -111,7 +111,12 @@ export function luDecompose(A: MatN): { L: MatN; U: MatN; P: number[] } | null {
  * @param b - N-length right-hand side vector.
  * @returns x - N-length solution vector.
  */
-export function luSolve(L: MatN, U: MatN, P: number[], b: Float64Array): Float64Array {
+export function luSolve(
+  L: MatN,
+  U: MatN,
+  P: number[],
+  b: Float64Array,
+): Float64Array {
   const n = L.size;
   const ld = L.data;
   const ud = U.data;

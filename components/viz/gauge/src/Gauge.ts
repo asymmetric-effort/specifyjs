@@ -16,13 +16,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Props --------------------------------------------------------------------
 
@@ -75,7 +75,12 @@ function degToRad(deg: number): number {
 }
 
 /** Compute a point on a circle given center, radius, and angle in degrees. */
-function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number): { x: number; y: number } {
+function polarToCartesian(
+  cx: number,
+  cy: number,
+  r: number,
+  angleDeg: number,
+): { x: number; y: number } {
   const rad = degToRad(angleDeg);
   return {
     x: cx + r * Math.cos(rad),
@@ -84,7 +89,13 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number): 
 }
 
 /** Build an SVG arc path from startAngle to endAngle (degrees). */
-function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number): string {
+function describeArc(
+  cx: number,
+  cy: number,
+  r: number,
+  startAngle: number,
+  endAngle: number,
+): string {
   const start = polarToCartesian(cx, cy, r, endAngle);
   const end = polarToCartesian(cx, cy, r, startAngle);
   const angleDiff = endAngle - startAngle;
@@ -96,8 +107,12 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 
 /** Build a filled arc band (annular sector) between outerR and innerR. */
 function describeArcBand(
-  cx: number, cy: number, outerR: number, innerR: number,
-  startAngle: number, endAngle: number,
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number,
+  startAngle: number,
+  endAngle: number,
 ): string {
   const outerStart = polarToCartesian(cx, cy, outerR, startAngle);
   const outerEnd = polarToCartesian(cx, cy, outerR, endAngle);
@@ -111,8 +126,8 @@ function describeArcBand(
     `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
     `L ${innerEnd.x} ${innerEnd.y}`,
     `A ${innerR} ${innerR} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
-    'Z',
-  ].join(' ');
+    "Z",
+  ].join(" ");
 }
 
 /** Clamp a value between min and max. */
@@ -124,7 +139,7 @@ function clamp(value: number, min: number, max: number): number {
 
 /** Format a number for display. */
 function formatNumber(v: number): string {
-  if (!isFinite(v) || isNaN(v)) return '--';
+  if (!isFinite(v) || isNaN(v)) return "--";
   if (Math.abs(v) >= 1000) return Math.round(v).toString();
   if (v === Math.floor(v)) return v.toString();
   return v.toFixed(1);
@@ -134,7 +149,7 @@ function formatNumber(v: number): string {
 
 export function Gauge(props: GaugeProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     value,
     min = 0,
@@ -150,22 +165,29 @@ export function Gauge(props: GaugeProps) {
     tickCount = 10,
     label,
     unit,
-    colors = ['#22c55e', '#f59e0b', '#ef4444'],
-    needleColor = '#374151',
-    backgroundColor = '#e5e7eb',
+    colors = ["#22c55e", "#f59e0b", "#ef4444"],
+    needleColor = "#374151",
+    backgroundColor = "#e5e7eb",
     colorblindPatterns = false,
   } = props;
 
   // Ensure valid range
   const effectiveMin = isFinite(min) && !isNaN(min) ? min : 0;
-  const effectiveMax = isFinite(max) && !isNaN(max) && max > effectiveMin ? max : effectiveMin + 100;
-  const effectiveValue = isFinite(value) && !isNaN(value) ? clamp(value, effectiveMin, effectiveMax) : effectiveMin;
+  const effectiveMax =
+    isFinite(max) && !isNaN(max) && max > effectiveMin
+      ? max
+      : effectiveMin + 100;
+  const effectiveValue =
+    isFinite(value) && !isNaN(value)
+      ? clamp(value, effectiveMin, effectiveMax)
+      : effectiveMin;
 
   // Gauge geometry — reserve space at the bottom for value/label text
   const textReserve = (showValue ? 24 : 0) + (label ? 18 : 0);
   const cx = width / 2;
   const cy = (height - textReserve) * 0.6;
-  const outerRadius = Math.min(width / 2, (height - textReserve) * 0.55) - arcWidth / 2 - 10;
+  const outerRadius =
+    Math.min(width / 2, (height - textReserve) * 0.55) - arcWidth / 2 - 10;
   const innerRadius = outerRadius - arcWidth;
   const midRadius = outerRadius - arcWidth / 2;
 
@@ -200,13 +222,13 @@ export function Gauge(props: GaugeProps) {
   const buildBackgroundArc = useCallback(() => {
     const d = describeArc(cx, cy, midRadius, startAngle, endAngle);
     return [
-      createElement('path', {
-        key: 'bg-arc',
+      createElement("path", {
+        key: "bg-arc",
         d,
-        fill: 'none',
+        fill: "none",
         stroke: backgroundColor,
-        'stroke-width': String(arcWidth),
-        'stroke-linecap': theme.lineCap,
+        "stroke-width": String(arcWidth),
+        "stroke-linecap": theme.lineCap,
       }),
     ];
   }, [cx, cy, midRadius, startAngle, endAngle, backgroundColor, arcWidth]);
@@ -224,39 +246,47 @@ export function Gauge(props: GaugeProps) {
 
       if (isCrisp) {
         // Filled arc band for 3D torus effect
-        const bandD = describeArcBand(cx, cy, outerRadius, innerRadius, segStart, segEnd);
+        const bandD = describeArcBand(
+          cx,
+          cy,
+          outerRadius,
+          innerRadius,
+          segStart,
+          segEnd,
+        );
         // Base color fill
         elements.push(
-          createElement('path', {
+          createElement("path", {
             key: `seg-${i}`,
             d: bandD,
             fill: colors[i]!,
-            stroke: 'none',
-            opacity: '0.85',
+            stroke: "none",
+            opacity: "0.85",
           }),
         );
         // Torus shading overlay
         elements.push(
-          createElement('path', {
+          createElement("path", {
             key: `seg-3d-${i}`,
             d: bandD,
-            fill: 'url(#gg3d-torus)',
-            stroke: 'none',
-            'pointer-events': 'none',
+            fill: "url(#gg3d-torus)",
+            stroke: "none",
+            "pointer-events": "none",
           }),
         );
       } else {
         // Casual: simple stroked arc
         const d = describeArc(cx, cy, midRadius, segStart, segEnd);
         elements.push(
-          createElement('path', {
+          createElement("path", {
             key: `seg-${i}`,
             d,
-            fill: 'none',
+            fill: "none",
             stroke: colors[i]!,
-            'stroke-width': String(arcWidth),
-            'stroke-linecap': i === 0 || i === colors.length - 1 ? theme.lineCap : 'butt',
-            opacity: '0.85',
+            "stroke-width": String(arcWidth),
+            "stroke-linecap":
+              i === 0 || i === colors.length - 1 ? theme.lineCap : "butt",
+            opacity: "0.85",
           }),
         );
       }
@@ -264,21 +294,33 @@ export function Gauge(props: GaugeProps) {
       if (colorblindPatterns) {
         const d = describeArc(cx, cy, midRadius, segStart, segEnd);
         elements.push(
-          createElement('path', {
+          createElement("path", {
             key: `seg-pattern-${i}`,
             d,
-            fill: 'none',
+            fill: "none",
             stroke: getPatternFill(i),
-            'stroke-width': String(arcWidth),
-            'stroke-linecap': i === 0 || i === colors.length - 1 ? theme.lineCap : 'butt',
-            'pointer-events': 'none',
+            "stroke-width": String(arcWidth),
+            "stroke-linecap":
+              i === 0 || i === colors.length - 1 ? theme.lineCap : "butt",
+            "pointer-events": "none",
           }),
         );
       }
     }
 
     return elements;
-  }, [colors, totalAngleSpan, startAngle, cx, cy, midRadius, outerRadius, innerRadius, arcWidth, isCrisp]);
+  }, [
+    colors,
+    totalAngleSpan,
+    startAngle,
+    cx,
+    cy,
+    midRadius,
+    outerRadius,
+    innerRadius,
+    arcWidth,
+    isCrisp,
+  ]);
 
   // ---- Tick marks -----------------------------------------------------------
 
@@ -294,42 +336,66 @@ export function Gauge(props: GaugeProps) {
       const tickLength = isMajor ? 10 : 6;
 
       const outerPt = polarToCartesian(cx, cy, outerRadius + 4, angle);
-      const innerPt = polarToCartesian(cx, cy, outerRadius + 4 + tickLength, angle);
+      const innerPt = polarToCartesian(
+        cx,
+        cy,
+        outerRadius + 4 + tickLength,
+        angle,
+      );
 
       elements.push(
-        createElement('line', {
+        createElement("line", {
           key: `tick-${i}`,
           x1: String(outerPt.x),
           y1: String(outerPt.y),
           x2: String(innerPt.x),
           y2: String(innerPt.y),
-          stroke: 'currentColor',
-          opacity: '0.4',
-          'stroke-width': isMajor ? '2' : '1',
+          stroke: "currentColor",
+          opacity: "0.4",
+          "stroke-width": isMajor ? "2" : "1",
         }),
       );
 
       // Tick label for major ticks
       if (isMajor) {
         const tickValue = effectiveMin + t * (effectiveMax - effectiveMin);
-        const labelPt = polarToCartesian(cx, cy, outerRadius + 4 + tickLength + 12, angle);
+        const labelPt = polarToCartesian(
+          cx,
+          cy,
+          outerRadius + 4 + tickLength + 12,
+          angle,
+        );
         elements.push(
-          createElement('text', {
-            key: `tick-label-${i}`,
-            x: String(labelPt.x),
-            y: String(labelPt.y + 3),
-            'text-anchor': 'middle',
-            'font-size': '9',
-            'font-family': theme.fontFamily,
-            fill: 'currentColor',
-            opacity: '0.55',
-          }, formatNumber(tickValue)),
+          createElement(
+            "text",
+            {
+              key: `tick-label-${i}`,
+              x: String(labelPt.x),
+              y: String(labelPt.y + 3),
+              "text-anchor": "middle",
+              "font-size": "9",
+              "font-family": theme.fontFamily,
+              fill: "currentColor",
+              opacity: "0.55",
+            },
+            formatNumber(tickValue),
+          ),
         );
       }
     }
 
     return elements;
-  }, [showTicks, tickCount, startAngle, totalAngleSpan, cx, cy, outerRadius, effectiveMin, effectiveMax]);
+  }, [
+    showTicks,
+    tickCount,
+    startAngle,
+    totalAngleSpan,
+    cx,
+    cy,
+    outerRadius,
+    effectiveMin,
+    effectiveMax,
+  ]);
 
   // ---- Needle ---------------------------------------------------------------
 
@@ -348,24 +414,24 @@ export function Gauge(props: GaugeProps) {
 
     // Needle triangle
     elements.push(
-      createElement('polygon', {
-        key: 'needle',
+      createElement("polygon", {
+        key: "needle",
         points: `${needleTip.x},${needleTip.y} ${baseLeft.x},${baseLeft.y} ${baseRight.x},${baseRight.y}`,
         fill: needleColor,
-        stroke: 'none',
+        stroke: "none",
       }),
     );
 
     // Center cap circle
     elements.push(
-      createElement('circle', {
-        key: 'needle-cap',
+      createElement("circle", {
+        key: "needle-cap",
         cx: String(cx),
         cy: String(cy),
-        r: '8',
+        r: "8",
         fill: needleColor,
-        stroke: '#fff',
-        'stroke-width': '2',
+        stroke: "#fff",
+        "stroke-width": "2",
       }),
     );
 
@@ -379,34 +445,38 @@ export function Gauge(props: GaugeProps) {
     const elements: ReturnType<typeof createElement>[] = [];
 
     const displayText = formatNumber(effectiveValue);
-    const fullText = displayText + (unit ? ' ' + unit : '');
+    const fullText = displayText + (unit ? " " + unit : "");
 
     // Position value text below the arc to avoid overlap
     const valueY = cy + midRadius + 20;
 
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'value-text',
+          key: "value-text",
           x: String(cx),
           y: String(valueY),
-          'text-anchor': 'middle',
-          'font-size': '22',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: 'currentColor',
-          'aria-label': `Value: ${fullText}`,
+          "text-anchor": "middle",
+          "font-size": "22",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          "aria-label": `Value: ${fullText}`,
         },
         displayText,
         unit
-          ? createElement('tspan', {
-              key: 'unit',
-              'font-size': '14',
-              'font-weight': 'normal',
-              opacity: '0.6',
-              fill: 'currentColor',
-            }, ' ' + unit)
+          ? createElement(
+              "tspan",
+              {
+                key: "unit",
+                "font-size": "14",
+                "font-weight": "normal",
+                opacity: "0.6",
+                fill: "currentColor",
+              },
+              " " + unit,
+            )
           : null,
       ),
     );
@@ -421,16 +491,20 @@ export function Gauge(props: GaugeProps) {
     // Position label below the value text
     const labelY = cy + midRadius + (showValue ? 40 : 20);
     return [
-      createElement('text', {
-        key: 'label',
-        x: String(cx),
-        y: String(labelY),
-        'text-anchor': 'middle',
-        'font-size': theme.fontSize.label,
-        'font-family': theme.fontFamily,
-        fill: 'currentColor',
-        opacity: '0.6',
-      }, label),
+      createElement(
+        "text",
+        {
+          key: "label",
+          x: String(cx),
+          y: String(labelY),
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.label,
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.6",
+        },
+        label,
+      ),
     ];
   }, [label, cx, cy, midRadius, showValue]);
 
@@ -444,33 +518,50 @@ export function Gauge(props: GaugeProps) {
     const maxPt = polarToCartesian(cx, cy, midRadius, endAngle);
 
     elements.push(
-      createElement('text', {
-        key: 'min-label',
-        x: String(minPt.x - 4),
-        y: String(minPt.y + 18),
-        'text-anchor': 'middle',
-        'font-size': '11',
-        'font-family': theme.fontFamily,
-        fill: 'currentColor',
-        opacity: '0.55',
-      }, formatNumber(effectiveMin)),
+      createElement(
+        "text",
+        {
+          key: "min-label",
+          x: String(minPt.x - 4),
+          y: String(minPt.y + 18),
+          "text-anchor": "middle",
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.55",
+        },
+        formatNumber(effectiveMin),
+      ),
     );
 
     elements.push(
-      createElement('text', {
-        key: 'max-label',
-        x: String(maxPt.x + 4),
-        y: String(maxPt.y + 18),
-        'text-anchor': 'middle',
-        'font-size': '11',
-        'font-family': theme.fontFamily,
-        fill: 'currentColor',
-        opacity: '0.55',
-      }, formatNumber(effectiveMax)),
+      createElement(
+        "text",
+        {
+          key: "max-label",
+          x: String(maxPt.x + 4),
+          y: String(maxPt.y + 18),
+          "text-anchor": "middle",
+          "font-size": "11",
+          "font-family": theme.fontFamily,
+          fill: "currentColor",
+          opacity: "0.55",
+        },
+        formatNumber(effectiveMax),
+      ),
     );
 
     return elements;
-  }, [showMinMax, cx, cy, midRadius, startAngle, endAngle, effectiveMin, effectiveMax]);
+  }, [
+    showMinMax,
+    cx,
+    cy,
+    midRadius,
+    startAngle,
+    endAngle,
+    effectiveMin,
+    effectiveMax,
+  ]);
 
   // ---- Assemble SVG ---------------------------------------------------------
 
@@ -482,50 +573,83 @@ export function Gauge(props: GaugeProps) {
   const labelElements = buildLabel();
   const minMaxElements = buildMinMax();
 
-  const ariaDesc = `Gauge: ${formatNumber(effectiveValue)}${unit ? ' ' + unit : ''}, range ${formatNumber(effectiveMin)} to ${formatNumber(effectiveMax)}${label ? ', ' + label : ''}`;
+  const ariaDesc = `Gauge: ${formatNumber(effectiveValue)}${unit ? " " + unit : ""}, range ${formatNumber(effectiveMin)} to ${formatNumber(effectiveMax)}${label ? ", " + label : ""}`;
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'meter',
-      'aria-valuenow': String(effectiveValue),
-      'aria-valuemin': String(effectiveMin),
-      'aria-valuemax': String(effectiveMax),
-      'aria-label': ariaDesc,
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "meter",
+      "aria-valuenow": String(effectiveValue),
+      "aria-valuemin": String(effectiveMin),
+      "aria-valuemax": String(effectiveMax),
+      "aria-label": ariaDesc,
       style: { fontFamily: theme.fontFamily },
     },
-    ...(isCrisp && colors.length > 0 ? [createElement('defs', { key: 'gg3d-defs' },
-      // Torus-style shading overlay: radial gradient from center outward
-      // Inner edge = shadow, mid = transparent, outer edge = highlight then shadow
-      createElement(
-        'radialGradient',
-        {
-          key: 'gg3d-torus',
-          id: 'gg3d-torus',
-          cx: String(cx),
-          cy: String(cy),
-          r: String(outerRadius + arcWidth / 2),
-          fx: String(cx),
-          fy: String(cy),
-          gradientUnits: 'userSpaceOnUse',
-        },
-        // inner edge shadow
-        createElement('stop', { key: 's0', offset: `${((innerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0.25' }),
-        // inner-mid: fade to transparent
-        createElement('stop', { key: 's1', offset: `${((midRadius - arcWidth * 0.15) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0' }),
-        // mid: highlight
-        createElement('stop', { key: 's2', offset: `${((midRadius + arcWidth * 0.05) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
-        // outer-mid: bright highlight
-        createElement('stop', { key: 's3', offset: `${((outerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#ffffff', 'stop-opacity': '0.30' }),
-        // outer edge: shadow
-        createElement('stop', { key: 's4', offset: `${((outerRadius + arcWidth * 0.1) / (outerRadius + arcWidth / 2) * 100).toFixed(1)}%`, 'stop-color': '#000000', 'stop-opacity': '0.15' }),
-      ),
-    )] : []),
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(isCrisp && colors.length > 0
+      ? [
+          createElement(
+            "defs",
+            { key: "gg3d-defs" },
+            // Torus-style shading overlay: radial gradient from center outward
+            // Inner edge = shadow, mid = transparent, outer edge = highlight then shadow
+            createElement(
+              "radialGradient",
+              {
+                key: "gg3d-torus",
+                id: "gg3d-torus",
+                cx: String(cx),
+                cy: String(cy),
+                r: String(outerRadius + arcWidth / 2),
+                fx: String(cx),
+                fy: String(cy),
+                gradientUnits: "userSpaceOnUse",
+              },
+              // inner edge shadow
+              createElement("stop", {
+                key: "s0",
+                offset: `${(((innerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2)) * 100).toFixed(1)}%`,
+                "stop-color": "#000000",
+                "stop-opacity": "0.25",
+              }),
+              // inner-mid: fade to transparent
+              createElement("stop", {
+                key: "s1",
+                offset: `${(((midRadius - arcWidth * 0.15) / (outerRadius + arcWidth / 2)) * 100).toFixed(1)}%`,
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              // mid: highlight
+              createElement("stop", {
+                key: "s2",
+                offset: `${(((midRadius + arcWidth * 0.05) / (outerRadius + arcWidth / 2)) * 100).toFixed(1)}%`,
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.15",
+              }),
+              // outer-mid: bright highlight
+              createElement("stop", {
+                key: "s3",
+                offset: `${(((outerRadius - arcWidth * 0.1) / (outerRadius + arcWidth / 2)) * 100).toFixed(1)}%`,
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.30",
+              }),
+              // outer edge: shadow
+              createElement("stop", {
+                key: "s4",
+                offset: `${(((outerRadius + arcWidth * 0.1) / (outerRadius + arcWidth / 2)) * 100).toFixed(1)}%`,
+                "stop-color": "#000000",
+                "stop-opacity": "0.15",
+              }),
+            ),
+          ),
+        ]
+      : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...bgArc,
     ...colorSegments,
     ...ticks,

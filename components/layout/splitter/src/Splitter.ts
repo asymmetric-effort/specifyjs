@@ -8,8 +8,15 @@
  * Uses onMouseDown/onMouseMove/onMouseUp for interactive resize.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback, useRef, useEffect, useMemo } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useMemo,
+} from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -17,7 +24,7 @@ import { useState, useCallback, useRef, useEffect, useMemo } from 'specifyjs/hoo
 
 export interface SplitterProps {
   /** Split direction (default: 'horizontal' — left|right panes) */
-  direction?: 'horizontal' | 'vertical';
+  direction?: "horizontal" | "vertical";
   /** Initial split percentage for the first pane (default: 50) */
   initialSplit?: number;
   /** Minimum size of either pane in px (default: 50) */
@@ -39,8 +46,8 @@ export interface SplitterProps {
 // ---------------------------------------------------------------------------
 
 export function Splitter(props: SplitterProps) {
-  const direction = props.direction ?? 'horizontal';
-  const isHorizontal = direction === 'horizontal';
+  const direction = props.direction ?? "horizontal";
+  const isHorizontal = direction === "horizontal";
   const dividerSize = props.dividerSize ?? 6;
   const minSize = props.minSize ?? 50;
 
@@ -52,8 +59,8 @@ export function Splitter(props: SplitterProps) {
     (e: MouseEvent) => {
       e.preventDefault();
       dragging.current = true;
-      document.body.style.cursor = isHorizontal ? 'col-resize' : 'row-resize';
-      document.body.style.userSelect = 'none';
+      document.body.style.cursor = isHorizontal ? "col-resize" : "row-resize";
+      document.body.style.userSelect = "none";
     },
     [isHorizontal],
   );
@@ -63,7 +70,9 @@ export function Splitter(props: SplitterProps) {
       if (!dragging.current || !containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
       const total = isHorizontal ? rect.width : rect.height;
-      const offset = isHorizontal ? e.clientX - rect.left : e.clientY - rect.top;
+      const offset = isHorizontal
+        ? e.clientX - rect.left
+        : e.clientY - rect.top;
 
       if (total <= 0) return;
 
@@ -80,107 +89,125 @@ export function Splitter(props: SplitterProps) {
     const onMouseUp = () => {
       if (dragging.current) {
         dragging.current = false;
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
       }
     };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseup", onMouseUp);
     return () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
     };
   }, [isHorizontal, minSize, props.maxSize]);
 
   const containerStyle = useMemo<Record<string, string>>(() => {
     return {
-      display: 'flex',
-      flexDirection: isHorizontal ? 'row' : 'column',
-      width: '100%',
-      height: '100%',
-      overflow: 'hidden',
+      display: "flex",
+      flexDirection: isHorizontal ? "row" : "column",
+      width: "100%",
+      height: "100%",
+      overflow: "hidden",
       ...(props.style ?? {}),
     };
   }, [isHorizontal, props.style]);
 
   const firstPaneStyle: Record<string, string> = isHorizontal
-    ? { width: `calc(${splitPercent}% - ${dividerSize / 2}px)`, overflow: 'auto', flexShrink: '0' }
-    : { height: `calc(${splitPercent}% - ${dividerSize / 2}px)`, overflow: 'auto', flexShrink: '0' };
+    ? {
+        width: `calc(${splitPercent}% - ${dividerSize / 2}px)`,
+        overflow: "auto",
+        flexShrink: "0",
+      }
+    : {
+        height: `calc(${splitPercent}% - ${dividerSize / 2}px)`,
+        overflow: "auto",
+        flexShrink: "0",
+      };
 
   const secondPaneStyle: Record<string, string> = {
-    flex: '1',
-    overflow: 'auto',
-    minWidth: '0',
-    minHeight: '0',
+    flex: "1",
+    overflow: "auto",
+    minWidth: "0",
+    minHeight: "0",
   };
 
   const dividerStyle: Record<string, string> = {
-    flexShrink: '0',
-    backgroundColor: '#e5e7eb',
-    transition: 'background-color 0.15s',
+    flexShrink: "0",
+    backgroundColor: cssVar("border"),
+    transition: "background-color 0.15s",
     ...(isHorizontal
       ? {
           width: `${dividerSize}px`,
-          cursor: 'col-resize',
-          height: '100%',
+          cursor: "col-resize",
+          height: "100%",
         }
       : {
           height: `${dividerSize}px`,
-          cursor: 'row-resize',
-          width: '100%',
+          cursor: "row-resize",
+          width: "100%",
         }),
   };
 
   const children = Array.isArray(props.children) ? props.children : [];
 
   return createElement(
-    'div',
+    "div",
     {
-      className: `splitter splitter--${direction} ${props.className ?? ''}`.trim(),
+      className:
+        `splitter splitter--${direction} ${props.className ?? ""}`.trim(),
       style: containerStyle,
       ref: containerRef,
     },
     // First pane
     createElement(
-      'div',
-      { className: 'splitter__pane splitter__pane--first', style: firstPaneStyle },
+      "div",
+      {
+        className: "splitter__pane splitter__pane--first",
+        style: firstPaneStyle,
+      },
       children[0] ?? null,
     ),
     // Divider
-    createElement('div', {
-      className: 'splitter__divider',
+    createElement("div", {
+      className: "splitter__divider",
       style: dividerStyle,
       onMouseDown,
       onKeyDown: (e: Event) => {
         const key = (e as KeyboardEvent).key;
         const step = 2; // percent per keypress
-        if (isHorizontal && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        if (isHorizontal && (key === "ArrowLeft" || key === "ArrowRight")) {
           e.preventDefault();
           setSplitPercent((prev: number) => {
-            const delta = key === 'ArrowRight' ? step : -step;
+            const delta = key === "ArrowRight" ? step : -step;
             return Math.max(5, Math.min(95, prev + delta));
           });
-        } else if (!isHorizontal && (key === 'ArrowUp' || key === 'ArrowDown')) {
+        } else if (
+          !isHorizontal &&
+          (key === "ArrowUp" || key === "ArrowDown")
+        ) {
           e.preventDefault();
           setSplitPercent((prev: number) => {
-            const delta = key === 'ArrowDown' ? step : -step;
+            const delta = key === "ArrowDown" ? step : -step;
             return Math.max(5, Math.min(95, prev + delta));
           });
         }
       },
-      role: 'separator',
+      role: "separator",
       tabIndex: 0,
-      'aria-orientation': isHorizontal ? 'vertical' : 'horizontal',
-      'aria-valuenow': String(Math.round(splitPercent)),
-      'aria-valuemin': '0',
-      'aria-valuemax': '100',
-      'aria-label': 'Resize panels',
+      "aria-orientation": isHorizontal ? "vertical" : "horizontal",
+      "aria-valuenow": String(Math.round(splitPercent)),
+      "aria-valuemin": "0",
+      "aria-valuemax": "100",
+      "aria-label": "Resize panels",
     }),
     // Second pane
     createElement(
-      'div',
-      { className: 'splitter__pane splitter__pane--second', style: secondPaneStyle },
+      "div",
+      {
+        className: "splitter__pane splitter__pane--second",
+        style: secondPaneStyle,
+      },
       children[1] ?? null,
     ),
   );

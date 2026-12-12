@@ -1,10 +1,10 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec2, Vec3 } from '../../../math/src/vec';
-import type { Mat4 } from '../../../math/src/mat4';
-import type { Quaternion } from '../../../math/src/quaternion';
-import type { SceneObject } from './scene-object';
+import type { Vec2, Vec3 } from "../../../math/src/vec";
+import type { Mat4 } from "../../../math/src/mat4";
+import type { Quaternion } from "../../../math/src/quaternion";
+import type { SceneObject } from "./scene-object";
 
 export type { Mat4, Quaternion };
 
@@ -43,7 +43,11 @@ export interface Texture {
 
 /** Pluggable object picking interface. */
 export interface ObjectPicker {
-  pick(origin: Vec3, direction: Vec3, objects: SceneObject[]): SceneObject | null;
+  pick(
+    origin: Vec3,
+    direction: Vec3,
+    objects: SceneObject[],
+  ): SceneObject | null;
 }
 
 /** No-op default picker that always returns null. */

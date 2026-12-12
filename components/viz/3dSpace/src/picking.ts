@@ -1,13 +1,24 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import { vec3, vec3Sub, vec3Normalize, vec3Dot, vec3Add, vec3Scale } from '../../../math/src/vec';
-import { mat4Inverse, mat4Multiply, mat4TransformVec3 } from '../../../math/src/mat4';
-import type { Camera } from './camera';
-import type { Viewport } from './viewport';
-import type { SceneObject } from './scene-object';
-import type { ObjectPicker } from './types';
+import type { Vec3 } from "../../../math/src/vec";
+import {
+  vec3,
+  vec3Sub,
+  vec3Normalize,
+  vec3Dot,
+  vec3Add,
+  vec3Scale,
+} from "../../../math/src/vec";
+import {
+  mat4Inverse,
+  mat4Multiply,
+  mat4TransformVec3,
+} from "../../../math/src/mat4";
+import type { Camera } from "./camera";
+import type { Viewport } from "./viewport";
+import type { SceneObject } from "./scene-object";
+import type { ObjectPicker } from "./types";
 
 /**
  * A ray in 3D space defined by an origin point and a direction vector.
@@ -92,17 +103,21 @@ export function rayIntersectAABB(
   let tmin = -Infinity;
   let tmax = Infinity;
 
-  for (const axis of ['x', 'y', 'z'] as const) {
+  for (const axis of ["x", "y", "z"] as const) {
     const invD = 1 / ray.direction[axis];
     let t0 = (min[axis] - ray.origin[axis]) * invD;
     let t1 = (max[axis] - ray.origin[axis]) * invD;
-    if (invD < 0) { const tmp = t0; t0 = t1; t1 = tmp; }
+    if (invD < 0) {
+      const tmp = t0;
+      t0 = t1;
+      t1 = tmp;
+    }
     tmin = Math.max(tmin, t0);
     tmax = Math.min(tmax, t1);
     if (tmax < tmin) return null;
   }
 
-  return tmin > 0 ? tmin : (tmax > 0 ? tmax : null);
+  return tmin > 0 ? tmin : tmax > 0 ? tmax : null;
 }
 
 /**
@@ -111,7 +126,11 @@ export function rayIntersectAABB(
  * against the ray. Returns the closest hit.
  */
 export class BoundingSpherePicker implements ObjectPicker {
-  pick(origin: Vec3, direction: Vec3, objects: SceneObject[]): SceneObject | null {
+  pick(
+    origin: Vec3,
+    direction: Vec3,
+    objects: SceneObject[],
+  ): SceneObject | null {
     const ray: Ray = { origin, direction: vec3Normalize(direction) };
     let closest: SceneObject | null = null;
     let closestDist = Infinity;
@@ -136,7 +155,8 @@ export class BoundingSpherePicker implements ObjectPicker {
         const r2 = vx * vx + vy * vy + vz * vz;
         if (r2 > maxR2) maxR2 = r2;
       }
-      const radius = Math.sqrt(maxR2) * Math.max(obj.scale.x, obj.scale.y, obj.scale.z);
+      const radius =
+        Math.sqrt(maxR2) * Math.max(obj.scale.x, obj.scale.y, obj.scale.z);
 
       const dist = rayIntersectSphere(ray, center, radius);
       if (dist !== null && dist < closestDist) {

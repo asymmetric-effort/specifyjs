@@ -13,26 +13,45 @@ export type {
   JsonContent,
   TaskContent,
   ProjectContent,
-} from './types';
+} from "./types";
 
-export { isCard, isContainer, generateUUID, getItemId, getItemName } from './types';
+export {
+  isCard,
+  isContainer,
+  generateUUID,
+  getItemId,
+  getItemName,
+} from "./types";
 
 // Namespace validation
-export { validateNameInScope, validateNameInBoard, validateNameForNesting } from './NamespaceValidator';
+export {
+  validateNameInScope,
+  validateNameInBoard,
+  validateNameForNesting,
+} from "./NamespaceValidator";
 
 // State management
-export type { BoardAction, HistoryState, UseBoardReducerResult } from './BoardReducer';
-export { boardReducer, historyReducer, useBoardReducer, DEFAULT_BOARD_STATE } from './BoardReducer';
+export type {
+  BoardAction,
+  HistoryState,
+  UseBoardReducerResult,
+} from "./BoardReducer";
+export {
+  boardReducer,
+  historyReducer,
+  useBoardReducer,
+  DEFAULT_BOARD_STATE,
+} from "./BoardReducer";
 
 // Components
-export { Board } from './Board';
-export type { BoardProps } from './Board';
+export { Board } from "./Board";
+export type { BoardProps } from "./Board";
 
-export { ContainerComponent } from './Container';
-export type { ContainerComponentProps } from './Container';
+export { ContainerComponent } from "./Container";
+export type { ContainerComponentProps } from "./Container";
 
-export { CardComponent, PRIORITY_COLORS, CARD_TYPE_OPTIONS } from './Card';
-export type { CardComponentProps } from './Card';
+export { CardComponent, PRIORITY_COLORS, CARD_TYPE_OPTIONS } from "./Card";
+export type { CardComponentProps } from "./Card";
 
-export { CardLinkOverlay } from './CardLink';
-export type { CardLinkOverlayProps } from './CardLink';
+export { CardLinkOverlay } from "./CardLink";
+export type { CardLinkOverlayProps } from "./CardLink";

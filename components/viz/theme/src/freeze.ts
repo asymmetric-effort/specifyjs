@@ -10,7 +10,11 @@ export function deepFreeze<T extends object>(obj: T): T {
   Object.freeze(obj);
   for (const key of Object.keys(obj)) {
     const value = (obj as Record<string, unknown>)[key];
-    if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    if (
+      typeof value === "object" &&
+      value !== null &&
+      !Object.isFrozen(value)
+    ) {
       deepFreeze(value as object);
     }
   }

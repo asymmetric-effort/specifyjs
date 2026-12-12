@@ -23,15 +23,15 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 import {
   useState,
   useEffect,
   useMemo,
   useCallback,
   useRef,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
+} from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -53,7 +53,7 @@ export interface TrailPoint {
 }
 
 /** Standard quantum gate names */
-export type GateName = 'X' | 'Y' | 'Z' | 'H' | 'S' | 'T' | 'Rx' | 'Ry' | 'Rz';
+export type GateName = "X" | "Y" | "Z" | "H" | "S" | "T" | "Rx" | "Ry" | "Rz";
 
 /** Gate to apply with optional rotation angle */
 export interface GateOp {
@@ -114,13 +114,19 @@ export interface BlochSphereProps {
 const DEG = Math.PI / 180;
 
 function project(
-  x: number, y: number, z: number,
-  rotX: number, rotY: number,
-  cx: number, cy: number,
+  x: number,
+  y: number,
+  z: number,
+  rotX: number,
+  rotY: number,
+  cx: number,
+  cy: number,
   scale: number,
 ): { sx: number; sy: number; depth: number } {
-  const cosX = Math.cos(rotX * DEG), sinX = Math.sin(rotX * DEG);
-  const cosY = Math.cos(rotY * DEG), sinY = Math.sin(rotY * DEG);
+  const cosX = Math.cos(rotX * DEG),
+    sinX = Math.sin(rotX * DEG);
+  const cosY = Math.cos(rotY * DEG),
+    sinY = Math.sin(rotY * DEG);
 
   // Rotate around Y
   const x1 = x * cosY + z * sinY;
@@ -136,7 +142,11 @@ function project(
 // Quantum gate operations on Bloch sphere
 // ---------------------------------------------------------------------------
 
-export function blochToCartesian(state: BlochState): { x: number; y: number; z: number } {
+export function blochToCartesian(state: BlochState): {
+  x: number;
+  y: number;
+  z: number;
+} {
   return {
     x: Math.sin(state.theta) * Math.cos(state.phi),
     y: Math.sin(state.theta) * Math.sin(state.phi),
@@ -147,23 +157,36 @@ export function blochToCartesian(state: BlochState): { x: number; y: number; z: 
 export function cartesianToBloch(x: number, y: number, z: number): BlochState {
   const r = Math.sqrt(x * x + y * y + z * z);
   if (r < 1e-10) return { theta: 0, phi: 0 };
-  const nx = x / r, ny = y / r, nz = z / r;
+  const nx = x / r,
+    ny = y / r,
+    nz = z / r;
   const theta = Math.acos(Math.max(-1, Math.min(1, nz)));
   const phi = Math.atan2(ny, nx);
   return { theta, phi: phi < 0 ? phi + 2 * Math.PI : phi };
 }
 
 /** Apply a rotation matrix to Bloch vector */
-function rotateBloch(state: BlochState, axis: 'x' | 'y' | 'z', angle: number): BlochState {
+function rotateBloch(
+  state: BlochState,
+  axis: "x" | "y" | "z",
+  angle: number,
+): BlochState {
   const { x, y, z } = blochToCartesian(state);
-  const c = Math.cos(angle), s = Math.sin(angle);
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
   let nx: number, ny: number, nz: number;
-  if (axis === 'x') {
-    nx = x; ny = y * c - z * s; nz = y * s + z * c;
-  } else if (axis === 'y') {
-    nx = x * c + z * s; ny = y; nz = -x * s + z * c;
+  if (axis === "x") {
+    nx = x;
+    ny = y * c - z * s;
+    nz = y * s + z * c;
+  } else if (axis === "y") {
+    nx = x * c + z * s;
+    ny = y;
+    nz = -x * s + z * c;
   } else {
-    nx = x * c - y * s; ny = x * s + y * c; nz = z;
+    nx = x * c - y * s;
+    ny = x * s + y * c;
+    nz = z;
   }
   return cartesianToBloch(nx, ny, nz);
 }
@@ -171,20 +194,28 @@ function rotateBloch(state: BlochState, axis: 'x' | 'y' | 'z', angle: number): B
 export function applyGate(state: BlochState, op: GateOp): BlochState {
   const angle = op.angle ?? Math.PI;
   switch (op.gate) {
-    case 'X': return rotateBloch(state, 'x', Math.PI);
-    case 'Y': return rotateBloch(state, 'y', Math.PI);
-    case 'Z': return rotateBloch(state, 'z', Math.PI);
-    case 'H': {
+    case "X":
+      return rotateBloch(state, "x", Math.PI);
+    case "Y":
+      return rotateBloch(state, "y", Math.PI);
+    case "Z":
+      return rotateBloch(state, "z", Math.PI);
+    case "H": {
       // H = (X + Z) / √2 — rotation by π around (X+Z)/√2 axis
       const { x, y, z } = blochToCartesian(state);
       // H swaps X↔Z, negates Y
       return cartesianToBloch(z, -y, x);
     }
-    case 'S': return rotateBloch(state, 'z', Math.PI / 2);
-    case 'T': return rotateBloch(state, 'z', Math.PI / 4);
-    case 'Rx': return rotateBloch(state, 'x', angle);
-    case 'Ry': return rotateBloch(state, 'y', angle);
-    case 'Rz': return rotateBloch(state, 'z', angle);
+    case "S":
+      return rotateBloch(state, "z", Math.PI / 2);
+    case "T":
+      return rotateBloch(state, "z", Math.PI / 4);
+    case "Rx":
+      return rotateBloch(state, "x", angle);
+    case "Ry":
+      return rotateBloch(state, "y", angle);
+    case "Rz":
+      return rotateBloch(state, "z", angle);
   }
 }
 
@@ -209,9 +240,9 @@ export function BlochSphere(props: BlochSphereProps) {
     showWireframe = true,
     showTrail = true,
     trailMaxPoints = 200,
-    trailColor = '#ef4444',
-    wireframeColor = '#cbd5e1',
-    vectorColor = '#3b82f6',
+    trailColor = "#ef4444",
+    wireframeColor = "#cbd5e1",
+    vectorColor = "#3b82f6",
     backgroundColor,
     sphereRadius = 130,
     title,
@@ -219,13 +250,20 @@ export function BlochSphere(props: BlochSphereProps) {
   } = props;
 
   // State
-  const [qState, setQState] = useState<BlochState>(externalState ?? { theta: 0, phi: 0 });
+  const [qState, setQState] = useState<BlochState>(
+    externalState ?? { theta: 0, phi: 0 },
+  );
   const [rotY, setRotY] = useState(initRotY);
   const [rotX, setRotX] = useState(initRotX);
   const [zoomLevel, setZoomLevel] = useState(initZoom);
   const trailRef = useRef<TrailPoint[]>([]);
   const draggingRef = useRef(false);
-  const dragStartRef = useRef<{ mx: number; my: number; rx: number; ry: number } | null>(null);
+  const dragStartRef = useRef<{
+    mx: number;
+    my: number;
+    rx: number;
+    ry: number;
+  } | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   // Sync external state
@@ -268,17 +306,26 @@ export function BlochSphere(props: BlochSphereProps) {
   const cy = height / 2;
 
   const proj = useCallback(
-    (x: number, y: number, z: number) => project(x, y, z, rotX, rotY, cx, cy, scale),
+    (x: number, y: number, z: number) =>
+      project(x, y, z, rotX, rotY, cx, cy, scale),
     [rotX, rotY, cx, cy, scale],
   );
 
   // Drag handlers
-  const onMouseDown = useCallback((e: Event) => {
-    if (!interactive) return;
-    const me = e as MouseEvent;
-    draggingRef.current = true;
-    dragStartRef.current = { mx: me.clientX, my: me.clientY, rx: rotX, ry: rotY };
-  }, [interactive, rotX, rotY]);
+  const onMouseDown = useCallback(
+    (e: Event) => {
+      if (!interactive) return;
+      const me = e as MouseEvent;
+      draggingRef.current = true;
+      dragStartRef.current = {
+        mx: me.clientX,
+        my: me.clientY,
+        rx: rotX,
+        ry: rotY,
+      };
+    },
+    [interactive, rotX, rotY],
+  );
 
   const onMouseMove = useCallback((e: Event) => {
     if (!draggingRef.current || !dragStartRef.current) return;
@@ -288,14 +335,21 @@ export function BlochSphere(props: BlochSphereProps) {
     setRotX(ds.rx - (me.clientY - ds.my) * 0.5);
   }, []);
 
-  const onMouseUp = useCallback(() => { draggingRef.current = false; }, []);
+  const onMouseUp = useCallback(() => {
+    draggingRef.current = false;
+  }, []);
 
-  const onWheel = useCallback((e: Event) => {
-    if (!zoomable) return;
-    const we = e as WheelEvent;
-    we.preventDefault();
-    setZoomLevel((z: number) => Math.max(0.5, Math.min(3.0, z * (we.deltaY > 0 ? 0.95 : 1.05))));
-  }, [zoomable]);
+  const onWheel = useCallback(
+    (e: Event) => {
+      if (!zoomable) return;
+      const we = e as WheelEvent;
+      we.preventDefault();
+      setZoomLevel((z: number) =>
+        Math.max(0.5, Math.min(3.0, z * (we.deltaY > 0 ? 0.95 : 1.05))),
+      );
+    },
+    [zoomable],
+  );
 
   // ── Build SVG elements ──────────────────────────────────────────────
 
@@ -303,19 +357,37 @@ export function BlochSphere(props: BlochSphereProps) {
 
   // Background
   if (backgroundColor) {
-    elements.push(createElement('rect', {
-      key: 'bg', x: '0', y: '0', width: String(width), height: String(height),
-      fill: backgroundColor, rx: '6',
-    }));
+    elements.push(
+      createElement("rect", {
+        key: "bg",
+        x: "0",
+        y: "0",
+        width: String(width),
+        height: String(height),
+        fill: backgroundColor,
+        rx: "6",
+      }),
+    );
   }
 
   // Title
   if (title) {
-    elements.push(createElement('text', {
-      key: 'title', x: String(cx), y: '24',
-      'text-anchor': 'middle', 'font-size': '14', 'font-weight': 'bold',
-      'font-family': theme.fontFamily, fill: '#374151',
-    }, title));
+    elements.push(
+      createElement(
+        "text",
+        {
+          key: "title",
+          x: String(cx),
+          y: "24",
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#374151",
+        },
+        title,
+      ),
+    );
   }
 
   // Wireframe circles
@@ -326,74 +398,110 @@ export function BlochSphere(props: BlochSphereProps) {
     for (let i = 0; i <= circleRes; i++) {
       const a = (i / circleRes) * 2 * Math.PI;
       const p = proj(Math.cos(a), Math.sin(a), 0);
-      eqPts.push(`${i === 0 ? 'M' : 'L'}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
+      eqPts.push(`${i === 0 ? "M" : "L"}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
     }
-    elements.push(createElement('path', {
-      key: 'eq', d: eqPts.join(' '), fill: 'none',
-      stroke: wireframeColor, 'stroke-width': String(theme.lineWidth.grid), opacity: '0.5',
-    }));
+    elements.push(
+      createElement("path", {
+        key: "eq",
+        d: eqPts.join(" "),
+        fill: "none",
+        stroke: wireframeColor,
+        "stroke-width": String(theme.lineWidth.grid),
+        opacity: "0.5",
+      }),
+    );
 
     // XZ meridian (y=0)
     const xzPts: string[] = [];
     for (let i = 0; i <= circleRes; i++) {
       const a = (i / circleRes) * 2 * Math.PI;
       const p = proj(Math.cos(a), 0, Math.sin(a));
-      xzPts.push(`${i === 0 ? 'M' : 'L'}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
+      xzPts.push(`${i === 0 ? "M" : "L"}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
     }
-    elements.push(createElement('path', {
-      key: 'xz', d: xzPts.join(' '), fill: 'none',
-      stroke: wireframeColor, 'stroke-width': String(theme.lineWidth.grid), opacity: '0.4',
-    }));
+    elements.push(
+      createElement("path", {
+        key: "xz",
+        d: xzPts.join(" "),
+        fill: "none",
+        stroke: wireframeColor,
+        "stroke-width": String(theme.lineWidth.grid),
+        opacity: "0.4",
+      }),
+    );
 
     // YZ meridian (x=0)
     const yzPts: string[] = [];
     for (let i = 0; i <= circleRes; i++) {
       const a = (i / circleRes) * 2 * Math.PI;
       const p = proj(0, Math.cos(a), Math.sin(a));
-      yzPts.push(`${i === 0 ? 'M' : 'L'}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
+      yzPts.push(`${i === 0 ? "M" : "L"}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
     }
-    elements.push(createElement('path', {
-      key: 'yz', d: yzPts.join(' '), fill: 'none',
-      stroke: wireframeColor, 'stroke-width': String(theme.lineWidth.grid), opacity: '0.4',
-    }));
+    elements.push(
+      createElement("path", {
+        key: "yz",
+        d: yzPts.join(" "),
+        fill: "none",
+        stroke: wireframeColor,
+        "stroke-width": String(theme.lineWidth.grid),
+        opacity: "0.4",
+      }),
+    );
   }
 
   // Axes
   const axes: { id: string; dir: [number, number, number]; color: string }[] = [
-    { id: 'x', dir: [1, 0, 0], color: '#ef4444' },
-    { id: 'y', dir: [0, 1, 0], color: '#22c55e' },
-    { id: 'z', dir: [0, 0, 1], color: '#3b82f6' },
+    { id: "x", dir: [1, 0, 0], color: "#ef4444" },
+    { id: "y", dir: [0, 1, 0], color: "#22c55e" },
+    { id: "z", dir: [0, 0, 1], color: "#3b82f6" },
   ];
   for (const ax of axes) {
     const pos = proj(ax.dir[0] * 1.15, ax.dir[1] * 1.15, ax.dir[2] * 1.15);
     const neg = proj(-ax.dir[0] * 1.15, -ax.dir[1] * 1.15, -ax.dir[2] * 1.15);
     const orig = proj(0, 0, 0);
-    elements.push(createElement('line', {
-      key: `axis-${ax.id}`, x1: String(neg.sx), y1: String(neg.sy),
-      x2: String(pos.sx), y2: String(pos.sy),
-      stroke: ax.color, 'stroke-width': String(theme.lineWidth.axis), opacity: '0.4',
-      'stroke-dasharray': '3 3',
-    }));
+    elements.push(
+      createElement("line", {
+        key: `axis-${ax.id}`,
+        x1: String(neg.sx),
+        y1: String(neg.sy),
+        x2: String(pos.sx),
+        y2: String(pos.sy),
+        stroke: ax.color,
+        "stroke-width": String(theme.lineWidth.axis),
+        opacity: "0.4",
+        "stroke-dasharray": "3 3",
+      }),
+    );
   }
 
   // Axis labels
   if (showLabels) {
     const labels: { text: string; pos: [number, number, number] }[] = [
-      { text: '|0⟩', pos: [0, 0, 1.3] },
-      { text: '|1⟩', pos: [0, 0, -1.3] },
-      { text: '|+⟩', pos: [1.3, 0, 0] },
-      { text: '|-⟩', pos: [-1.3, 0, 0] },
-      { text: '|+i⟩', pos: [0, 1.3, 0] },
-      { text: '|-i⟩', pos: [0, -1.3, 0] },
+      { text: "|0⟩", pos: [0, 0, 1.3] },
+      { text: "|1⟩", pos: [0, 0, -1.3] },
+      { text: "|+⟩", pos: [1.3, 0, 0] },
+      { text: "|-⟩", pos: [-1.3, 0, 0] },
+      { text: "|+i⟩", pos: [0, 1.3, 0] },
+      { text: "|-i⟩", pos: [0, -1.3, 0] },
     ];
     for (const lbl of labels) {
       const p = proj(lbl.pos[0], lbl.pos[1], lbl.pos[2]);
-      elements.push(createElement('text', {
-        key: `lbl-${lbl.text}`, x: String(p.sx), y: String(p.sy),
-        'text-anchor': 'middle', 'dominant-baseline': 'central',
-        'font-size': '11', 'font-family': 'serif', fill: '#475569',
-        style: { pointerEvents: 'none' },
-      }, lbl.text));
+      elements.push(
+        createElement(
+          "text",
+          {
+            key: `lbl-${lbl.text}`,
+            x: String(p.sx),
+            y: String(p.sy),
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            "font-size": "11",
+            "font-family": "serif",
+            fill: "#475569",
+            style: { pointerEvents: "none" },
+          },
+          lbl.text,
+        ),
+      );
     }
   }
 
@@ -404,13 +512,22 @@ export function BlochSphere(props: BlochSphereProps) {
     for (let i = 0; i < trail.length; i++) {
       const t = trail[i]!;
       const p = proj(t.x, t.y, t.z);
-      trailParts.push(`${i === 0 ? 'M' : 'L'}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`);
+      trailParts.push(
+        `${i === 0 ? "M" : "L"}${p.sx.toFixed(1)},${p.sy.toFixed(1)}`,
+      );
     }
-    elements.push(createElement('path', {
-      key: 'trail', d: trailParts.join(' '), fill: 'none',
-      stroke: trailColor, 'stroke-width': String(theme.lineWidth.series), opacity: '0.5',
-      'stroke-linecap': theme.lineCap, 'stroke-linejoin': 'round',
-    }));
+    elements.push(
+      createElement("path", {
+        key: "trail",
+        d: trailParts.join(" "),
+        fill: "none",
+        stroke: trailColor,
+        "stroke-width": String(theme.lineWidth.series),
+        opacity: "0.5",
+        "stroke-linecap": theme.lineCap,
+        "stroke-linejoin": "round",
+      }),
+    );
   }
 
   // State vector
@@ -420,47 +537,76 @@ export function BlochSphere(props: BlochSphereProps) {
     const tip = proj(sv.x, sv.y, sv.z);
 
     // Arrow line
-    elements.push(createElement('line', {
-      key: 'vec-line',
-      x1: String(origin.sx), y1: String(origin.sy),
-      x2: String(tip.sx), y2: String(tip.sy),
-      stroke: vectorColor, 'stroke-width': String(theme.lineWidth.series), 'stroke-linecap': theme.lineCap,
-    }));
+    elements.push(
+      createElement("line", {
+        key: "vec-line",
+        x1: String(origin.sx),
+        y1: String(origin.sy),
+        x2: String(tip.sx),
+        y2: String(tip.sy),
+        stroke: vectorColor,
+        "stroke-width": String(theme.lineWidth.series),
+        "stroke-linecap": theme.lineCap,
+      }),
+    );
 
     // State point
-    elements.push(createElement('circle', {
-      key: 'vec-point',
-      cx: String(tip.sx), cy: String(tip.sy), r: '5',
-      fill: vectorColor, stroke: '#fff', 'stroke-width': '1.5',
-    }));
+    elements.push(
+      createElement("circle", {
+        key: "vec-point",
+        cx: String(tip.sx),
+        cy: String(tip.sy),
+        r: "5",
+        fill: vectorColor,
+        stroke: "#fff",
+        "stroke-width": "1.5",
+      }),
+    );
 
     // State label
-    const tDeg = (qState.theta * 180 / Math.PI).toFixed(0);
-    const pDeg = (qState.phi * 180 / Math.PI).toFixed(0);
-    elements.push(createElement('text', {
-      key: 'state-label',
-      x: String(width - 10), y: String(height - 10),
-      'text-anchor': 'end', 'font-size': '10', 'font-family': theme.fontFamilyMono,
-      fill: '#64748b',
-    }, `\u03b8=${tDeg}\u00b0 \u03c6=${pDeg}\u00b0`));
+    const tDeg = ((qState.theta * 180) / Math.PI).toFixed(0);
+    const pDeg = ((qState.phi * 180) / Math.PI).toFixed(0);
+    elements.push(
+      createElement(
+        "text",
+        {
+          key: "state-label",
+          x: String(width - 10),
+          y: String(height - 10),
+          "text-anchor": "end",
+          "font-size": "10",
+          "font-family": theme.fontFamilyMono,
+          fill: "#64748b",
+        },
+        `\u03b8=${tDeg}\u00b0 \u03c6=${pDeg}\u00b0`,
+      ),
+    );
   }
 
-  return createElement('svg', {
-    ref: svgRef,
-    width: '100%',
-    viewBox: `0 0 ${width} ${height}`,
-    preserveAspectRatio: 'xMidYMid meet',
-    xmlns: 'http://www.w3.org/2000/svg',
-    role: 'img',
-    'aria-label': title ?? 'Bloch sphere quantum state visualization',
-    style: {
-      fontFamily: theme.fontFamily,
-      cursor: interactive ? (draggingRef.current ? 'grabbing' : 'grab') : 'default',
+  return createElement(
+    "svg",
+    {
+      ref: svgRef,
+      width: "100%",
+      viewBox: `0 0 ${width} ${height}`,
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Bloch sphere quantum state visualization",
+      style: {
+        fontFamily: theme.fontFamily,
+        cursor: interactive
+          ? draggingRef.current
+            ? "grabbing"
+            : "grab"
+          : "default",
+      },
+      onMouseDown: interactive ? onMouseDown : undefined,
+      onMouseMove: interactive ? onMouseMove : undefined,
+      onMouseUp: interactive ? onMouseUp : undefined,
+      onMouseLeave: interactive ? onMouseUp : undefined,
+      onWheel: zoomable ? onWheel : undefined,
     },
-    onMouseDown: interactive ? onMouseDown : undefined,
-    onMouseMove: interactive ? onMouseMove : undefined,
-    onMouseUp: interactive ? onMouseUp : undefined,
-    onMouseLeave: interactive ? onMouseUp : undefined,
-    onWheel: zoomable ? onWheel : undefined,
-  }, ...elements);
+    ...elements,
+  );
 }

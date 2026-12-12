@@ -8,7 +8,7 @@
  * support for folders. Highlights the currently active file.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -45,38 +45,42 @@ export interface FileExplorerProps {
 // ---------------------------------------------------------------------------
 
 const sidebarStyle: Record<string, string> = {
-  width: '220px',
-  backgroundColor: '#252526',
-  borderRight: 'none',
-  display: 'flex',
-  flexDirection: 'column',
-  flexShrink: '0',
-  overflowY: 'auto',
+  width: "220px",
+  backgroundColor: "#252526",
+  borderRight: "none",
+  display: "flex",
+  flexDirection: "column",
+  flexShrink: "0",
+  overflowY: "auto",
 };
 
 const sidebarHeaderStyle: Record<string, string> = {
-  padding: '8px 12px',
-  fontSize: '11px',
-  fontWeight: '600',
-  textTransform: 'uppercase',
-  letterSpacing: '0.5px',
-  color: '#bbbbbb',
+  padding: "8px 12px",
+  fontSize: "11px",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  color: "#bbbbbb",
 };
 
-function fileItemStyle(indent: number, isFolder: boolean, isActive: boolean): Record<string, string> {
+function fileItemStyle(
+  indent: number,
+  isFolder: boolean,
+  isActive: boolean,
+): Record<string, string> {
   return {
-    padding: '3px 8px',
+    padding: "3px 8px",
     paddingLeft: `${12 + indent * 16}px`,
-    fontSize: '13px',
-    cursor: 'pointer',
-    color: isFolder ? '#cccccc' : '#d4d4d4',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    borderRadius: '3px',
-    margin: '0 4px',
-    transition: 'background-color 0.1s',
-    backgroundColor: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
+    fontSize: "13px",
+    cursor: "pointer",
+    color: isFolder ? "#cccccc" : "#d4d4d4",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    borderRadius: "3px",
+    margin: "0 4px",
+    transition: "background-color 0.1s",
+    backgroundColor: isActive ? "rgba(255,255,255,0.08)" : "transparent",
   };
 }
 
@@ -92,7 +96,9 @@ export function FileExplorer(props: FileExplorerProps) {
   const isItemVisible = (item: FileEntry): boolean => {
     if (!item.parent) return true;
     if (!props.expandedFolders[item.parent]) return false;
-    const parentEntry = props.files.find((e) => e.name === item.parent && e.isFolder);
+    const parentEntry = props.files.find(
+      (e) => e.name === item.parent && e.isFolder,
+    );
     if (parentEntry) return isItemVisible(parentEntry);
     return true;
   };
@@ -102,11 +108,13 @@ export function FileExplorer(props: FileExplorerProps) {
 
     const isActiveFile = !item.isFolder && item.name === props.activeFile;
     const folderIcon = item.isFolder
-      ? (props.expandedFolders[item.name] ? '\u{1F4C2} ' : '\u{1F4C1} ')
-      : '\u{1F4C4} ';
+      ? props.expandedFolders[item.name]
+        ? "\u{1F4C2} "
+        : "\u{1F4C1} "
+      : "\u{1F4C4} ";
 
     return createElement(
-      'div',
+      "div",
       {
         key: String(i),
         style: fileItemStyle(item.indent, item.isFolder, isActiveFile),
@@ -122,9 +130,13 @@ export function FileExplorer(props: FileExplorerProps) {
   const visibleElements = elements.filter((el) => el !== null);
 
   return createElement(
-    'nav',
-    { className: 'ide__sidebar', style: sidebarStyle, 'aria-label': 'File explorer' },
-    createElement('div', { style: sidebarHeaderStyle }, 'Explorer'),
+    "nav",
+    {
+      className: "ide__sidebar",
+      style: sidebarStyle,
+      "aria-label": "File explorer",
+    },
+    createElement("div", { style: sidebarHeaderStyle }, "Explorer"),
     ...visibleElements,
   );
 }

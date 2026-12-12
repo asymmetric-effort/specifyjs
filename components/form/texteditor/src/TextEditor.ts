@@ -9,10 +9,17 @@
  * dependencies — uses document.execCommand for formatting.
  */
 
-import { createElement, Fragment } from 'specifyjs';
-import { useState, useCallback, useRef, useEffect, useId } from 'specifyjs/hooks';
-import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
-import type { FormFieldWrapperStyle } from '../../wrapper/src/FormFieldWrapper';
+import { createElement, Fragment } from "specifyjs";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useEffect,
+  useId,
+} from "specifyjs/hooks";
+import { FormFieldWrapper } from "../../wrapper/src/FormFieldWrapper";
+import type { FormFieldWrapperStyle } from "../../wrapper/src/FormFieldWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface TextEditorProps {
   /** Initial HTML content */
@@ -65,49 +72,101 @@ export interface TextEditorProps {
 }
 
 export type ToolbarButton =
-  | 'bold'
-  | 'italic'
-  | 'underline'
-  | 'strikethrough'
-  | 'heading1'
-  | 'heading2'
-  | 'heading3'
-  | 'bulletList'
-  | 'orderedList'
-  | 'blockquote'
-  | 'link'
-  | 'unlink'
-  | 'insertHR'
-  | 'removeFormat'
-  | 'undo'
-  | 'redo';
+  | "bold"
+  | "italic"
+  | "underline"
+  | "strikethrough"
+  | "heading1"
+  | "heading2"
+  | "heading3"
+  | "bulletList"
+  | "orderedList"
+  | "blockquote"
+  | "link"
+  | "unlink"
+  | "insertHR"
+  | "removeFormat"
+  | "undo"
+  | "redo";
 
 const DEFAULT_TOOLBAR: ToolbarButton[] = [
-  'bold', 'italic', 'underline', 'strikethrough',
-  'heading1', 'heading2',
-  'bulletList', 'orderedList', 'blockquote',
-  'link', 'unlink',
-  'insertHR', 'removeFormat',
-  'undo', 'redo',
+  "bold",
+  "italic",
+  "underline",
+  "strikethrough",
+  "heading1",
+  "heading2",
+  "bulletList",
+  "orderedList",
+  "blockquote",
+  "link",
+  "unlink",
+  "insertHR",
+  "removeFormat",
+  "undo",
+  "redo",
 ];
 
-const BUTTON_META: Record<ToolbarButton, { label: string; icon: string; command: string; value?: string }> = {
-  bold:          { label: 'Bold',          icon: 'B',  command: 'bold' },
-  italic:        { label: 'Italic',        icon: 'I',  command: 'italic' },
-  underline:     { label: 'Underline',     icon: 'U',  command: 'underline' },
-  strikethrough: { label: 'Strikethrough', icon: 'S',  command: 'strikethrough' },
-  heading1:      { label: 'Heading 1',     icon: 'H1', command: 'formatBlock', value: 'h1' },
-  heading2:      { label: 'Heading 2',     icon: 'H2', command: 'formatBlock', value: 'h2' },
-  heading3:      { label: 'Heading 3',     icon: 'H3', command: 'formatBlock', value: 'h3' },
-  bulletList:    { label: 'Bullet list',   icon: '\u2022', command: 'insertUnorderedList' },
-  orderedList:   { label: 'Numbered list', icon: '1.', command: 'insertOrderedList' },
-  blockquote:    { label: 'Blockquote',    icon: '\u201c', command: 'formatBlock', value: 'blockquote' },
-  link:          { label: 'Insert link',   icon: '\ud83d\udd17', command: 'createLink' },
-  unlink:        { label: 'Remove link',   icon: '\u26d4', command: 'unlink' },
-  insertHR:      { label: 'Horizontal rule', icon: '\u2015', command: 'insertHorizontalRule' },
-  removeFormat:  { label: 'Clear format',  icon: '\u2718', command: 'removeFormat' },
-  undo:          { label: 'Undo',          icon: '\u21a9', command: 'undo' },
-  redo:          { label: 'Redo',          icon: '\u21aa', command: 'redo' },
+const BUTTON_META: Record<
+  ToolbarButton,
+  { label: string; icon: string; command: string; value?: string }
+> = {
+  bold: { label: "Bold", icon: "B", command: "bold" },
+  italic: { label: "Italic", icon: "I", command: "italic" },
+  underline: { label: "Underline", icon: "U", command: "underline" },
+  strikethrough: {
+    label: "Strikethrough",
+    icon: "S",
+    command: "strikethrough",
+  },
+  heading1: {
+    label: "Heading 1",
+    icon: "H1",
+    command: "formatBlock",
+    value: "h1",
+  },
+  heading2: {
+    label: "Heading 2",
+    icon: "H2",
+    command: "formatBlock",
+    value: "h2",
+  },
+  heading3: {
+    label: "Heading 3",
+    icon: "H3",
+    command: "formatBlock",
+    value: "h3",
+  },
+  bulletList: {
+    label: "Bullet list",
+    icon: "\u2022",
+    command: "insertUnorderedList",
+  },
+  orderedList: {
+    label: "Numbered list",
+    icon: "1.",
+    command: "insertOrderedList",
+  },
+  blockquote: {
+    label: "Blockquote",
+    icon: "\u201c",
+    command: "formatBlock",
+    value: "blockquote",
+  },
+  link: { label: "Insert link", icon: "\ud83d\udd17", command: "createLink" },
+  unlink: { label: "Remove link", icon: "\u26d4", command: "unlink" },
+  insertHR: {
+    label: "Horizontal rule",
+    icon: "\u2015",
+    command: "insertHorizontalRule",
+  },
+  removeFormat: {
+    label: "Clear format",
+    icon: "\u2718",
+    command: "removeFormat",
+  },
+  undo: { label: "Undo", icon: "\u21a9", command: "undo" },
+  redo: { label: "Redo", icon: "\u21aa", command: "redo" },
 };
 
 /**
@@ -120,24 +179,70 @@ const BUTTON_META: Record<ToolbarButton, { label: string; icon: string; command:
  */
 
 const ALLOWED_TAGS = new Set([
-  'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'del',
-  'sub', 'sup', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-  'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
-  'a', 'img', 'span', 'div', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
-  'hr', 'abbr', 'mark', 'small', 'figure', 'figcaption',
+  "p",
+  "br",
+  "b",
+  "strong",
+  "i",
+  "em",
+  "u",
+  "s",
+  "strike",
+  "del",
+  "sub",
+  "sup",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "pre",
+  "code",
+  "a",
+  "img",
+  "span",
+  "div",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "th",
+  "td",
+  "hr",
+  "abbr",
+  "mark",
+  "small",
+  "figure",
+  "figcaption",
 ]);
 
 const ALLOWED_ATTRS = new Set([
-  'href', 'src', 'alt', 'title', 'width', 'height',
-  'class', 'id', 'style', 'colspan', 'rowspan', 'scope',
-  'target', 'rel',
+  "href",
+  "src",
+  "alt",
+  "title",
+  "width",
+  "height",
+  "class",
+  "id",
+  "style",
+  "colspan",
+  "rowspan",
+  "scope",
+  "target",
+  "rel",
 ]);
 
 const DANGEROUS_URL_PATTERN = /^\s*(javascript|vbscript|data\s*:(?!image\/))/i;
 
 function sanitizeRichText(html: string): string {
-  if (typeof document === 'undefined') return '';
-  const container = document.createElement('div');
+  if (typeof document === "undefined") return "";
+  const container = document.createElement("div");
   container.innerHTML = html;
 
   // Iterative tree walk — process nodes using an explicit stack
@@ -189,7 +294,7 @@ function sanitizeRichText(html: string): string {
     for (let i = 0; i < attrs.length; i++) {
       const name = attrs[i]!.name.toLowerCase();
       // Remove any attribute starting with 'on' (event handlers)
-      if (name.startsWith('on')) {
+      if (name.startsWith("on")) {
         toRemove.push(attrs[i]!.name);
       } else if (!ALLOWED_ATTRS.has(name)) {
         toRemove.push(attrs[i]!.name);
@@ -200,13 +305,13 @@ function sanitizeRichText(html: string): string {
     }
 
     // Sanitize URL attributes
-    const href = el.getAttribute('href');
+    const href = el.getAttribute("href");
     if (href && DANGEROUS_URL_PATTERN.test(href)) {
-      el.removeAttribute('href');
+      el.removeAttribute("href");
     }
-    const src = el.getAttribute('src');
+    const src = el.getAttribute("src");
     if (src && DANGEROUS_URL_PATTERN.test(src)) {
-      el.removeAttribute('src');
+      el.removeAttribute("src");
     }
 
     // Push children onto stack for processing
@@ -221,7 +326,7 @@ function sanitizeRichText(html: string): string {
 export function TextEditor(props: TextEditorProps) {
   const [focused, setFocused] = useState(false);
   const editorRef = useRef<HTMLDivElement | null>(null);
-  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = props.id ?? autoId;
   const toolbar = props.toolbar ?? DEFAULT_TOOLBAR;
   const ts = props.toolbarStyle ?? {};
@@ -239,12 +344,12 @@ export function TextEditor(props: TextEditorProps) {
       if (props.disabled || props.readOnly) return;
 
       // Special handling for link — validate URL scheme
-      if (cmd === 'createLink') {
-        const url = prompt('Enter URL:');
+      if (cmd === "createLink") {
+        const url = prompt("Enter URL:");
         if (!url) return;
         if (/^(javascript|vbscript|data:text\/html)/i.test(url.trim())) return;
         document.execCommand(cmd, false, url);
-      } else if (value && cmd === 'formatBlock') {
+      } else if (value && cmd === "formatBlock") {
         document.execCommand(cmd, false, `<${value}>`);
       } else {
         document.execCommand(cmd, false, value);
@@ -273,44 +378,50 @@ export function TextEditor(props: TextEditorProps) {
 
   // Toolbar
   const toolbarEl = createElement(
-    'div',
+    "div",
     {
-      className: 'texteditor-toolbar',
+      className: "texteditor-toolbar",
       style: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '2px',
-        padding: '6px 8px',
-        backgroundColor: ts.backgroundColor ?? '#f9fafb',
-        borderBottom: ts.borderBottom ?? '1px solid #e5e7eb',
-        borderRadius: '6px 6px 0 0',
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "2px",
+        padding: "6px 8px",
+        backgroundColor: ts.backgroundColor ?? cssVar("surfaceSubtle"),
+        borderBottom: ts.borderBottom ?? `1px solid ${cssVar("border")}`,
+        borderRadius: "6px 6px 0 0",
       },
     },
     ...toolbar.map((btn) => {
       const meta = BUTTON_META[btn];
       if (!meta) return null;
       return createElement(
-        'button',
+        "button",
         {
           key: btn,
-          type: 'button',
+          type: "button",
           title: meta.label,
           onClick: () => execCommand(meta.command, meta.value),
           disabled: props.disabled || props.readOnly,
           style: {
-            padding: '4px 8px',
-            border: 'none',
-            borderRadius: '4px',
-            backgroundColor: 'transparent',
-            color: ts.buttonColor ?? '#374151',
-            cursor: props.disabled ? 'not-allowed' : 'pointer',
-            fontSize: ts.buttonSize ?? '13px',
-            fontWeight: btn === 'bold' ? '700' : btn === 'italic' ? '400' : '500',
-            fontStyle: btn === 'italic' ? 'italic' : 'normal',
-            textDecoration: btn === 'underline' ? 'underline' : btn === 'strikethrough' ? 'line-through' : 'none',
-            minWidth: '28px',
-            textAlign: 'center',
-            lineHeight: '1.4',
+            padding: "4px 8px",
+            border: "none",
+            borderRadius: "4px",
+            backgroundColor: "transparent",
+            color: ts.buttonColor ?? cssVar("text"),
+            cursor: props.disabled ? "not-allowed" : "pointer",
+            fontSize: ts.buttonSize ?? "13px",
+            fontWeight:
+              btn === "bold" ? "700" : btn === "italic" ? "400" : "500",
+            fontStyle: btn === "italic" ? "italic" : "normal",
+            textDecoration:
+              btn === "underline"
+                ? "underline"
+                : btn === "strikethrough"
+                  ? "line-through"
+                  : "none",
+            minWidth: "28px",
+            textAlign: "center",
+            lineHeight: "1.4",
           },
         },
         meta.icon,
@@ -319,34 +430,34 @@ export function TextEditor(props: TextEditorProps) {
   );
 
   // Editor area
-  const editorEl = createElement('div', {
+  const editorEl = createElement("div", {
     ref: editorRef,
     id: inputId,
-    className: 'texteditor-content',
-    contentEditable: props.disabled ? 'false' : 'true',
-    role: 'textbox',
-    'aria-multiline': 'true',
-    'aria-label': props.label ?? 'Text editor',
-    'data-placeholder': props.placeholder ?? '',
+    className: "texteditor-content",
+    contentEditable: props.disabled ? "false" : "true",
+    role: "textbox",
+    "aria-multiline": "true",
+    "aria-label": props.label ?? "Text editor",
+    "data-placeholder": props.placeholder ?? "",
     style: {
-      padding: es.padding ?? '12px 14px',
-      minHeight: props.minHeight ?? '200px',
-      maxHeight: props.maxHeight ?? 'none',
-      overflow: 'auto',
-      backgroundColor: es.backgroundColor ?? '#ffffff',
-      color: es.color ?? '#1f2937',
-      fontFamily: es.fontFamily ?? 'inherit',
-      fontSize: es.fontSize ?? '14px',
-      lineHeight: es.lineHeight ?? '1.6',
-      outline: 'none',
-      borderRadius: '0 0 6px 6px',
+      padding: es.padding ?? "12px 14px",
+      minHeight: props.minHeight ?? "200px",
+      maxHeight: props.maxHeight ?? "none",
+      overflow: "auto",
+      backgroundColor: es.backgroundColor ?? cssVar("surface"),
+      color: es.color ?? cssVar("text"),
+      fontFamily: es.fontFamily ?? "inherit",
+      fontSize: es.fontSize ?? "14px",
+      lineHeight: es.lineHeight ?? "1.6",
+      outline: "none",
+      borderRadius: "0 0 6px 6px",
       border: focused
-        ? '1px solid #3b82f6'
+        ? `1px solid ${cssVar("primary")}`
         : props.error
-          ? '1px solid #ef4444'
-          : '1px solid #d1d5db',
-      borderTop: 'none',
-      transition: 'border-color 0.15s',
+          ? `1px solid ${cssVar("danger")}`
+          : `1px solid ${cssVar("border")}`,
+      borderTop: "none",
+      transition: "border-color 0.15s",
     },
     onFocus: () => setFocused(true),
     onBlur: handleBlur,
@@ -365,18 +476,18 @@ export function TextEditor(props: TextEditorProps) {
       styling: props.wrapperStyle,
     },
     createElement(
-      'div',
+      "div",
       {
-        className: 'texteditor',
+        className: "texteditor",
         style: {
           border: focused
-            ? '1px solid #3b82f6'
+            ? `1px solid ${cssVar("primary")}`
             : props.error
-              ? '1px solid #ef4444'
-              : '1px solid #d1d5db',
-          borderRadius: '6px',
-          overflow: 'hidden',
-          transition: 'border-color 0.15s',
+              ? `1px solid ${cssVar("danger")}`
+              : `1px solid ${cssVar("border")}`,
+          borderRadius: "6px",
+          overflow: "hidden",
+          transition: "border-color 0.15s",
         },
       },
       toolbarEl,

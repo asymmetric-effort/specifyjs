@@ -13,7 +13,7 @@ import {
   useMemo,
   useRef,
 } from "../../../../core/src/hooks/index";
-import { useVizTheme } from '../../theme/src/index';
+import { useVizTheme } from "../../theme/src/index";
 import {
   generateInputs,
   computeSync,
@@ -381,7 +381,10 @@ export function PolarGraph2D(props: PolarGraph2DProps) {
       width: "100%",
       viewBox: `0 0 ${width} ${height}`,
       preserveAspectRatio: "xMidYMid meet",
-      style: { cursor: dragState ? "grabbing" : "grab", fontFamily: theme.fontFamily },
+      style: {
+        cursor: dragState ? "grabbing" : "grab",
+        fontFamily: theme.fontFamily,
+      },
       onMouseDown: handleMouseDown,
       onMouseMove: handleMouseMove,
       onMouseUp: handleMouseUp,

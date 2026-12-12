@@ -1,18 +1,24 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Vec3 } from '../../../math/src/vec';
-import type { Color } from '../../3dSpace/src/types';
-import type { PolyhedronGeometry } from '../../3dSpace/src/geom-polyhedron';
-import type { LightingModel } from '../../3dSpace/src/lighting-model';
-import type { SceneGraph } from '../../3dSpace/src/scene-graph';
+import type { Vec3 } from "../../../math/src/vec";
+import type { Color } from "../../3dSpace/src/types";
+import type { PolyhedronGeometry } from "../../3dSpace/src/geom-polyhedron";
+import type { LightingModel } from "../../3dSpace/src/lighting-model";
+import type { SceneGraph } from "../../3dSpace/src/scene-graph";
 
 /** A node in the 3D force graph. */
 export interface ForceGraph3DNode {
   id: string;
   label?: string;
   position?: Vec3;
-  shape?: 'sphere' | 'cube' | 'tetrahedron' | 'octahedron' | 'icosahedron' | 'custom';
+  shape?:
+    | "sphere"
+    | "cube"
+    | "tetrahedron"
+    | "octahedron"
+    | "icosahedron"
+    | "custom";
   customGeometry?: PolyhedronGeometry;
   /** Radius for spheres, scale for polyhedra. Default: 1.0. */
   size?: number;
@@ -31,7 +37,7 @@ export interface ForceGraph3DEdge {
   source: string;
   target: string;
   /** Default: 'cylinder-solid'. */
-  style?: 'cylinder-solid' | 'cylinder-mesh' | 'line';
+  style?: "cylinder-solid" | "cylinder-mesh" | "line";
   /** Cylinder radius or line width. Default: 0.1. */
   thickness?: number;
   color?: Color;
@@ -69,12 +75,36 @@ export interface ForceGraph3DProps {
   collisionEnabled?: boolean;
   /** Coefficient of restitution (bounciness) 0-1. Default: 0.8. */
   restitution?: number;
-  onNodeClick?: (nodeId: string, node: ForceGraph3DNode, event: MouseEvent) => void;
-  onNodeDoubleClick?: (nodeId: string, node: ForceGraph3DNode, event: MouseEvent) => void;
-  onNodeRightClick?: (nodeId: string, node: ForceGraph3DNode, event: MouseEvent) => void;
-  onNodeMouseDown?: (nodeId: string, node: ForceGraph3DNode, event: MouseEvent) => void;
-  onNodeMouseUp?: (nodeId: string, node: ForceGraph3DNode, event: MouseEvent) => void;
-  onNodeHover?: (nodeId: string | null, node: ForceGraph3DNode | null, event: MouseEvent) => void;
+  onNodeClick?: (
+    nodeId: string,
+    node: ForceGraph3DNode,
+    event: MouseEvent,
+  ) => void;
+  onNodeDoubleClick?: (
+    nodeId: string,
+    node: ForceGraph3DNode,
+    event: MouseEvent,
+  ) => void;
+  onNodeRightClick?: (
+    nodeId: string,
+    node: ForceGraph3DNode,
+    event: MouseEvent,
+  ) => void;
+  onNodeMouseDown?: (
+    nodeId: string,
+    node: ForceGraph3DNode,
+    event: MouseEvent,
+  ) => void;
+  onNodeMouseUp?: (
+    nodeId: string,
+    node: ForceGraph3DNode,
+    event: MouseEvent,
+  ) => void;
+  onNodeHover?: (
+    nodeId: string | null,
+    node: ForceGraph3DNode | null,
+    event: MouseEvent,
+  ) => void;
   onEdgeClick?: (edge: ForceGraph3DEdge, event: MouseEvent) => void;
   onEdgeHover?: (edge: ForceGraph3DEdge | null, event: MouseEvent) => void;
   /** Dynamic API ref. */
@@ -90,11 +120,18 @@ export interface ForceGraph3DAPI {
   addEdge(edge: ForceGraph3DEdge): void;
   removeEdge(source: string, target: string): void;
   updateNode(nodeId: string, updates: Partial<ForceGraph3DNode>): void;
-  updateEdge(source: string, target: string, updates: Partial<ForceGraph3DEdge>): void;
+  updateEdge(
+    source: string,
+    target: string,
+    updates: Partial<ForceGraph3DEdge>,
+  ): void;
   getNodePositions(): Map<string, Vec3>;
   setRunning(running: boolean): void;
   resetPositions(): void;
   fitCamera(): void;
-  loadGraph(graph: { nodes: ForceGraph3DNode[]; edges: ForceGraph3DEdge[] }): void;
+  loadGraph(graph: {
+    nodes: ForceGraph3DNode[];
+    edges: ForceGraph3DEdge[];
+  }): void;
   getSceneGraph(): SceneGraph;
 }

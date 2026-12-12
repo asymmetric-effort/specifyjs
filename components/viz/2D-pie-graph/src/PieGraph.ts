@@ -5,10 +5,13 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { createElement, type SpecElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement, type SpecElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -39,7 +42,7 @@ export interface PieGraphProps {
   showLabels?: boolean;
   showValues?: boolean;
   showLegend?: boolean;
-  legendPosition?: 'right' | 'bottom';
+  legendPosition?: "right" | "bottom";
   title?: string;
   centerLabel?: string;
   colors?: string[];
@@ -119,8 +122,8 @@ export function describeArc(
       `M ${cx} ${cy}`,
       `L ${outerStart.x} ${outerStart.y}`,
       `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
-      'Z',
-    ].join(' ');
+      "Z",
+    ].join(" ");
   }
 
   // Donut / annular sector
@@ -132,8 +135,8 @@ export function describeArc(
     `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
     `L ${innerStart.x} ${innerStart.y}`,
     `A ${innerR} ${innerR} 0 ${largeArc} 0 ${innerEnd.x} ${innerEnd.y}`,
-    'Z',
-  ].join(' ');
+    "Z",
+  ].join(" ");
 }
 
 // ---------------------------------------------------------------------------
@@ -189,7 +192,7 @@ export function computeSlices(
 
 export function PieGraph(props: PieGraphProps): SpecElement {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     data,
     width = 400,
@@ -199,21 +202,21 @@ export function PieGraph(props: PieGraphProps): SpecElement {
     showLabels = true,
     showValues = true,
     showLegend = true,
-    legendPosition = 'right',
+    legendPosition = "right",
     title,
     centerLabel,
     colors: customColors,
-    strokeColor = '#fff',
+    strokeColor = "#fff",
     strokeWidth = theme.segments.strokeWidth,
-    textColor = 'currentColor',
+    textColor = "currentColor",
     colorblindPatterns = false,
   } = props;
 
   // Determine chart area dimensions (leave room for legend / title)
-  const legendWidth = showLegend && legendPosition === 'right' ? 140 : 0;
+  const legendWidth = showLegend && legendPosition === "right" ? 140 : 0;
   const titleHeight = title ? 30 : 0;
   const legendBottomHeight =
-    showLegend && legendPosition === 'bottom'
+    showLegend && legendPosition === "bottom"
       ? Math.ceil(data.length / 2) * 22 + 10
       : 0;
 
@@ -239,26 +242,41 @@ export function PieGraph(props: PieGraphProps): SpecElement {
     const uniqueColors = new Set(slices.map((s) => s.color));
     const gradDefs: SpecElement[] = [];
     for (const color of uniqueColors) {
-      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, "");
       gradDefs.push(
         createElement(
-          'radialGradient',
+          "radialGradient",
           {
             key: `pg3d-${safeId}`,
             id: `pg3d-${safeId}`,
-            cx: '50%',
-            cy: '50%',
-            r: '50%',
-            fx: '35%',
-            fy: '35%',
+            cx: "50%",
+            cy: "50%",
+            r: "50%",
+            fx: "35%",
+            fy: "35%",
           },
-          createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.6' }),
-          createElement('stop', { key: 's1', offset: '40%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.3' }),
+          createElement("stop", {
+            key: "s0",
+            offset: "0%",
+            "stop-color": "#ffffff",
+            "stop-opacity": "0.6",
+          }),
+          createElement("stop", {
+            key: "s1",
+            offset: "40%",
+            "stop-color": color,
+            "stop-opacity": "1",
+          }),
+          createElement("stop", {
+            key: "s2",
+            offset: "100%",
+            "stop-color": "#000000",
+            "stop-opacity": "0.3",
+          }),
         ),
       );
     }
-    children.push(createElement('defs', { key: 'pg3d-defs' }, ...gradDefs));
+    children.push(createElement("defs", { key: "pg3d-defs" }, ...gradDefs));
   }
 
   // Colorblind-accessible pattern definitions (opt-in)
@@ -269,32 +287,43 @@ export function PieGraph(props: PieGraphProps): SpecElement {
   // Title
   if (title) {
     children.push(
-      createElement('text', {
-        key: 'title',
-        x: chartWidth / 2,
-        y: 20,
-        textAnchor: 'middle',
-        fontFamily: theme.fontFamily,
-        fontSize: 16,
-        fontWeight: 'bold',
-        fill: textColor,
-      }, title),
+      createElement(
+        "text",
+        {
+          key: "title",
+          x: chartWidth / 2,
+          y: 20,
+          textAnchor: "middle",
+          fontFamily: theme.fontFamily,
+          fontSize: 16,
+          fontWeight: "bold",
+          fill: textColor,
+        },
+        title,
+      ),
     );
   }
 
   // Slices
   for (let i = 0; i < slices.length; i++) {
     const s = slices[i];
-    const d = describeArc(cx, cy, innerRadius, outerRadius, s.startAngle, s.endAngle);
+    const d = describeArc(
+      cx,
+      cy,
+      innerRadius,
+      outerRadius,
+      s.startAngle,
+      s.endAngle,
+    );
 
-    const safeColorId = s.color.replace(/[^a-zA-Z0-9]/g, '');
+    const safeColorId = s.color.replace(/[^a-zA-Z0-9]/g, "");
     const sliceFill = isCrisp ? `url(#pg3d-${safeColorId})` : s.color;
     children.push(
-      createElement('path', {
+      createElement("path", {
         key: `slice-${i}`,
         d,
         fill: sliceFill,
-        stroke: strokeWidth > 0 ? strokeColor : 'none',
+        stroke: strokeWidth > 0 ? strokeColor : "none",
         strokeWidth: strokeWidth > 0 ? strokeWidth : undefined,
       }),
     );
@@ -302,11 +331,11 @@ export function PieGraph(props: PieGraphProps): SpecElement {
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {
       children.push(
-        createElement('path', {
+        createElement("path", {
           key: `slice-pattern-${i}`,
           d,
           fill: getPatternFill(i),
-          pointerEvents: 'none',
+          pointerEvents: "none",
         }),
       );
     }
@@ -320,14 +349,9 @@ export function PieGraph(props: PieGraphProps): SpecElement {
       const labelR = isSmallSlice
         ? outerRadius + 14
         : innerRadius + (outerRadius - innerRadius) * 0.65;
-      const labelPos = polarToCartesian(
-        cx,
-        cy,
-        labelR,
-        midAngle - Math.PI / 2,
-      );
+      const labelPos = polarToCartesian(cx, cy, labelR, midAngle - Math.PI / 2);
 
-      const sliceTextColor = isSmallSlice ? textColor : '#fff';
+      const sliceTextColor = isSmallSlice ? textColor : "#fff";
       const fontSize = isSmallSlice ? 11 : 12;
 
       const labelParts: string[] = [];
@@ -343,13 +367,13 @@ export function PieGraph(props: PieGraphProps): SpecElement {
           midAngle - Math.PI / 2,
         );
         children.push(
-          createElement('line', {
+          createElement("line", {
             key: `connector-${i}`,
             x1: edgePos.x,
             y1: edgePos.y,
             x2: labelPos.x,
             y2: labelPos.y,
-            stroke: '#999',
+            stroke: "#999",
             strokeWidth: 1,
           }),
         );
@@ -357,31 +381,39 @@ export function PieGraph(props: PieGraphProps): SpecElement {
 
       if (showLabels) {
         children.push(
-          createElement('text', {
-            key: `label-${i}`,
-            x: labelPos.x,
-            y: labelPos.y - (showValues ? 6 : 0),
-            textAnchor: 'middle',
-            fontFamily: theme.fontFamily,
-            fontSize,
-            fill: sliceTextColor,
-            pointerEvents: 'none',
-          }, s.label),
+          createElement(
+            "text",
+            {
+              key: `label-${i}`,
+              x: labelPos.x,
+              y: labelPos.y - (showValues ? 6 : 0),
+              textAnchor: "middle",
+              fontFamily: theme.fontFamily,
+              fontSize,
+              fill: sliceTextColor,
+              pointerEvents: "none",
+            },
+            s.label,
+          ),
         );
       }
 
       if (showValues) {
         children.push(
-          createElement('text', {
-            key: `value-${i}`,
-            x: labelPos.x,
-            y: labelPos.y + (showLabels ? 10 : 0),
-            textAnchor: 'middle',
-            fontFamily: theme.fontFamily,
-            fontSize: fontSize - 1,
-            fill: sliceTextColor,
-            pointerEvents: 'none',
-          }, `${s.percentage.toFixed(1)}%`),
+          createElement(
+            "text",
+            {
+              key: `value-${i}`,
+              x: labelPos.x,
+              y: labelPos.y + (showLabels ? 10 : 0),
+              textAnchor: "middle",
+              fontFamily: theme.fontFamily,
+              fontSize: fontSize - 1,
+              fill: sliceTextColor,
+              pointerEvents: "none",
+            },
+            `${s.percentage.toFixed(1)}%`,
+          ),
         );
       }
     }
@@ -390,17 +422,21 @@ export function PieGraph(props: PieGraphProps): SpecElement {
   // Center label (donut mode)
   if (centerLabel && innerRadius > 0) {
     children.push(
-      createElement('text', {
-        key: 'center-label',
-        x: cx,
-        y: cy,
-        textAnchor: 'middle',
-        dominantBaseline: 'central',
-        fontFamily: theme.fontFamily,
-        fontSize: 14,
-        fontWeight: 'bold',
-        fill: textColor,
-      }, centerLabel),
+      createElement(
+        "text",
+        {
+          key: "center-label",
+          x: cx,
+          y: cy,
+          textAnchor: "middle",
+          dominantBaseline: "central",
+          fontFamily: theme.fontFamily,
+          fontSize: 14,
+          fontWeight: "bold",
+          fill: textColor,
+        },
+        centerLabel,
+      ),
     );
   }
 
@@ -408,7 +444,7 @@ export function PieGraph(props: PieGraphProps): SpecElement {
   if (showLegend) {
     const legendItems: SpecElement[] = [];
 
-    if (legendPosition === 'right') {
+    if (legendPosition === "right") {
       const legendX = chartWidth + 10;
       const legendStartY = titleHeight + 20;
 
@@ -417,7 +453,7 @@ export function PieGraph(props: PieGraphProps): SpecElement {
         const itemY = legendStartY + i * 22;
 
         legendItems.push(
-          createElement('circle', {
+          createElement("circle", {
             key: `legend-dot-${i}`,
             cx: legendX + 6,
             cy: itemY,
@@ -427,15 +463,19 @@ export function PieGraph(props: PieGraphProps): SpecElement {
         );
 
         legendItems.push(
-          createElement('text', {
-            key: `legend-text-${i}`,
-            x: legendX + 18,
-            y: itemY,
-            dominantBaseline: 'central',
-            fontFamily: theme.fontFamily,
-            fontSize: theme.fontSize.label,
-            fill: textColor,
-          }, `${s.label} (${s.percentage.toFixed(1)}%)`),
+          createElement(
+            "text",
+            {
+              key: `legend-text-${i}`,
+              x: legendX + 18,
+              y: itemY,
+              dominantBaseline: "central",
+              fontFamily: theme.fontFamily,
+              fontSize: theme.fontSize.label,
+              fill: textColor,
+            },
+            `${s.label} (${s.percentage.toFixed(1)}%)`,
+          ),
         );
       }
     } else {
@@ -450,7 +490,7 @@ export function PieGraph(props: PieGraphProps): SpecElement {
         const itemY = legendStartY + row * 22;
 
         legendItems.push(
-          createElement('circle', {
+          createElement("circle", {
             key: `legend-dot-${i}`,
             cx: itemX + 6,
             cy: itemY,
@@ -460,15 +500,19 @@ export function PieGraph(props: PieGraphProps): SpecElement {
         );
 
         legendItems.push(
-          createElement('text', {
-            key: `legend-text-${i}`,
-            x: itemX + 18,
-            y: itemY,
-            dominantBaseline: 'central',
-            fontFamily: theme.fontFamily,
-            fontSize: theme.fontSize.label,
-            fill: textColor,
-          }, `${s.label} (${s.percentage.toFixed(1)}%)`),
+          createElement(
+            "text",
+            {
+              key: `legend-text-${i}`,
+              x: itemX + 18,
+              y: itemY,
+              dominantBaseline: "central",
+              fontFamily: theme.fontFamily,
+              fontSize: theme.fontSize.label,
+              fill: textColor,
+            },
+            `${s.label} (${s.percentage.toFixed(1)}%)`,
+          ),
         );
       }
     }
@@ -478,12 +522,12 @@ export function PieGraph(props: PieGraphProps): SpecElement {
 
   // Root SVG element
   return createElement(
-    'svg',
+    "svg",
     {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: '100%',
+      xmlns: "http://www.w3.org/2000/svg",
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
+      preserveAspectRatio: "xMidYMid meet",
     },
     ...children,
   );

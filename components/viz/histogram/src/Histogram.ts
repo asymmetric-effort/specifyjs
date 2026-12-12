@@ -15,12 +15,18 @@
  * Zero runtime dependencies -- pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo, useCallback } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { scaleValue as logScaleValue, generateLogTicks } from '../../wrapper/src/log-scale';
-import type { ScaleType } from '../../wrapper/src/log-scale';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  scaleValue as logScaleValue,
+  generateLogTicks,
+} from "../../wrapper/src/log-scale";
+import type { ScaleType } from "../../wrapper/src/log-scale";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Props --------------------------------------------------------------------
 
@@ -127,13 +133,13 @@ function formatNum(v: number): string {
 
 export function Histogram(props: HistogramProps) {
   const theme = useVizTheme();
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
   const {
     data = [],
     bins: numBins = 10,
     width = 600,
     height = 400,
-    barColor = '#3b82f6',
+    barColor = "#3b82f6",
     barGap = 2,
     showGrid = true,
     showValues = true,
@@ -141,7 +147,7 @@ export function Histogram(props: HistogramProps) {
     xLabel,
     yLabel,
     padding = 60,
-    scaleType = 'linear' as ScaleType,
+    scaleType = "linear" as ScaleType,
     logBase = 10,
     colorblindPatterns = false,
   } = props;
@@ -169,9 +175,9 @@ export function Histogram(props: HistogramProps) {
   /** Map a count value to a Y pixel coordinate, respecting scaleType. */
   const countToY = useCallback(
     (count: number): number => {
-      if (scaleType === 'log') {
-        const logMax = logScaleValue(maxCount, 'log', logBase);
-        const logV = logScaleValue(Math.max(count, 1), 'log', logBase);
+      if (scaleType === "log") {
+        const logMax = logScaleValue(maxCount, "log", logBase);
+        const logV = logScaleValue(Math.max(count, 1), "log", logBase);
         if (logMax === 0) return padding + chartHeight;
         return padding + chartHeight - (logV / logMax) * chartHeight;
       }
@@ -186,7 +192,7 @@ export function Histogram(props: HistogramProps) {
     const lines: ReturnType<typeof createElement>[] = [];
     let gridValues: number[];
 
-    if (scaleType === 'log') {
+    if (scaleType === "log") {
       gridValues = generateLogTicks(1, maxCount, logBase);
     } else {
       const step = niceStep(maxCount);
@@ -200,28 +206,28 @@ export function Histogram(props: HistogramProps) {
       const v = gridValues[idx]!;
       const y = countToY(v);
       lines.push(
-        createElement('line', {
+        createElement("line", {
           key: `grid-${idx}`,
           x1: String(padding),
           y1: String(y),
           x2: String(padding + chartWidth),
           y2: String(y),
-          stroke: '#e5e7eb',
-          'stroke-width': String(theme.lineWidth.grid),
-          'stroke-dasharray': '4 2',
+          stroke: "#e5e7eb",
+          "stroke-width": String(theme.lineWidth.grid),
+          "stroke-dasharray": "4 2",
         }),
       );
       lines.push(
         createElement(
-          'text',
+          "text",
           {
             key: `grid-label-${idx}`,
             x: String(padding - 8),
             y: String(y + 4),
-            'text-anchor': 'end',
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            fill: '#6b7280',
+            "text-anchor": "end",
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            fill: "#6b7280",
           },
           String(v),
         ),
@@ -229,7 +235,16 @@ export function Histogram(props: HistogramProps) {
     }
 
     return lines;
-  }, [showGrid, maxCount, padding, chartWidth, chartHeight, scaleType, logBase, countToY]);
+  }, [
+    showGrid,
+    maxCount,
+    padding,
+    chartWidth,
+    chartHeight,
+    scaleType,
+    logBase,
+    countToY,
+  ]);
 
   // ---- Axes -----------------------------------------------------------------
 
@@ -238,27 +253,27 @@ export function Histogram(props: HistogramProps) {
 
     // Y-axis
     elements.push(
-      createElement('line', {
-        key: 'axis-y',
+      createElement("line", {
+        key: "axis-y",
         x1: String(padding),
         y1: String(padding),
         x2: String(padding),
         y2: String(padding + chartHeight),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
 
     // X-axis
     elements.push(
-      createElement('line', {
-        key: 'axis-x',
+      createElement("line", {
+        key: "axis-x",
         x1: String(padding),
         y1: String(padding + chartHeight),
         x2: String(padding + chartWidth),
         y2: String(padding + chartHeight),
-        stroke: '#374151',
-        'stroke-width': String(theme.lineWidth.axis),
+        stroke: "#374151",
+        "stroke-width": String(theme.lineWidth.axis),
       }),
     );
 
@@ -277,9 +292,9 @@ export function Histogram(props: HistogramProps) {
     for (let i = 0; i < binnedData.length; i++) {
       const bin = binnedData[i]!;
       let barHeight: number;
-      if (scaleType === 'log') {
-        const logMax = logScaleValue(maxCount, 'log', logBase);
-        const logV = logScaleValue(Math.max(bin.count, 1), 'log', logBase);
+      if (scaleType === "log") {
+        const logMax = logScaleValue(maxCount, "log", logBase);
+        const logV = logScaleValue(Math.max(bin.count, 1), "log", logBase);
         barHeight = logMax === 0 ? 0 : (logV / logMax) * chartHeight;
         if (bin.count === 0) barHeight = 0;
       } else {
@@ -290,7 +305,7 @@ export function Histogram(props: HistogramProps) {
 
       // Bar rect
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `bar-${i}`,
           x: String(x),
           y: String(y),
@@ -302,24 +317,40 @@ export function Histogram(props: HistogramProps) {
 
       if (isCrisp && barWidth > 2 && barHeight > 2) {
         elements.push(
-          createElement('rect', { key: `bar-3d-top-${i}`, x: String(x), y: String(y), width: String(barWidth), height: String(barHeight), fill: 'url(#hi3d-top)', 'pointer-events': 'none' }),
+          createElement("rect", {
+            key: `bar-3d-top-${i}`,
+            x: String(x),
+            y: String(y),
+            width: String(barWidth),
+            height: String(barHeight),
+            fill: "url(#hi3d-top)",
+            "pointer-events": "none",
+          }),
         );
         elements.push(
-          createElement('rect', { key: `bar-3d-left-${i}`, x: String(x), y: String(y), width: String(barWidth), height: String(barHeight), fill: 'url(#hi3d-left)', 'pointer-events': 'none' }),
+          createElement("rect", {
+            key: `bar-3d-left-${i}`,
+            x: String(x),
+            y: String(y),
+            width: String(barWidth),
+            height: String(barHeight),
+            fill: "url(#hi3d-left)",
+            "pointer-events": "none",
+          }),
         );
       }
 
       // Colorblind pattern overlay (opt-in)
       if (colorblindPatterns) {
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `bar-pattern-${i}`,
             x: String(x),
             y: String(y),
             width: String(barWidth),
             height: String(barHeight),
             fill: getPatternFill(i),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
@@ -328,15 +359,15 @@ export function Histogram(props: HistogramProps) {
       if (showValues && bin.count > 0) {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `val-${i}`,
               x: String(x + barWidth / 2),
               y: String(y - 4),
-              'text-anchor': 'middle',
-              'font-size': '10',
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": "middle",
+              "font-size": "10",
+              "font-family": theme.fontFamily,
+              fill: "#374151",
             },
             String(bin.count),
           ),
@@ -344,22 +375,22 @@ export function Histogram(props: HistogramProps) {
       }
 
       // Bin range label on x-axis (show every label if <=15 bins, otherwise every other)
-      const showLabel = binnedData.length <= 15 || i % 2 === 0 || i === binnedData.length - 1;
+      const showLabel =
+        binnedData.length <= 15 || i % 2 === 0 || i === binnedData.length - 1;
       if (showLabel) {
-        const label = binnedData.length === 1
-          ? formatNum(bin.min)
-          : formatNum(bin.min);
+        const label =
+          binnedData.length === 1 ? formatNum(bin.min) : formatNum(bin.min);
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `xlabel-${i}`,
               x: String(x + barWidth / 2),
               y: String(padding + chartHeight + 14),
-              'text-anchor': 'middle',
-              'font-size': '9',
-              'font-family': theme.fontFamily,
-              fill: '#6b7280',
+              "text-anchor": "middle",
+              "font-size": "9",
+              "font-family": theme.fontFamily,
+              fill: "#6b7280",
             },
             label,
           ),
@@ -373,15 +404,15 @@ export function Histogram(props: HistogramProps) {
       const lastX = padding + chartWidth;
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'xlabel-end',
+            key: "xlabel-end",
             x: String(lastX),
             y: String(padding + chartHeight + 14),
-            'text-anchor': 'middle',
-            'font-size': '9',
-            'font-family': theme.fontFamily,
-            fill: '#6b7280',
+            "text-anchor": "middle",
+            "font-size": "9",
+            "font-family": theme.fontFamily,
+            fill: "#6b7280",
           },
           formatNum(lastBin.max),
         ),
@@ -389,7 +420,16 @@ export function Histogram(props: HistogramProps) {
     }
 
     return elements;
-  }, [binnedData, maxCount, barGap, barColor, showValues, padding, chartWidth, chartHeight]);
+  }, [
+    binnedData,
+    maxCount,
+    barGap,
+    barColor,
+    showValues,
+    padding,
+    chartWidth,
+    chartHeight,
+  ]);
 
   // ---- Title & labels -------------------------------------------------------
 
@@ -399,16 +439,16 @@ export function Histogram(props: HistogramProps) {
     if (title) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'title',
+            key: "title",
             x: String(width / 2),
             y: String(padding / 2 + 4),
-            'text-anchor': 'middle',
-            'font-size': '16',
-            'font-weight': 'bold',
-            'font-family': theme.fontFamily,
-            fill: '#111827',
+            "text-anchor": "middle",
+            "font-size": "16",
+            "font-weight": "bold",
+            "font-family": theme.fontFamily,
+            fill: "#111827",
           },
           title,
         ),
@@ -418,15 +458,15 @@ export function Histogram(props: HistogramProps) {
     if (xLabel) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'x-label',
+            key: "x-label",
             x: String(padding + chartWidth / 2),
             y: String(height - 8),
-            'text-anchor': 'middle',
-            'font-size': theme.fontSize.label,
-            'font-family': theme.fontFamily,
-            fill: '#374151',
+            "text-anchor": "middle",
+            "font-size": theme.fontSize.label,
+            "font-family": theme.fontFamily,
+            fill: "#374151",
           },
           xLabel,
         ),
@@ -436,15 +476,15 @@ export function Histogram(props: HistogramProps) {
     if (yLabel) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
-            key: 'y-label',
+            key: "y-label",
             x: String(14),
             y: String(padding + chartHeight / 2),
-            'text-anchor': 'middle',
-            'font-size': theme.fontSize.label,
-            'font-family': theme.fontFamily,
-            fill: '#374151',
+            "text-anchor": "middle",
+            "font-size": theme.fontSize.label,
+            "font-family": theme.fontFamily,
+            fill: "#374151",
             transform: `rotate(-90 14 ${padding + chartHeight / 2})`,
           },
           yLabel,
@@ -461,17 +501,17 @@ export function Histogram(props: HistogramProps) {
     if (data.length > 0) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'empty',
+          key: "empty",
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: '#9ca3af',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "#9ca3af",
         },
-        'No data',
+        "No data",
       ),
     ];
   }, [data.length, width, height]);
@@ -485,39 +525,99 @@ export function Histogram(props: HistogramProps) {
   const emptyState = buildEmptyState();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Histogram',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Histogram",
       style: { fontFamily: theme.fontFamily },
     },
-    ...(isCrisp ? [createElement('defs', { key: 'hi3d-defs' },
-      createElement('linearGradient', {
-        key: 'hi3d-top', id: 'hi3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
-      ),
-      createElement('linearGradient', {
-        key: 'hi3d-left', id: 'hi3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
-      ),
-    )] : []),
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(isCrisp
+      ? [
+          createElement(
+            "defs",
+            { key: "hi3d-defs" },
+            createElement(
+              "linearGradient",
+              {
+                key: "hi3d-top",
+                id: "hi3d-top",
+                x1: "0",
+                y1: "0",
+                x2: "0",
+                y2: "1",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.25",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "8%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.08",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "92%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.12",
+              }),
+            ),
+            createElement(
+              "linearGradient",
+              {
+                key: "hi3d-left",
+                id: "hi3d-left",
+                x1: "0",
+                y1: "0",
+                x2: "1",
+                y2: "0",
+                gradientUnits: "objectBoundingBox",
+              },
+              createElement("stop", {
+                key: "s0",
+                offset: "0%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.2",
+              }),
+              createElement("stop", {
+                key: "s1",
+                offset: "6%",
+                "stop-color": "#ffffff",
+                "stop-opacity": "0.05",
+              }),
+              createElement("stop", {
+                key: "s2",
+                offset: "94%",
+                "stop-color": "#000000",
+                "stop-opacity": "0",
+              }),
+              createElement("stop", {
+                key: "s3",
+                offset: "100%",
+                "stop-color": "#000000",
+                "stop-opacity": "0.08",
+              }),
+            ),
+          ),
+        ]
+      : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEls,
     ...gridLines,
     ...axes,

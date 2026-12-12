@@ -5,13 +5,13 @@
  * Raycasting utilities for 3D object picking and hit testing.
  */
 
-import type { Vec3 } from '../../../math/src/vec';
-import { vec3, vec3Sub, vec3Dot, vec3Normalize } from '../../../math/src/vec';
-import { mat4Inverse } from '../../../math/src/mat4';
-import { mat4TransformVec3 } from '../../../math/src/mat4';
-import type { Mat4 } from '../../../math/src/mat4';
-import type { SceneObject } from './scene-object';
-import type { ObjectPicker } from './types';
+import type { Vec3 } from "../../../math/src/vec";
+import { vec3, vec3Sub, vec3Dot, vec3Normalize } from "../../../math/src/vec";
+import { mat4Inverse } from "../../../math/src/mat4";
+import { mat4TransformVec3 } from "../../../math/src/mat4";
+import type { Mat4 } from "../../../math/src/mat4";
+import type { SceneObject } from "./scene-object";
+import type { ObjectPicker } from "./types";
 
 /** A ray defined by an origin point and a normalized direction. */
 export interface Ray {
@@ -33,10 +33,13 @@ export function raySphereIntersect(
     y: ray.origin.y - center.y,
     z: ray.origin.z - center.z,
   };
-  const a = ray.direction.x * ray.direction.x
-    + ray.direction.y * ray.direction.y
-    + ray.direction.z * ray.direction.z;
-  const b = 2 * (oc.x * ray.direction.x + oc.y * ray.direction.y + oc.z * ray.direction.z);
+  const a =
+    ray.direction.x * ray.direction.x +
+    ray.direction.y * ray.direction.y +
+    ray.direction.z * ray.direction.z;
+  const b =
+    2 *
+    (oc.x * ray.direction.x + oc.y * ray.direction.y + oc.z * ray.direction.z);
   const c = oc.x * oc.x + oc.y * oc.y + oc.z * oc.z - radius * radius;
 
   const discriminant = b * b - 4 * a * c;
@@ -67,11 +70,19 @@ export function rayAABBIntersect(
 
   let tmin = (min.x - ray.origin.x) * invDx;
   let tmax = (max.x - ray.origin.x) * invDx;
-  if (tmin > tmax) { const tmp = tmin; tmin = tmax; tmax = tmp; }
+  if (tmin > tmax) {
+    const tmp = tmin;
+    tmin = tmax;
+    tmax = tmp;
+  }
 
   let tymin = (min.y - ray.origin.y) * invDy;
   let tymax = (max.y - ray.origin.y) * invDy;
-  if (tymin > tymax) { const tmp = tymin; tymin = tymax; tymax = tmp; }
+  if (tymin > tymax) {
+    const tmp = tymin;
+    tymin = tymax;
+    tymax = tmp;
+  }
 
   if (tmin > tymax || tymin > tmax) return null;
   if (tymin > tmin) tmin = tymin;
@@ -79,7 +90,11 @@ export function rayAABBIntersect(
 
   let tzmin = (min.z - ray.origin.z) * invDz;
   let tzmax = (max.z - ray.origin.z) * invDz;
-  if (tzmin > tzmax) { const tmp = tzmin; tzmin = tzmax; tzmax = tmp; }
+  if (tzmin > tzmax) {
+    const tmp = tzmin;
+    tzmin = tzmax;
+    tzmax = tmp;
+  }
 
   if (tmin > tzmax || tzmin > tmax) return null;
   if (tzmin > tmin) tmin = tzmin;
@@ -209,7 +224,11 @@ export function pickObjects(
  * RaycastPicker — implements the ObjectPicker interface using ray-sphere intersection.
  */
 export class RaycastPicker implements ObjectPicker {
-  pick(origin: Vec3, direction: Vec3, objects: SceneObject[]): SceneObject | null {
+  pick(
+    origin: Vec3,
+    direction: Vec3,
+    objects: SceneObject[],
+  ): SceneObject | null {
     const ray: Ray = { origin, direction: vec3Normalize(direction) };
     const hit = pickObjects(ray, objects);
     return hit ? hit.object : null;

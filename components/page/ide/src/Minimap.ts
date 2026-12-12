@@ -8,7 +8,7 @@
  * with a viewport indicator showing the currently visible region.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -31,15 +31,15 @@ export interface MinimapProps {
 // ---------------------------------------------------------------------------
 
 const minimapStyle: Record<string, string> = {
-  width: '60px',
-  backgroundColor: '#1e1e1e',
-  borderLeft: '1px solid var(--color-border, #252526)',
-  flexShrink: '0',
-  padding: '8px 4px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
-  position: 'relative',
+  width: "60px",
+  backgroundColor: "#1e1e1e",
+  borderLeft: "1px solid var(--color-border, #252526)",
+  flexShrink: "0",
+  padding: "8px 4px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "2px",
+  position: "relative",
 };
 
 // ---------------------------------------------------------------------------
@@ -52,29 +52,29 @@ const minimapStyle: Record<string, string> = {
  */
 export function Minimap(props: MinimapProps) {
   return createElement(
-    'div',
-    { className: 'ide__minimap', style: minimapStyle, 'aria-hidden': 'true' },
+    "div",
+    { className: "ide__minimap", style: minimapStyle, "aria-hidden": "true" },
     // Viewport indicator
-    createElement('div', {
+    createElement("div", {
       style: {
-        position: 'absolute',
+        position: "absolute",
         top: `${props.visibleStart}px`,
-        left: '0',
-        right: '0',
+        left: "0",
+        right: "0",
         height: `${props.visibleEnd}px`,
-        backgroundColor: 'rgba(100, 100, 200, 0.15)',
-        border: '1px solid rgba(100, 100, 200, 0.3)',
-        borderRadius: '2px',
-        pointerEvents: 'none',
+        backgroundColor: "rgba(100, 100, 200, 0.15)",
+        border: "1px solid rgba(100, 100, 200, 0.3)",
+        borderRadius: "2px",
+        pointerEvents: "none",
       },
     }),
     ...props.lines.map((line, i) =>
-      createElement('div', {
+      createElement("div", {
         key: String(i),
         style: {
-          height: '2px',
-          backgroundColor: line.trim() ? '#555555' : 'transparent',
-          borderRadius: '1px',
+          height: "2px",
+          backgroundColor: line.trim() ? "#555555" : "transparent",
+          borderRadius: "1px",
           width: `${Math.min(100, line.length * 2)}%`,
         },
       }),

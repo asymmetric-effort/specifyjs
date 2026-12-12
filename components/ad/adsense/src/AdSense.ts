@@ -7,8 +7,9 @@
  * placeholder in test mode.
  */
 
-import { createElement } from 'specifyjs';
-import { useEffect, useRef } from 'specifyjs/hooks';
+import { createElement } from "specifyjs";
+import { useEffect, useRef } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface AdSenseProps {
   /** Google AdSense client ID (e.g., 'ca-pub-1234567890') */
@@ -16,7 +17,7 @@ export interface AdSenseProps {
   /** Ad slot ID */
   slot: string;
   /** Ad format: 'auto', 'rectangle', 'horizontal', 'vertical' */
-  format?: 'auto' | 'rectangle' | 'horizontal' | 'vertical';
+  format?: "auto" | "rectangle" | "horizontal" | "vertical";
   /** Responsive sizing */
   responsive?: boolean;
   /** Custom width */
@@ -30,7 +31,7 @@ export interface AdSenseProps {
 }
 
 const ADSENSE_SCRIPT_URL =
-  'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+  "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
 
 /**
  * Inject the AdSense loader script into `<head>` once per client ID.
@@ -41,10 +42,10 @@ function ensureScript(client: string): void {
   );
   if (existing) return;
 
-  const script = document.createElement('script');
+  const script = document.createElement("script");
   script.async = true;
   script.src = ADSENSE_SCRIPT_URL;
-  script.setAttribute('data-ad-client', client);
+  script.setAttribute("data-ad-client", client);
   document.head.appendChild(script);
 }
 
@@ -52,7 +53,7 @@ export function AdSense(props: AdSenseProps) {
   const {
     client,
     slot,
-    format = 'auto',
+    format = "auto",
     responsive = false,
     width,
     height,
@@ -83,25 +84,25 @@ export function AdSense(props: AdSenseProps) {
   // ── Test mode placeholder ──────────────────────────────────────────
   if (testMode) {
     const placeholderStyle: Record<string, string> = {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#f0f0f0',
-      border: '2px dashed #ccc',
-      color: '#666',
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      width: width ? `${width}px` : '100%',
-      height: height ? `${height}px` : '100px',
-      boxSizing: 'border-box',
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#f0f0f0",
+      border: "2px dashed #ccc",
+      color: "#666",
+      fontFamily: "monospace",
+      fontSize: "14px",
+      width: width ? `${width}px` : "100%",
+      height: height ? `${height}px` : "100px",
+      boxSizing: "border-box",
     };
 
     return createElement(
-      'div',
+      "div",
       {
         className,
         style: placeholderStyle,
-        'data-testid': 'adsense-placeholder',
+        "data-testid": "adsense-placeholder",
       },
       `Ad: ${slot}`,
     );
@@ -109,21 +110,17 @@ export function AdSense(props: AdSenseProps) {
 
   // ── Production ad unit ─────────────────────────────────────────────
   const insStyle: Record<string, string> = {
-    display: 'block',
+    display: "block",
   };
   if (width) insStyle.width = `${width}px`;
   if (height) insStyle.height = `${height}px`;
 
-  return createElement('ins', {
-    className: className
-      ? `adsbygoogle ${className}`
-      : 'adsbygoogle',
+  return createElement("ins", {
+    className: className ? `adsbygoogle ${className}` : "adsbygoogle",
     style: insStyle,
-    'data-ad-client': client,
-    'data-ad-slot': slot,
-    'data-ad-format': format,
-    ...(responsive
-      ? { 'data-full-width-responsive': 'true' }
-      : {}),
+    "data-ad-client": client,
+    "data-ad-slot": slot,
+    "data-ad-format": format,
+    ...(responsive ? { "data-full-width-responsive": "true" } : {}),
   });
 }

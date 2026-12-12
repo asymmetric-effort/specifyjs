@@ -15,13 +15,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -72,8 +72,16 @@ export interface SankeyDiagramProps {
 // -- Default palette ----------------------------------------------------------
 
 const DEFAULT_PALETTE = [
-  '#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 // -- Internal layout types ----------------------------------------------------
@@ -365,35 +373,45 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
   // Handle empty data
   if (!nodes || nodes.length === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Empty Sankey diagram',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Empty Sankey diagram",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.label,
-          'font-family': theme.fontFamily,
-          fill: '#6b7280',
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.label,
+          "font-family": theme.fontFamily,
+          fill: "#6b7280",
         },
-        'No data',
+        "No data",
       ),
     );
   }
 
   // Crisp theme: 3D rounded-edge flat surface shading
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   const layout = useMemo(
-    () => computeLayout(nodes, links, width, height, nodeWidth, nodePadding, padding, colors),
+    () =>
+      computeLayout(
+        nodes,
+        links,
+        width,
+        height,
+        nodeWidth,
+        nodePadding,
+        padding,
+        colors,
+      ),
     [nodes, links, width, height, nodeWidth, nodePadding, padding, colors],
   );
 
@@ -415,14 +433,14 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
       const pathD = `M ${x0} ${link.sourceY} C ${midX} ${link.sourceY}, ${midX} ${link.targetY}, ${x1} ${link.targetY}`;
 
       elements.push(
-        createElement('path', {
+        createElement("path", {
           key: `link-${i}`,
           d: pathD,
-          fill: 'none',
+          fill: "none",
           stroke: link.color,
-          'stroke-width': String(Math.max(1, link.width)),
-          'stroke-opacity': String(linkOpacity),
-          'stroke-linecap': 'butt',
+          "stroke-width": String(Math.max(1, link.width)),
+          "stroke-opacity": String(linkOpacity),
+          "stroke-linecap": "butt",
         }),
       );
 
@@ -430,16 +448,16 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
       if (showValues && link.value > 0) {
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `link-val-${i}`,
               x: String(midX),
               y: String((link.sourceY + link.targetY) / 2 - 4),
-              'text-anchor': 'middle',
-              'font-size': theme.fontSize.axis,
-              'font-family': theme.fontFamily,
-              fill: '#6b7280',
-              'pointer-events': 'none',
+              "text-anchor": "middle",
+              "font-size": theme.fontSize.axis,
+              "font-family": theme.fontFamily,
+              fill: "#6b7280",
+              "pointer-events": "none",
             },
             String(link.value),
           ),
@@ -459,56 +477,56 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
       const node = layout.layoutNodes[i]!;
 
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `node-${node.id}`,
           x: String(node.x),
           y: String(node.y),
           width: String(nodeWidth),
           height: String(node.height),
           fill: node.color,
-          stroke: '#374151',
-          'stroke-width': '0.5',
-          role: 'img',
-          'aria-label': `${node.label}: ${node.totalValue}`,
+          stroke: "#374151",
+          "stroke-width": "0.5",
+          role: "img",
+          "aria-label": `${node.label}: ${node.totalValue}`,
         }),
       );
 
       // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
       if (isCrisp && nodeWidth > 2 && node.height > 2) {
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `node-3d-top-${node.id}`,
             x: String(node.x),
             y: String(node.y),
             width: String(nodeWidth),
             height: String(node.height),
-            fill: 'url(#sk3d-top)',
-            'pointer-events': 'none',
+            fill: "url(#sk3d-top)",
+            "pointer-events": "none",
           }),
         );
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `node-3d-left-${node.id}`,
             x: String(node.x),
             y: String(node.y),
             width: String(nodeWidth),
             height: String(node.height),
-            fill: 'url(#sk3d-left)',
-            'pointer-events': 'none',
+            fill: "url(#sk3d-left)",
+            "pointer-events": "none",
           }),
         );
       }
 
       if (colorblindPatterns) {
         elements.push(
-          createElement('rect', {
+          createElement("rect", {
             key: `node-pattern-${node.id}`,
             x: String(node.x),
             y: String(node.y),
             width: String(nodeWidth),
             height: String(node.height),
             fill: getPatternFill(i),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
@@ -516,30 +534,31 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
       // Label
       if (showLabels) {
         // Place label to the right of last column nodes, left of others
-        const maxCol = layout.layoutNodes.reduce((m, n) => Math.max(m, n.column), 0);
+        const maxCol = layout.layoutNodes.reduce(
+          (m, n) => Math.max(m, n.column),
+          0,
+        );
         const isLastCol = node.column === maxCol;
-        const labelX = isLastCol
-          ? node.x + nodeWidth + 6
-          : node.x - 6;
-        const anchor = isLastCol ? 'start' : 'end';
+        const labelX = isLastCol ? node.x + nodeWidth + 6 : node.x - 6;
+        const anchor = isLastCol ? "start" : "end";
 
         // For first column, place label to the left
         const isFirstCol = node.column === 0;
         const finalX = isFirstCol ? node.x - 6 : labelX;
-        const finalAnchor = isFirstCol ? 'end' : anchor;
+        const finalAnchor = isFirstCol ? "end" : anchor;
 
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `label-${node.id}`,
               x: String(finalX),
               y: String(node.y + node.height / 2 + 4),
-              'text-anchor': finalAnchor,
-              'font-size': theme.fontSize.label,
-              'font-family': theme.fontFamily,
-              fill: '#374151',
-              'pointer-events': 'none',
+              "text-anchor": finalAnchor,
+              "font-size": theme.fontSize.label,
+              "font-family": theme.fontFamily,
+              fill: "#374151",
+              "pointer-events": "none",
             },
             node.label,
           ),
@@ -556,16 +575,16 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding / 2 + 4),
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.title,
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.title,
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -583,29 +602,79 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
 
   if (isCrisp) {
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'sk3d-top',
-        id: 'sk3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "sk3d-top",
+          id: "sk3d-top",
+          x1: "0",
+          y1: "0",
+          x2: "0",
+          y2: "1",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.25",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "8%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.08",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "92%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.12",
+        }),
       ),
     );
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'sk3d-left',
-        id: 'sk3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "sk3d-left",
+          id: "sk3d-left",
+          x1: "0",
+          y1: "0",
+          x2: "1",
+          y2: "0",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.2",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "6%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.05",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "94%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.08",
+        }),
       ),
     );
   }
@@ -614,19 +683,20 @@ export function SankeyDiagram(props: SankeyDiagramProps) {
     defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
   }
 
-  const defsEl = defsChildren.length > 0
-    ? [createElement('defs', { key: 'sankey-defs' }, ...defsChildren)]
-    : [];
+  const defsEl =
+    defsChildren.length > 0
+      ? [createElement("defs", { key: "sankey-defs" }, ...defsChildren)]
+      : [];
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Sankey diagram',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Sankey diagram",
       style: { fontFamily: theme.fontFamily },
     },
     ...defsEl,

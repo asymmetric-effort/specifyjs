@@ -8,7 +8,7 @@
  * grouped into left and right sections.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -35,22 +35,22 @@ export interface StatusBarProps {
 // ---------------------------------------------------------------------------
 
 const statusBarStyle: Record<string, string> = {
-  height: '22px',
-  backgroundColor: '#007acc',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '0 12px',
-  fontSize: '12px',
-  color: '#ffffff',
-  flexShrink: '0',
+  height: "22px",
+  backgroundColor: "#007acc",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  padding: "0 12px",
+  fontSize: "12px",
+  color: "#ffffff",
+  flexShrink: "0",
 };
 
 const statusItemStyle: Record<string, string> = {
-  cursor: 'pointer',
-  padding: '0 6px',
-  borderRadius: '3px',
-  transition: 'background-color 0.15s',
+  cursor: "pointer",
+  padding: "0 6px",
+  borderRadius: "3px",
+  transition: "background-color 0.15s",
 };
 
 // ---------------------------------------------------------------------------
@@ -64,7 +64,7 @@ export function StatusBar(props: StatusBarProps) {
   const renderItems = (items: StatusItem[]) =>
     items.map((item, i) =>
       createElement(
-        'span',
+        "span",
         {
           key: String(i),
           style: statusItemStyle,
@@ -75,16 +75,16 @@ export function StatusBar(props: StatusBarProps) {
     );
 
   return createElement(
-    'div',
-    { className: 'ide__status-bar', style: statusBarStyle },
+    "div",
+    { className: "ide__status-bar", style: statusBarStyle },
     createElement(
-      'div',
-      { style: { display: 'flex', gap: '16px' } },
+      "div",
+      { style: { display: "flex", gap: "16px" } },
       ...renderItems(props.items),
     ),
     createElement(
-      'div',
-      { style: { display: 'flex', gap: '16px' } },
+      "div",
+      { style: { display: "flex", gap: "16px" } },
       ...renderItems(props.rightItems),
     ),
   );

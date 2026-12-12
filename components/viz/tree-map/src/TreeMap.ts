@@ -13,10 +13,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
-import { useMemo } from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+import { createElement } from "specifyjs";
+import { useMemo } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
+import {
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Data types ---------------------------------------------------------------
 
@@ -57,8 +60,16 @@ export interface TreeMapProps {
 // -- Constants ----------------------------------------------------------------
 
 const DEFAULT_COLORS = [
-  '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#22c55e",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 // -- Layout types -------------------------------------------------------------
@@ -116,12 +127,25 @@ function worstAspectRatio(areas: number[], stripLength: number): number {
 }
 
 interface SquarifyWorkItem {
-  nodes: { label: string; value: number; area: number; color: string; node: TreeMapNode }[];
+  nodes: {
+    label: string;
+    value: number;
+    area: number;
+    color: string;
+    node: TreeMapNode;
+  }[];
   rect: { x: number; y: number; w: number; h: number };
   depth: number;
 }
 
-function squarifiedLayout(root: TreeMapNode, x: number, y: number, w: number, h: number, colors: string[]): LayoutRect[] {
+function squarifiedLayout(
+  root: TreeMapNode,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  colors: string[],
+): LayoutRect[] {
   const results: LayoutRect[] = [];
 
   // Work queue for iterative processing (BFS-style)
@@ -131,10 +155,11 @@ function squarifiedLayout(root: TreeMapNode, x: number, y: number, w: number, h:
   const rootValue = computeNodeValue(root);
   if (rootValue <= 0 || w <= 0 || h <= 0) return results;
 
-  const rootChildren = root.children && root.children.length > 0 ? root.children : [root];
+  const rootChildren =
+    root.children && root.children.length > 0 ? root.children : [root];
   const totalArea = w * h;
 
-  const initialNodes: SquarifyWorkItem['nodes'] = [];
+  const initialNodes: SquarifyWorkItem["nodes"] = [];
   for (let i = 0; i < rootChildren.length; i++) {
     const child = rootChildren[i]!;
     const val = computeNodeValue(child);
@@ -234,7 +259,7 @@ function squarifiedLayout(root: TreeMapNode, x: number, y: number, w: number, h:
           const innerH = cellH - childPad * 2 - 14;
 
           if (innerW > 4 && innerH > 4) {
-            const childNodes: SquarifyWorkItem['nodes'] = [];
+            const childNodes: SquarifyWorkItem["nodes"] = [];
             const parentVal = item.value;
             const innerArea = innerW * innerH;
 
@@ -297,7 +322,7 @@ export function TreeMap(props: TreeMapProps) {
     showLabels = true,
     showValues = true,
     colors = DEFAULT_COLORS,
-    borderColor = '#ffffff',
+    borderColor = "#ffffff",
     borderWidth = theme.segments.strokeWidth,
     padding = 2,
     title,
@@ -315,26 +340,26 @@ export function TreeMap(props: TreeMapProps) {
 
   if (totalValue <= 0 || chartW <= 0 || chartH <= 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Empty treemap',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Empty treemap",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': '14',
-          'font-family': theme.fontFamily,
-          fill: '#9ca3af',
+          "text-anchor": "middle",
+          "font-size": "14",
+          "font-family": theme.fontFamily,
+          fill: "#9ca3af",
         },
-        'No data to display',
+        "No data to display",
       ),
     );
   }
@@ -346,7 +371,7 @@ export function TreeMap(props: TreeMapProps) {
   );
 
   // Crisp theme: 3D rounded-edge flat surface shading
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   // Build SVG elements
   const elements: ReturnType<typeof createElement>[] = [];
@@ -356,54 +381,108 @@ export function TreeMap(props: TreeMapProps) {
 
   if (isCrisp) {
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'tm3d-top',
-        id: 'tm3d-top',
-        x1: '0', y1: '0', x2: '0', y2: '1',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.25' }),
-        createElement('stop', { key: 's1', offset: '8%', 'stop-color': '#ffffff', 'stop-opacity': '0.08' }),
-        createElement('stop', { key: 's2', offset: '92%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.12' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "tm3d-top",
+          id: "tm3d-top",
+          x1: "0",
+          y1: "0",
+          x2: "0",
+          y2: "1",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.25",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "8%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.08",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "92%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.12",
+        }),
       ),
     );
     defsChildren.push(
-      createElement('linearGradient', {
-        key: 'tm3d-left',
-        id: 'tm3d-left',
-        x1: '0', y1: '0', x2: '1', y2: '0',
-        gradientUnits: 'objectBoundingBox',
-      },
-        createElement('stop', { key: 's0', offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.2' }),
-        createElement('stop', { key: 's1', offset: '6%', 'stop-color': '#ffffff', 'stop-opacity': '0.05' }),
-        createElement('stop', { key: 's2', offset: '94%', 'stop-color': '#000000', 'stop-opacity': '0' }),
-        createElement('stop', { key: 's3', offset: '100%', 'stop-color': '#000000', 'stop-opacity': '0.08' }),
+      createElement(
+        "linearGradient",
+        {
+          key: "tm3d-left",
+          id: "tm3d-left",
+          x1: "0",
+          y1: "0",
+          x2: "1",
+          y2: "0",
+          gradientUnits: "objectBoundingBox",
+        },
+        createElement("stop", {
+          key: "s0",
+          offset: "0%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.2",
+        }),
+        createElement("stop", {
+          key: "s1",
+          offset: "6%",
+          "stop-color": "#ffffff",
+          "stop-opacity": "0.05",
+        }),
+        createElement("stop", {
+          key: "s2",
+          offset: "94%",
+          "stop-color": "#000000",
+          "stop-opacity": "0",
+        }),
+        createElement("stop", {
+          key: "s3",
+          offset: "100%",
+          "stop-color": "#000000",
+          "stop-opacity": "0.08",
+        }),
       ),
     );
   }
 
   if (defsChildren.length > 0 || colorblindPatterns) {
     if (colorblindPatterns) {
-      defsChildren.push(createPatternDefs() as ReturnType<typeof createElement>);
+      defsChildren.push(
+        createPatternDefs() as ReturnType<typeof createElement>,
+      );
     }
-    elements.push(createElement('defs', { key: 'treemap-defs' }, ...defsChildren));
+    elements.push(
+      createElement("defs", { key: "treemap-defs" }, ...defsChildren),
+    );
   }
 
   // Title
   if (title) {
     elements.push(
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
           y: String(padding + 16),
-          'text-anchor': 'middle',
-          'font-size': '16',
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          "text-anchor": "middle",
+          "font-size": "16",
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -416,42 +495,42 @@ export function TreeMap(props: TreeMapProps) {
 
     // Rectangle
     elements.push(
-      createElement('rect', {
+      createElement("rect", {
         key: `cell-${i}`,
         x: String(r.x),
         y: String(r.y),
         width: String(Math.max(0, r.w)),
         height: String(Math.max(0, r.h)),
         fill: r.color,
-        stroke: borderWidth > 0 ? borderColor : 'none',
-        'stroke-width': borderWidth > 0 ? String(borderWidth) : undefined,
-        role: 'graphics-symbol',
-        'aria-label': `${r.label}: ${r.value}`,
+        stroke: borderWidth > 0 ? borderColor : "none",
+        "stroke-width": borderWidth > 0 ? String(borderWidth) : undefined,
+        role: "graphics-symbol",
+        "aria-label": `${r.label}: ${r.value}`,
       }),
     );
 
     // Crisp theme: 3D rounded-edge overlay (top highlight + left highlight)
     if (isCrisp && r.w > 2 && r.h > 2) {
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-3d-top-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
-          fill: 'url(#tm3d-top)',
-          'pointer-events': 'none',
+          fill: "url(#tm3d-top)",
+          "pointer-events": "none",
         }),
       );
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-3d-left-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
-          fill: 'url(#tm3d-left)',
-          'pointer-events': 'none',
+          fill: "url(#tm3d-left)",
+          "pointer-events": "none",
         }),
       );
     }
@@ -459,14 +538,14 @@ export function TreeMap(props: TreeMapProps) {
     // Colorblind pattern overlay (opt-in)
     if (colorblindPatterns) {
       elements.push(
-        createElement('rect', {
+        createElement("rect", {
           key: `cell-pattern-${i}`,
           x: String(r.x),
           y: String(r.y),
           width: String(Math.max(0, r.w)),
           height: String(Math.max(0, r.h)),
           fill: getPatternFill(i),
-          'pointer-events': 'none',
+          "pointer-events": "none",
         }),
       );
     }
@@ -474,20 +553,21 @@ export function TreeMap(props: TreeMapProps) {
     // Label
     if (showLabels && r.w > 20 && r.h > 14) {
       const maxChars = Math.floor(r.w / 7);
-      const displayLabel = r.label.length > maxChars
-        ? r.label.substring(0, Math.max(1, maxChars - 2)) + '..'
-        : r.label;
+      const displayLabel =
+        r.label.length > maxChars
+          ? r.label.substring(0, Math.max(1, maxChars - 2)) + ".."
+          : r.label;
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `label-${i}`,
             x: String(r.x + 4),
             y: String(r.y + 12),
-            'font-size': '11',
-            'font-family': theme.fontFamily,
-            fill: '#ffffff',
-            'pointer-events': 'none',
+            "font-size": "11",
+            "font-family": theme.fontFamily,
+            fill: "#ffffff",
+            "pointer-events": "none",
           },
           displayLabel,
         ),
@@ -498,15 +578,15 @@ export function TreeMap(props: TreeMapProps) {
     if (showValues && r.w > 30 && r.h > 28) {
       elements.push(
         createElement(
-          'text',
+          "text",
           {
             key: `value-${i}`,
             x: String(r.x + 4),
             y: String(r.y + 24),
-            'font-size': '10',
-            'font-family': theme.fontFamily,
-            fill: 'rgba(255,255,255,0.8)',
-            'pointer-events': 'none',
+            "font-size": "10",
+            "font-family": theme.fontFamily,
+            fill: "rgba(255,255,255,0.8)",
+            "pointer-events": "none",
           },
           String(r.value),
         ),
@@ -515,14 +595,14 @@ export function TreeMap(props: TreeMapProps) {
   }
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Treemap chart',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Treemap chart",
       style: { fontFamily: theme.fontFamily },
     },
     ...elements,

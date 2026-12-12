@@ -8,9 +8,10 @@
  * Supports size and variant props for consistent toolbar styling.
  */
 
-import { createElement } from 'specifyjs';
-import { useState, useCallback } from 'specifyjs/hooks';
-import { NavWrapper, useHover } from '../../wrapper/src/NavWrapper';
+import { createElement } from "specifyjs";
+import { useState, useCallback } from "specifyjs/hooks";
+import { NavWrapper, useHover } from "../../wrapper/src/NavWrapper";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Types ------------------------------------------------------------------
 
@@ -22,7 +23,7 @@ export interface ToolbarItem {
   /** Icon text (emoji or character) */
   icon?: string;
   /** Item type — 'button' has momentary press, 'toggle' stays pressed until clicked again */
-  type: 'button' | 'toggle' | 'separator' | 'dropdown' | 'spacer';
+  type: "button" | "toggle" | "separator" | "dropdown" | "spacer";
   /** Click handler */
   onClick?: () => void;
   /** Whether the item is disabled */
@@ -31,8 +32,8 @@ export interface ToolbarItem {
   active?: boolean;
 }
 
-export type ToolbarSize = 'sm' | 'md' | 'lg';
-export type ToolbarVariant = 'flat' | 'raised';
+export type ToolbarSize = "sm" | "md" | "lg";
+export type ToolbarVariant = "flat" | "raised";
 
 export interface ToolbarProps {
   /** Toolbar items */
@@ -45,10 +46,28 @@ export interface ToolbarProps {
 
 // -- Size map ---------------------------------------------------------------
 
-const SIZE_MAP: Record<ToolbarSize, { height: string; padding: string; fontSize: string; iconSize: string }> = {
-  sm: { height: '28px', padding: '4px 8px', fontSize: '12px', iconSize: '14px' },
-  md: { height: '36px', padding: '6px 12px', fontSize: '14px', iconSize: '16px' },
-  lg: { height: '44px', padding: '8px 16px', fontSize: '16px', iconSize: '18px' },
+const SIZE_MAP: Record<
+  ToolbarSize,
+  { height: string; padding: string; fontSize: string; iconSize: string }
+> = {
+  sm: {
+    height: "28px",
+    padding: "4px 8px",
+    fontSize: "12px",
+    iconSize: "14px",
+  },
+  md: {
+    height: "36px",
+    padding: "6px 12px",
+    fontSize: "14px",
+    iconSize: "16px",
+  },
+  lg: {
+    height: "44px",
+    padding: "8px 16px",
+    fontSize: "16px",
+    iconSize: "18px",
+  },
 };
 
 // -- Internal components ----------------------------------------------------
@@ -62,7 +81,7 @@ function ToolbarButton(props: {
   const { hover, onMouseEnter, onMouseLeave } = useHover();
   const s = SIZE_MAP[size];
   const isDisabled = item.disabled === true;
-  const isToggle = item.type === 'toggle';
+  const isToggle = item.type === "toggle";
 
   // For toggle buttons, active state comes from props (managed externally)
   // For click buttons, pressed state is momentary (mousedown → mouseup)
@@ -90,54 +109,61 @@ function ToolbarButton(props: {
   }, [isToggle, onMouseLeave]);
 
   const style: Record<string, string> = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '6px',
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
     height: s.height,
     padding: s.padding,
     fontSize: s.fontSize,
-    fontFamily: 'inherit',
-    border: variant === 'raised' ? '1px solid #d1d5db' : '1px solid transparent',
-    borderRadius: '4px',
+    fontFamily: "inherit",
+    border:
+      variant === "raised" ? "1px solid #d1d5db" : "1px solid transparent",
+    borderRadius: "4px",
     backgroundColor: isActive
-      ? '#e0e7ff'
-      : (!isDisabled && hover)
-        ? '#f3f4f6'
-        : variant === 'raised'
-          ? '#ffffff'
-          : 'transparent',
-    color: isDisabled ? '#9ca3af' : isActive ? '#2563eb' : '#374151',
-    cursor: isDisabled ? 'default' : 'pointer',
-    opacity: isDisabled ? '0.5' : '1',
-    outline: 'none',
-    transition: 'background-color 0.15s',
+      ? "#e0e7ff"
+      : !isDisabled && hover
+        ? cssVar("hover")
+        : variant === "raised"
+          ? "#ffffff"
+          : "transparent",
+    color: isDisabled
+      ? cssVar("textDisabled")
+      : isActive
+        ? cssVar("primaryHover")
+        : cssVar("text"),
+    cursor: isDisabled ? "default" : "pointer",
+    opacity: isDisabled ? "0.5" : "1",
+    outline: "none",
+    transition: "background-color 0.15s",
   };
 
   const iconEl = item.icon
     ? createElement(
-        'span',
-        { style: { fontSize: s.iconSize }, 'aria-hidden': 'true' },
+        "span",
+        { style: { fontSize: s.iconSize }, "aria-hidden": "true" },
         item.icon,
       )
     : null;
 
-  const labelEl = item.label
-    ? createElement('span', null, item.label)
-    : null;
+  const labelEl = item.label ? createElement("span", null, item.label) : null;
 
-  const dropdownIndicator = item.type === 'dropdown'
-    ? createElement(
-        'span',
-        { style: { fontSize: '10px', marginLeft: '2px' }, 'aria-hidden': 'true' },
-        '\u25BC',
-      )
-    : null;
+  const dropdownIndicator =
+    item.type === "dropdown"
+      ? createElement(
+          "span",
+          {
+            style: { fontSize: "10px", marginLeft: "2px" },
+            "aria-hidden": "true",
+          },
+          "\u25BC",
+        )
+      : null;
 
   return createElement(
-    'button',
+    "button",
     {
-      type: 'button',
+      type: "button",
       style,
       onClick: handleClick,
       onMouseDown: handleMouseDown,
@@ -145,8 +171,8 @@ function ToolbarButton(props: {
       onMouseEnter,
       onMouseLeave: handleMouseLeaveBtn,
       disabled: isDisabled || undefined,
-      'aria-pressed': isToggle ? isActive : undefined,
-      'aria-label': item.label || item.id,
+      "aria-pressed": isToggle ? isActive : undefined,
+      "aria-label": item.label || item.id,
       title: item.label || item.id,
     },
     iconEl,
@@ -158,35 +184,31 @@ function ToolbarButton(props: {
 // -- Main component ---------------------------------------------------------
 
 export function Toolbar(props: ToolbarProps) {
-  const {
-    items,
-    size = 'md',
-    variant = 'flat',
-  } = props;
+  const { items, size = "md", variant = "flat" } = props;
 
   const s = SIZE_MAP[size];
 
   const children = items.map((item: ToolbarItem) => {
-    if (item.type === 'separator') {
-      return createElement('div', {
+    if (item.type === "separator") {
+      return createElement("div", {
         key: item.id,
-        role: 'separator',
-        'aria-orientation': 'vertical',
+        role: "separator",
+        "aria-orientation": "vertical",
         style: {
-          width: '1px',
+          width: "1px",
           height: s.height,
-          backgroundColor: '#d1d5db',
-          margin: '0 4px',
-          flexShrink: '0',
+          backgroundColor: cssVar("border"),
+          margin: "0 4px",
+          flexShrink: "0",
         },
       });
     }
 
-    if (item.type === 'spacer') {
-      return createElement('div', {
+    if (item.type === "spacer") {
+      return createElement("div", {
         key: item.id,
-        style: { flex: '1' },
-        'aria-hidden': 'true',
+        style: { flex: "1" },
+        "aria-hidden": "true",
       });
     }
 
@@ -202,17 +224,18 @@ export function Toolbar(props: ToolbarProps) {
   return createElement(
     NavWrapper,
     {
-      orientation: 'horizontal',
-      role: 'toolbar' as string,
-      ariaLabel: 'Toolbar',
+      orientation: "horizontal",
+      role: "toolbar" as string,
+      ariaLabel: "Toolbar",
       keyboardNav: true,
       styling: {
-        border: variant === 'raised' ? '1px solid #e5e7eb' : 'none',
-        borderRadius: variant === 'raised' ? '8px' : '0',
-        padding: '4px',
-        backgroundColor: variant === 'raised' ? '#ffffff' : 'transparent',
-        boxShadow: variant === 'raised' ? '0 1px 3px rgba(0,0,0,0.1)' : undefined,
-        custom: { gap: '2px', alignItems: 'center' },
+        border: variant === "raised" ? "1px solid #e5e7eb" : "none",
+        borderRadius: variant === "raised" ? "8px" : "0",
+        padding: "4px",
+        backgroundColor: variant === "raised" ? "#ffffff" : "transparent",
+        boxShadow:
+          variant === "raised" ? "0 1px 3px rgba(0,0,0,0.1)" : undefined,
+        custom: { gap: "2px", alignItems: "center" },
       },
     },
     ...children,

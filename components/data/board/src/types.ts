@@ -30,7 +30,7 @@ export interface ProjectContent {
 // Card type discriminator
 // ---------------------------------------------------------------------------
 
-export type CardType = 'text' | 'json' | 'task' | 'project';
+export type CardType = "text" | "json" | "task" | "project";
 
 // ---------------------------------------------------------------------------
 // CardLink
@@ -49,7 +49,7 @@ export interface CardLink {
 // ---------------------------------------------------------------------------
 
 export interface Card {
-  type: 'card';
+  type: "card";
   card_id: string;
   card_type: CardType;
   card_title: string;
@@ -58,7 +58,7 @@ export interface Card {
   position: { x: number; y: number };
   size: { width: number; height: number };
   color: string;
-  priority?: 'low' | 'medium' | 'high' | 'critical';
+  priority?: "low" | "medium" | "high" | "critical";
   assignee?: string;
   tags?: string[];
   createdAt: number;
@@ -70,7 +70,7 @@ export interface Card {
 // ---------------------------------------------------------------------------
 
 export interface Container {
-  type: 'container';
+  type: "container";
   container_id: string;
   name: string;
   position: { x: number; y: number };
@@ -100,11 +100,11 @@ export interface BoardState {
 // ---------------------------------------------------------------------------
 
 export function isCard(item: BoardItem): item is Card {
-  return item.type === 'card';
+  return item.type === "card";
 }
 
 export function isContainer(item: BoardItem): item is Container {
-  return item.type === 'container';
+  return item.type === "container";
 }
 
 // ---------------------------------------------------------------------------
@@ -112,13 +112,16 @@ export function isContainer(item: BoardItem): item is Container {
 // ---------------------------------------------------------------------------
 
 export function generateUUID(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
     return crypto.randomUUID();
   }
   // Fallback: RFC 4122 v4 UUID pattern
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }

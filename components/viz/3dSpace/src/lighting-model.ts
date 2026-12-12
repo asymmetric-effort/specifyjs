@@ -1,9 +1,9 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Color, ShadeParams } from './types';
-import type { Light } from './light';
-import type { Material } from './material';
+import type { Color, ShadeParams } from "./types";
+import type { Light } from "./light";
+import type { Material } from "./material";
 
 /** Pluggable lighting model interface. */
 export interface LightingModel {
@@ -19,7 +19,7 @@ export interface LightingModel {
  * No diffuse/specular computation.
  */
 export class FlatShading implements LightingModel {
-  readonly name = 'FlatShading';
+  readonly name = "FlatShading";
 
   vertexShaderSource(): string {
     return `
@@ -48,7 +48,12 @@ export class FlatShading implements LightingModel {
 
   uniforms(_lights: Light[], material: Material): Record<string, unknown> {
     return {
-      uColor: [material.color.r, material.color.g, material.color.b, material.color.a],
+      uColor: [
+        material.color.r,
+        material.color.g,
+        material.color.b,
+        material.color.a,
+      ],
     };
   }
 }
@@ -59,7 +64,7 @@ export class FlatShading implements LightingModel {
  * an ambient term with a diffuse term.
  */
 export class LambertianShading implements LightingModel {
-  readonly name = 'lambertian';
+  readonly name = "lambertian";
 
   vertexShaderSource(): string {
     return `
@@ -99,7 +104,8 @@ export class LambertianShading implements LightingModel {
   }
 
   shade(params: ShadeParams): Color {
-    const { normal, lightDir, lightColor, materialColor, ambientStrength } = params;
+    const { normal, lightDir, lightColor, materialColor, ambientStrength } =
+      params;
 
     const NdotL = Math.max(
       normal.x * lightDir.x + normal.y * lightDir.y + normal.z * lightDir.z,
@@ -107,9 +113,21 @@ export class LambertianShading implements LightingModel {
     );
 
     return {
-      r: Math.min(1, materialColor.r * ambientStrength + materialColor.r * lightColor.r * NdotL),
-      g: Math.min(1, materialColor.g * ambientStrength + materialColor.g * lightColor.g * NdotL),
-      b: Math.min(1, materialColor.b * ambientStrength + materialColor.b * lightColor.b * NdotL),
+      r: Math.min(
+        1,
+        materialColor.r * ambientStrength +
+          materialColor.r * lightColor.r * NdotL,
+      ),
+      g: Math.min(
+        1,
+        materialColor.g * ambientStrength +
+          materialColor.g * lightColor.g * NdotL,
+      ),
+      b: Math.min(
+        1,
+        materialColor.b * ambientStrength +
+          materialColor.b * lightColor.b * NdotL,
+      ),
       a: materialColor.a,
     };
   }
@@ -117,9 +135,18 @@ export class LambertianShading implements LightingModel {
   uniforms(lights: Light[], material: Material): Record<string, unknown> {
     const light = lights[0];
     return {
-      uColor: [material.color.r, material.color.g, material.color.b, material.color.a],
-      uLightPos: light ? [light.position.x, light.position.y, light.position.z] : [0, 10, 0],
-      uLightColor: light ? [light.color.r, light.color.g, light.color.b] : [1, 1, 1],
+      uColor: [
+        material.color.r,
+        material.color.g,
+        material.color.b,
+        material.color.a,
+      ],
+      uLightPos: light
+        ? [light.position.x, light.position.y, light.position.z]
+        : [0, 10, 0],
+      uLightColor: light
+        ? [light.color.r, light.color.g, light.color.b]
+        : [1, 1, 1],
       uAmbientStrength: 0.2,
     };
   }

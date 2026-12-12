@@ -1,9 +1,18 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import type { Camera } from './camera';
-import { vec3Add, vec3Scale, vec3Normalize, vec3Sub } from '../../../math/src/vec';
-import { quatFromAxisAngle, quatMultiply, quatRotateVec3 } from '../../../math/src/quaternion';
+import type { Camera } from "./camera";
+import {
+  vec3Add,
+  vec3Scale,
+  vec3Normalize,
+  vec3Sub,
+} from "../../../math/src/vec";
+import {
+  quatFromAxisAngle,
+  quatMultiply,
+  quatRotateVec3,
+} from "../../../math/src/quaternion";
 
 /**
  * Input state snapshot passed to camera controllers each frame.
@@ -46,14 +55,22 @@ export function createInputTracker(canvas: HTMLCanvasElement): {
 } {
   const state: InputState = {
     keysDown: new Set(),
-    mouseX: 0, mouseY: 0,
-    mouseLeft: false, mouseRight: false, mouseMiddle: false,
-    mouseDeltaX: 0, mouseDeltaY: 0,
+    mouseX: 0,
+    mouseY: 0,
+    mouseLeft: false,
+    mouseRight: false,
+    mouseMiddle: false,
+    mouseDeltaX: 0,
+    mouseDeltaY: 0,
     scrollDelta: 0,
   };
 
-  const onKeyDown = (e: KeyboardEvent) => { state.keysDown.add(e.key); };
-  const onKeyUp = (e: KeyboardEvent) => { state.keysDown.delete(e.key); };
+  const onKeyDown = (e: KeyboardEvent) => {
+    state.keysDown.add(e.key);
+  };
+  const onKeyUp = (e: KeyboardEvent) => {
+    state.keysDown.delete(e.key);
+  };
   const onMouseMove = (e: MouseEvent) => {
     const rect = canvas.getBoundingClientRect();
     state.mouseDeltaX += e.movementX;
@@ -75,24 +92,26 @@ export function createInputTracker(canvas: HTMLCanvasElement): {
     e.preventDefault();
     state.scrollDelta += e.deltaY;
   };
-  const onContextMenu = (e: Event) => { e.preventDefault(); };
+  const onContextMenu = (e: Event) => {
+    e.preventDefault();
+  };
 
-  document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('keyup', onKeyUp);
-  canvas.addEventListener('mousemove', onMouseMove);
-  canvas.addEventListener('mousedown', onMouseDown);
-  canvas.addEventListener('mouseup', onMouseUp);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('contextmenu', onContextMenu);
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("keyup", onKeyUp);
+  canvas.addEventListener("mousemove", onMouseMove);
+  canvas.addEventListener("mousedown", onMouseDown);
+  canvas.addEventListener("mouseup", onMouseUp);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  canvas.addEventListener("contextmenu", onContextMenu);
 
   const cleanup = () => {
-    document.removeEventListener('keydown', onKeyDown);
-    document.removeEventListener('keyup', onKeyUp);
-    canvas.removeEventListener('mousemove', onMouseMove);
-    canvas.removeEventListener('mousedown', onMouseDown);
-    canvas.removeEventListener('mouseup', onMouseUp);
-    canvas.removeEventListener('wheel', onWheel);
-    canvas.removeEventListener('contextmenu', onContextMenu);
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("keyup", onKeyUp);
+    canvas.removeEventListener("mousemove", onMouseMove);
+    canvas.removeEventListener("mousedown", onMouseDown);
+    canvas.removeEventListener("mouseup", onMouseUp);
+    canvas.removeEventListener("wheel", onWheel);
+    canvas.removeEventListener("contextmenu", onContextMenu);
   };
 
   return { state, cleanup };
@@ -112,7 +131,12 @@ export function resetFrameDeltas(state: InputState): void {
  */
 export function orbitController(
   target: { x: number; y: number; z: number },
-  options?: { orbitSpeed?: number; zoomSpeed?: number; minDist?: number; maxDist?: number },
+  options?: {
+    orbitSpeed?: number;
+    zoomSpeed?: number;
+    minDist?: number;
+    maxDist?: number;
+  },
 ): CameraControllerFn {
   const speed = options?.orbitSpeed ?? 0.005;
   const zoomSpeed = options?.zoomSpeed ?? 0.1;
@@ -121,7 +145,10 @@ export function orbitController(
 
   return (camera, input, _dt) => {
     // Orbit on left-drag
-    if (input.mouseLeft && (input.mouseDeltaX !== 0 || input.mouseDeltaY !== 0)) {
+    if (
+      input.mouseLeft &&
+      (input.mouseDeltaX !== 0 || input.mouseDeltaY !== 0)
+    ) {
       const yawAngle = -input.mouseDeltaX * speed;
       const pitchAngle = -input.mouseDeltaY * speed;
 
@@ -133,10 +160,9 @@ export function orbitController(
       let newOffset = quatRotateVec3(yawQ, offset);
 
       // Apply pitch (around camera right vector)
-      const right = vec3Normalize(vec3Sub(
-        { x: -offset.z, y: 0, z: offset.x },
-        { x: 0, y: 0, z: 0 }
-      ));
+      const right = vec3Normalize(
+        vec3Sub({ x: -offset.z, y: 0, z: offset.x }, { x: 0, y: 0, z: 0 }),
+      );
       const pitchQ = quatFromAxisAngle(right, pitchAngle);
       newOffset = quatRotateVec3(pitchQ, newOffset);
 
@@ -147,8 +173,13 @@ export function orbitController(
     // Zoom on scroll
     if (input.scrollDelta !== 0) {
       const offset = vec3Sub(camera.position, target);
-      const dist = Math.sqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
-      const newDist = Math.max(minDist, Math.min(maxDist, dist * (1 + input.scrollDelta * zoomSpeed * 0.01)));
+      const dist = Math.sqrt(
+        offset.x * offset.x + offset.y * offset.y + offset.z * offset.z,
+      );
+      const newDist = Math.max(
+        minDist,
+        Math.min(maxDist, dist * (1 + input.scrollDelta * zoomSpeed * 0.01)),
+      );
       const dir = vec3Normalize(offset);
       camera.position = vec3Add(target, vec3Scale(dir, newDist));
       camera.lookAt(target);
@@ -160,9 +191,10 @@ export function orbitController(
  * Fly controller: WASD + mouse look, arrow keys for strafe.
  * Like a free-flying camera in space.
  */
-export function flyController(
-  options?: { moveSpeed?: number; lookSpeed?: number },
-): CameraControllerFn {
+export function flyController(options?: {
+  moveSpeed?: number;
+  lookSpeed?: number;
+}): CameraControllerFn {
   const moveSpeed = options?.moveSpeed ?? 10;
   const lookSpeed = options?.lookSpeed ?? 0.003;
 
@@ -170,11 +202,21 @@ export function flyController(
     // Mouse look (right-drag or always if pointer locked)
     if (input.mouseRight || input.mouseLeft) {
       if (input.mouseDeltaX !== 0 || input.mouseDeltaY !== 0) {
-        const yaw = quatFromAxisAngle({ x: 0, y: 1, z: 0 }, -input.mouseDeltaX * lookSpeed);
+        const yaw = quatFromAxisAngle(
+          { x: 0, y: 1, z: 0 },
+          -input.mouseDeltaX * lookSpeed,
+        );
         camera.orientation = quatMultiply(yaw, camera.orientation);
         // Pitch around local X
-        const localRight = quatRotateVec3(camera.orientation, { x: 1, y: 0, z: 0 });
-        const pitch = quatFromAxisAngle(localRight, -input.mouseDeltaY * lookSpeed);
+        const localRight = quatRotateVec3(camera.orientation, {
+          x: 1,
+          y: 0,
+          z: 0,
+        });
+        const pitch = quatFromAxisAngle(
+          localRight,
+          -input.mouseDeltaY * lookSpeed,
+        );
         camera.orientation = quatMultiply(pitch, camera.orientation);
       }
     }
@@ -185,17 +227,17 @@ export function flyController(
     const up = { x: 0, y: 1, z: 0 };
     const spd = moveSpeed * dt;
 
-    if (input.keysDown.has('w') || input.keysDown.has('ArrowUp'))
+    if (input.keysDown.has("w") || input.keysDown.has("ArrowUp"))
       camera.position = vec3Add(camera.position, vec3Scale(forward, spd));
-    if (input.keysDown.has('s') || input.keysDown.has('ArrowDown'))
+    if (input.keysDown.has("s") || input.keysDown.has("ArrowDown"))
       camera.position = vec3Add(camera.position, vec3Scale(forward, -spd));
-    if (input.keysDown.has('a') || input.keysDown.has('ArrowLeft'))
+    if (input.keysDown.has("a") || input.keysDown.has("ArrowLeft"))
       camera.position = vec3Add(camera.position, vec3Scale(right, -spd));
-    if (input.keysDown.has('d') || input.keysDown.has('ArrowRight'))
+    if (input.keysDown.has("d") || input.keysDown.has("ArrowRight"))
       camera.position = vec3Add(camera.position, vec3Scale(right, spd));
-    if (input.keysDown.has(' '))
+    if (input.keysDown.has(" "))
       camera.position = vec3Add(camera.position, vec3Scale(up, spd));
-    if (input.keysDown.has('Shift'))
+    if (input.keysDown.has("Shift"))
       camera.position = vec3Add(camera.position, vec3Scale(up, -spd));
   };
 }

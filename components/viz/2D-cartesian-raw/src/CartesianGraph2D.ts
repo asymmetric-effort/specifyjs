@@ -12,7 +12,7 @@ import {
   useRef,
   useMemo,
 } from "../../../../core/src/hooks/index";
-import { useVizTheme } from '../../theme/src/index';
+import { useVizTheme } from "../../theme/src/index";
 import {
   generateInputs,
   computeSync,
@@ -467,7 +467,11 @@ export function CartesianGraph2D(props: CartesianGraph2DProps) {
       width: "100%",
       viewBox: `0 0 ${width} ${height}`,
       preserveAspectRatio: "xMidYMid meet",
-      style: { userSelect: 'none', touchAction: 'none', fontFamily: theme.fontFamily },
+      style: {
+        userSelect: "none",
+        touchAction: "none",
+        fontFamily: theme.fontFamily,
+      },
       onMouseDown: onMouseDown,
       onMouseMove: onMouseMove,
       onMouseUp: onMouseUp,

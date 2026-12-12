@@ -14,13 +14,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from 'specifyjs';
+import { createElement } from "specifyjs";
+import { useMemo, useCallback } from "specifyjs/hooks";
+import { useVizTheme } from "../../theme/src/index";
 import {
-  useMemo,
-  useCallback,
-} from 'specifyjs/hooks';
-import { useVizTheme } from '../../theme/src/index';
-import { createPatternDefs, getPatternFill } from '../../wrapper/src/colorblind-patterns';
+  createPatternDefs,
+  getPatternFill,
+} from "../../wrapper/src/colorblind-patterns";
 
 // -- Props --------------------------------------------------------------------
 
@@ -54,8 +54,16 @@ export interface ChordDiagramProps {
 // -- Default palette ----------------------------------------------------------
 
 const DEFAULT_PALETTE = [
-  '#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6',
-  '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16',
+  "#3b82f6",
+  "#ef4444",
+  "#22c55e",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#6366f1",
+  "#84cc16",
 ];
 
 // -- Layout types -------------------------------------------------------------
@@ -133,8 +141,8 @@ function bandPath(
     `A ${outerR} ${outerR} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
     `L ${innerEnd.x} ${innerEnd.y}`,
     `A ${innerR} ${innerR} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
-    'Z',
-  ].join(' ');
+    "Z",
+  ].join(" ");
 }
 
 /** SVG path for a ribbon connecting two arcs via quadratic Bezier through center. */
@@ -163,8 +171,8 @@ function ribbonPath(
     `Q ${cx} ${cy} ${t0.x} ${t0.y}`,
     `A ${r} ${r} 0 ${tgtLargeArc} 1 ${t1.x} ${t1.y}`,
     `Q ${cx} ${cy} ${s0.x} ${s0.y}`,
-    'Z',
-  ].join(' ');
+    "Z",
+  ].join(" ");
 }
 
 // -- Layout computation -------------------------------------------------------
@@ -246,17 +254,13 @@ function computeChordLayout(
       const totalVal = valIJ + valJI;
 
       // Source arc span
-      const srcSpanI = totals[i]! > 0
-        ? (valIJ / grandTotal) * totalAngle
-        : 0;
+      const srcSpanI = totals[i]! > 0 ? (valIJ / grandTotal) * totalAngle : 0;
       const srcStartI = offsets[i]!;
       const srcEndI = srcStartI + srcSpanI;
       offsets[i] = srcEndI;
 
       // Target arc span for i->j
-      const tgtSpanJ = totals[j]! > 0
-        ? (valIJ / grandTotal) * totalAngle
-        : 0;
+      const tgtSpanJ = totals[j]! > 0 ? (valIJ / grandTotal) * totalAngle : 0;
       const tgtStartJ = offsets[j]!;
       const tgtEndJ = tgtStartJ + tgtSpanJ;
       offsets[j] = tgtEndJ;
@@ -279,16 +283,12 @@ function computeChordLayout(
       }
 
       // j->i portion
-      const srcSpanJ = totals[j]! > 0
-        ? (valJI / grandTotal) * totalAngle
-        : 0;
+      const srcSpanJ = totals[j]! > 0 ? (valJI / grandTotal) * totalAngle : 0;
       const srcStartJ = offsets[j]!;
       const srcEndJ = srcStartJ + srcSpanJ;
       offsets[j] = srcEndJ;
 
-      const tgtSpanI = totals[i]! > 0
-        ? (valJI / grandTotal) * totalAngle
-        : 0;
+      const tgtSpanI = totals[i]! > 0 ? (valJI / grandTotal) * totalAngle : 0;
       const tgtStartI = offsets[i]!;
       const tgtEndI = tgtStartI + tgtSpanI;
       offsets[i] = tgtEndI;
@@ -333,26 +333,26 @@ export function ChordDiagram(props: ChordDiagramProps) {
   // Handle empty/invalid data
   if (!matrix || matrix.length === 0 || !labels || labels.length === 0) {
     return createElement(
-      'svg',
+      "svg",
       {
-        width: '100%',
+        width: "100%",
         viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-label': title ?? 'Empty chord diagram',
+        preserveAspectRatio: "xMidYMid meet",
+        xmlns: "http://www.w3.org/2000/svg",
+        role: "img",
+        "aria-label": title ?? "Empty chord diagram",
       },
       createElement(
-        'text',
+        "text",
         {
           x: String(width / 2),
           y: String(height / 2),
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.label,
-          'font-family': theme.fontFamily,
-          fill: '#6b7280',
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.label,
+          "font-family": theme.fontFamily,
+          fill: "#6b7280",
         },
-        'No data',
+        "No data",
       ),
     );
   }
@@ -360,7 +360,8 @@ export function ChordDiagram(props: ChordDiagramProps) {
   const cx = width / 2;
   const cy = height / 2;
   const outerRadius = Math.min(width, height) / 2 - 40;
-  const innerRadius = outerRadius * Math.max(0.5, Math.min(0.99, innerRadiusRatio));
+  const innerRadius =
+    outerRadius * Math.max(0.5, Math.min(0.99, innerRadiusRatio));
   const labelRadius = outerRadius + 16;
 
   const layout = useMemo(
@@ -369,7 +370,7 @@ export function ChordDiagram(props: ChordDiagramProps) {
   );
 
   // Crisp theme: 3D rounded surface shading on arc bands
-  const isCrisp = theme.lineCap === 'butt';
+  const isCrisp = theme.lineCap === "butt";
 
   // Build gradient defs for 3D arc surfaces
   const buildArcDefs = useCallback(() => {
@@ -377,31 +378,46 @@ export function ChordDiagram(props: ChordDiagramProps) {
     const defs: ReturnType<typeof createElement>[] = [];
     const uniqueColors = new Set(layout.groups.map((g) => g.color));
     for (const color of uniqueColors) {
-      const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
+      const safeId = color.replace(/[^a-zA-Z0-9]/g, "");
       // Radial gradient: center is diagram center, outer edge lighter, inner darker
       // This creates a rounded tube/torus appearance on the arc bands
       defs.push(
         createElement(
-          'radialGradient',
+          "radialGradient",
           {
             key: `arc3d-${safeId}`,
             id: `arc3d-${safeId}`,
-            cx: '50%',
-            cy: '50%',
-            r: '50%',
-            gradientUnits: 'userSpaceOnUse',
+            cx: "50%",
+            cy: "50%",
+            r: "50%",
+            gradientUnits: "userSpaceOnUse",
             cx: String(cx),
             cy: String(cy),
             r: String(outerRadius),
           },
-          createElement('stop', { key: 's0', offset: '70%', 'stop-color': color, 'stop-opacity': '1' }),
-          createElement('stop', { key: 's1', offset: '88%', 'stop-color': '#ffffff', 'stop-opacity': '0.3' }),
-          createElement('stop', { key: 's2', offset: '100%', 'stop-color': '#ffffff', 'stop-opacity': '0.15' }),
+          createElement("stop", {
+            key: "s0",
+            offset: "70%",
+            "stop-color": color,
+            "stop-opacity": "1",
+          }),
+          createElement("stop", {
+            key: "s1",
+            offset: "88%",
+            "stop-color": "#ffffff",
+            "stop-opacity": "0.3",
+          }),
+          createElement("stop", {
+            key: "s2",
+            offset: "100%",
+            "stop-color": "#ffffff",
+            "stop-opacity": "0.15",
+          }),
         ),
       );
     }
     if (defs.length === 0) return [];
-    return [createElement('defs', { key: 'arc3d-defs' }, ...defs)];
+    return [createElement("defs", { key: "arc3d-defs" }, ...defs)];
   }, [isCrisp, layout.groups, cx, cy, outerRadius]);
 
   // ---- Build group arcs -----------------------------------------------------
@@ -415,30 +431,40 @@ export function ChordDiagram(props: ChordDiagramProps) {
       if (arcSweep < 0.001) continue;
 
       // Outer band (thick arc)
-      const d = bandPath(cx, cy, outerRadius, innerRadius, group.startAngle, group.endAngle);
-      const safeColorId = group.color.replace(/[^a-zA-Z0-9]/g, '');
+      const d = bandPath(
+        cx,
+        cy,
+        outerRadius,
+        innerRadius,
+        group.startAngle,
+        group.endAngle,
+      );
+      const safeColorId = group.color.replace(/[^a-zA-Z0-9]/g, "");
       const arcFill = isCrisp ? `url(#arc3d-${safeColorId})` : group.color;
 
       elements.push(
-        createElement('path', {
+        createElement("path", {
           key: `arc-${i}`,
           d,
           fill: arcFill,
-          stroke: theme.segments.strokeWidth > 0 ? '#fff' : 'none',
-          'stroke-width': theme.segments.strokeWidth > 0 ? String(theme.segments.strokeWidth) : undefined,
-          role: 'img',
-          'aria-label': `${group.label}: ${group.value}`,
+          stroke: theme.segments.strokeWidth > 0 ? "#fff" : "none",
+          "stroke-width":
+            theme.segments.strokeWidth > 0
+              ? String(theme.segments.strokeWidth)
+              : undefined,
+          role: "img",
+          "aria-label": `${group.label}: ${group.value}`,
         }),
       );
 
       // Colorblind pattern overlay (opt-in)
       if (colorblindPatterns) {
         elements.push(
-          createElement('path', {
+          createElement("path", {
             key: `arc-pattern-${i}`,
             d,
             fill: getPatternFill(i),
-            'pointer-events': 'none',
+            "pointer-events": "none",
           }),
         );
       }
@@ -450,9 +476,10 @@ export function ChordDiagram(props: ChordDiagramProps) {
 
         // Determine text anchor based on position
         const adjustedAngle = midAngle - Math.PI / 2;
-        const normalizedAngle = ((adjustedAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const normalizedAngle =
+          ((adjustedAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const isRightSide = normalizedAngle < Math.PI;
-        const textAnchor = isRightSide ? 'start' : 'end';
+        const textAnchor = isRightSide ? "start" : "end";
 
         // Rotation for readability
         let rotation = (midAngle * 180) / Math.PI - 90;
@@ -466,18 +493,18 @@ export function ChordDiagram(props: ChordDiagramProps) {
 
         elements.push(
           createElement(
-            'text',
+            "text",
             {
               key: `label-${i}`,
               x: String(labelPos.x),
               y: String(labelPos.y),
-              'text-anchor': textAnchor,
-              'font-size': theme.fontSize.label,
-              'font-family': theme.fontFamily,
-              fill: '#374151',
+              "text-anchor": textAnchor,
+              "font-size": theme.fontSize.label,
+              "font-family": theme.fontFamily,
+              fill: "#374151",
               transform: `rotate(${rotation}, ${labelPos.x}, ${labelPos.y})`,
-              'dominant-baseline': 'central',
-              'pointer-events': 'none',
+              "dominant-baseline": "central",
+              "pointer-events": "none",
             },
             labelText,
           ),
@@ -486,7 +513,16 @@ export function ChordDiagram(props: ChordDiagramProps) {
     }
 
     return elements;
-  }, [layout, cx, cy, outerRadius, innerRadius, labelRadius, showLabels, showValues]);
+  }, [
+    layout,
+    cx,
+    cy,
+    outerRadius,
+    innerRadius,
+    labelRadius,
+    showLabels,
+    showValues,
+  ]);
 
   // ---- Build ribbons --------------------------------------------------------
 
@@ -497,20 +533,24 @@ export function ChordDiagram(props: ChordDiagramProps) {
       const chord = layout.chords[i]!;
 
       const d = ribbonPath(
-        cx, cy, innerRadius,
-        chord.sourceStartAngle, chord.sourceEndAngle,
-        chord.targetStartAngle, chord.targetEndAngle,
+        cx,
+        cy,
+        innerRadius,
+        chord.sourceStartAngle,
+        chord.sourceEndAngle,
+        chord.targetStartAngle,
+        chord.targetEndAngle,
       );
 
       elements.push(
-        createElement('path', {
+        createElement("path", {
           key: `ribbon-${i}`,
           d,
           fill: chord.color,
-          'fill-opacity': String(ribbonOpacity),
+          "fill-opacity": String(ribbonOpacity),
           stroke: chord.color,
-          'stroke-width': '0.5',
-          'stroke-opacity': '0.3',
+          "stroke-width": "0.5",
+          "stroke-opacity": "0.3",
         }),
       );
     }
@@ -524,16 +564,16 @@ export function ChordDiagram(props: ChordDiagramProps) {
     if (!title) return [];
     return [
       createElement(
-        'text',
+        "text",
         {
-          key: 'title',
+          key: "title",
           x: String(width / 2),
-          y: '24',
-          'text-anchor': 'middle',
-          'font-size': theme.fontSize.title,
-          'font-weight': 'bold',
-          'font-family': theme.fontFamily,
-          fill: '#111827',
+          y: "24",
+          "text-anchor": "middle",
+          "font-size": theme.fontSize.title,
+          "font-weight": "bold",
+          "font-family": theme.fontFamily,
+          fill: "#111827",
         },
         title,
       ),
@@ -548,18 +588,20 @@ export function ChordDiagram(props: ChordDiagramProps) {
   const titleEl = buildTitle();
 
   return createElement(
-    'svg',
+    "svg",
     {
-      width: '100%',
+      width: "100%",
       viewBox: `0 0 ${width} ${height}`,
-      preserveAspectRatio: 'xMidYMid meet',
-      xmlns: 'http://www.w3.org/2000/svg',
-      role: 'img',
-      'aria-label': title ?? 'Chord diagram',
+      preserveAspectRatio: "xMidYMid meet",
+      xmlns: "http://www.w3.org/2000/svg",
+      role: "img",
+      "aria-label": title ?? "Chord diagram",
       style: { fontFamily: theme.fontFamily },
     },
     ...arcDefs,
-    ...(colorblindPatterns ? [createPatternDefs() as ReturnType<typeof createElement>] : []),
+    ...(colorblindPatterns
+      ? [createPatternDefs() as ReturnType<typeof createElement>]
+      : []),
     ...titleEl,
     ...ribbonElements,
     ...arcElements,

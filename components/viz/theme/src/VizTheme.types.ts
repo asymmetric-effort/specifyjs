@@ -33,7 +33,7 @@ export interface VizTheme {
     series: number;
   };
   /** SVG stroke-linecap: 'round' for casual, 'butt' for crisp */
-  lineCap: 'round' | 'butt';
+  lineCap: "round" | "butt";
   /** Spacing around and within chart areas */
   spacing: {
     /** Chart padding (space between container edge and plot area) */

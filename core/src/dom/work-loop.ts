@@ -49,6 +49,7 @@ import {
 } from '../core/scheduler-host-config';
 import { registerComponentInstance, getComponentName } from '../shared/component-registry';
 import { checkAriaCompliance } from '../shared/aria-warnings';
+import { warn } from '../shared/warnings';
 import {
   beginRenderCycle,
   trackRender,
@@ -1456,7 +1457,13 @@ export function updateDOMProperties(
         }
       }
     } else if (key === 'style') {
-      if (typeof value === 'object' && value !== null) {
+      if (typeof value === 'string') {
+        warn(
+          'The `style` prop expects an object, but a string was given. ' +
+            'SpecifyJS will apply it via cssText, but object styles are preferred for type safety.',
+        );
+        dom.style.cssText = value;
+      } else if (typeof value === 'object' && value !== null) {
         const style = value as Record<string, string>;
         for (const prop in style) {
           (dom.style as unknown as Record<string, string>)[prop] = style[prop] ?? '';

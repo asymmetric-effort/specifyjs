@@ -1,0 +1,102 @@
+// (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
+// SPDX-License-Identifier: MIT
+
+/**
+ * Integration tests for issue #195:
+ * Style keys removed from a style object must be cleared on update.
+ */
+
+import { describe, it, expect } from '@asymmetric-effort/nogginlessdom';
+import { createElement } from '../../src/index';
+import { createRoot } from '../../src/dom/create-root';
+
+let container: HTMLDivElement;
+
+function setup(): HTMLDivElement {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  return container;
+}
+
+function teardown(): void {
+  document.body.removeChild(container);
+}
+
+describe('Style key removal on update (#195)', () => {
+  it('clears style properties removed in next render', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    // First render: color + fontSize
+    root.render(createElement('div', { id: 'p', style: { color: 'red', fontSize: '20px' } }));
+    const div = c.querySelector('#p') as HTMLElement;
+    expect(div.style.color).toBe('red');
+    expect(div.style.fontSize).toBe('20px');
+
+    // Second render: only left — color and fontSize should be cleared
+    root.render(createElement('div', { id: 'p', style: { left: '5px' } }));
+    expect(div.style.left).toBe('5px');
+    expect(div.style.color).toBe('');
+    expect(div.style.fontSize).toBe('');
+
+    teardown();
+  });
+
+  it('keeps properties that remain in both old and new style', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'p', style: { color: 'red', margin: '10px' } }));
+    const div = c.querySelector('#p') as HTMLElement;
+    expect(div.style.color).toBe('red');
+
+    root.render(createElement('div', { id: 'p', style: { color: 'blue', padding: '5px' } }));
+    expect(div.style.color).toBe('blue');
+    expect(div.style.padding).toBe('5px');
+    expect(div.style.margin).toBe('');
+
+    teardown();
+  });
+
+  it('clears all styles when style prop is removed entirely', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'p', style: { color: 'red' } }));
+    const div = c.querySelector('#p') as HTMLElement;
+    expect(div.style.color).toBe('red');
+
+    // Remove style prop entirely
+    root.render(createElement('div', { id: 'p' }));
+    expect(div.getAttribute('style')).toBeFalsy();
+
+    teardown();
+  });
+
+  it('clears all styles when style changes from object to null', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'p', style: { fontWeight: 'bold' } }));
+    const div = c.querySelector('#p') as HTMLElement;
+    expect(div.style.fontWeight).toBe('bold');
+
+    root.render(createElement('div', { id: 'p', style: null }));
+    expect(div.style.fontWeight).toBe('');
+
+    teardown();
+  });
+
+  it('handles update from no style to style', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'p' }));
+    const div = c.querySelector('#p') as HTMLElement;
+
+    root.render(createElement('div', { id: 'p', style: { color: 'green' } }));
+    expect(div.style.color).toBe('green');
+
+    teardown();
+  });
+});

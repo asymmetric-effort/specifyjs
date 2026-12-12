@@ -1464,10 +1464,23 @@ export function updateDOMProperties(
         );
         dom.style.cssText = value;
       } else if (typeof value === 'object' && value !== null) {
-        const style = value as Record<string, string>;
-        for (const prop in style) {
-          (dom.style as unknown as Record<string, string>)[prop] = style[prop] ?? '';
+        const newStyle = value as Record<string, string>;
+        // Clear stale style properties from previous render (#195)
+        const prevStyle = prevProps[key];
+        if (typeof prevStyle === 'object' && prevStyle !== null) {
+          for (const prop in prevStyle as Record<string, string>) {
+            if (!(prop in newStyle)) {
+              (dom.style as unknown as Record<string, string>)[prop] = '';
+            }
+          }
         }
+        // Apply new style properties
+        for (const prop in newStyle) {
+          (dom.style as unknown as Record<string, string>)[prop] = newStyle[prop] ?? '';
+        }
+      } else {
+        // style changed from object/string to null/undefined — clear all
+        dom.removeAttribute('style');
       }
     } else if (key === 'className') {
       dom.setAttribute('class', String(value));

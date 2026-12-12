@@ -10,6 +10,7 @@ import { createElement } from 'specifyjs';
 import { useState, useCallback, useMemo, useRef, useEffect, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface ColorPickerProps {
   /** Current color value as hex string (e.g. '#ff0000') */
@@ -115,7 +116,7 @@ export function ColorPicker(props: ColorPickerProps) {
     width: '36px',
     height: '36px',
     borderRadius: '6px',
-    border: '2px solid #d1d5db',
+    border: `2px solid ${cssVar('border')}`,
     backgroundColor: value,
     cursor: disabled ? 'not-allowed' : 'pointer',
     flexShrink: '0',
@@ -142,8 +143,8 @@ export function ColorPicker(props: ColorPickerProps) {
     top: '100%',
     left: '0',
     marginTop: '4px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    backgroundColor: cssVar('surface'),
+    border: `1px solid ${cssVar('border')}`,
     borderRadius: '8px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
     zIndex: '1000',
@@ -166,7 +167,7 @@ export function ColorPicker(props: ColorPickerProps) {
       borderRadius: '3px',
       backgroundColor: color,
       cursor: disabled ? 'not-allowed' : 'pointer',
-      border: isSelected ? '2px solid #1f2937' : '1px solid #e5e7eb',
+      border: isSelected ? `2px solid ${cssVar('text')}` : `1px solid ${cssVar('border')}`,
       boxSizing: 'border-box',
     };
 
@@ -202,7 +203,7 @@ export function ColorPicker(props: ColorPickerProps) {
               height: '24px',
               borderRadius: '4px',
               backgroundColor: value,
-              border: '1px solid #d1d5db',
+              border: `1px solid ${cssVar('border')}`,
               flexShrink: '0',
             },
           },
@@ -216,12 +217,12 @@ export function ColorPicker(props: ColorPickerProps) {
           style: {
             flex: '1',
             padding: '4px 8px',
-            border: '1px solid #d1d5db',
+            border: `1px solid ${cssVar('border')}`,
             borderRadius: '4px',
             fontSize: '13px',
             fontFamily: 'monospace',
             outline: 'none',
-            color: '#1f2937',
+            color: cssVar('text'),
           },
           placeholder: '#000000',
           'aria-label': 'Hex color value',
@@ -265,7 +266,7 @@ export function ColorPicker(props: ColorPickerProps) {
         },
         createElement('div', { id: inputId, style: swatchTriggerStyle }),
         showInput
-          ? createElement('span', { style: { fontSize: '14px', fontFamily: 'monospace', color: '#1f2937' } }, value)
+          ? createElement('span', { style: { fontSize: '14px', fontFamily: 'monospace', color: cssVar('text') } }, value)
           : null,
       ),
       dropdown,

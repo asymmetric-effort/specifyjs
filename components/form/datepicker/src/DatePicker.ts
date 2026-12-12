@@ -11,6 +11,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface DatePickerProps {
   /** Current value (Date object or 'YYYY-MM-DD' string) */
@@ -163,8 +164,8 @@ export function DatePicker(props: DatePickerProps) {
     top: '100%',
     left: '0',
     marginTop: '4px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    backgroundColor: cssVar('surface'),
+    border: `1px solid ${cssVar('border')}`,
     borderRadius: '8px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
     zIndex: '1000',
@@ -185,7 +186,7 @@ export function DatePicker(props: DatePickerProps) {
     cursor: 'pointer',
     fontSize: '16px',
     padding: '4px 8px',
-    color: '#374151',
+    color: cssVar('text'),
     borderRadius: '4px',
   };
 
@@ -195,7 +196,7 @@ export function DatePicker(props: DatePickerProps) {
     textAlign: 'center',
     fontSize: '11px',
     fontWeight: '600',
-    color: '#6b7280',
+    color: cssVar('textMuted'),
     marginBottom: '4px',
   };
 
@@ -221,9 +222,9 @@ export function DatePicker(props: DatePickerProps) {
         borderRadius: '4px',
         fontSize: '13px',
         fontWeight: isToday ? '700' : '400',
-        backgroundColor: isSelected ? '#3b82f6' : 'transparent',
-        color: isSelected ? '#ffffff' : isOutOfRange ? '#d1d5db' : isToday ? '#3b82f6' : '#1f2937',
-        border: isToday && !isSelected ? '1px solid #3b82f6' : '1px solid transparent',
+        backgroundColor: isSelected ? cssVar('primary') : 'transparent',
+        color: isSelected ? cssVar('surface') : isOutOfRange ? cssVar('border') : isToday ? cssVar('primary') : cssVar('text'),
+        border: isToday && !isSelected ? `1px solid ${cssVar('primary')}` : '1px solid transparent',
         lineHeight: '1.8',
       };
 
@@ -266,7 +267,7 @@ export function DatePicker(props: DatePickerProps) {
           createElement('button', { type: 'button', style: navBtnStyle, onClick: prevMonth }, '\u25C0'),
           createElement(
             'span',
-            { style: { fontWeight: '600', fontSize: '14px', color: '#1f2937' } },
+            { style: { fontWeight: '600', fontSize: '14px', color: cssVar('text') } },
             `${MONTH_NAMES[viewMonth]} ${viewYear}`,
           ),
           createElement('button', { type: 'button', style: navBtnStyle, onClick: nextMonth }, '\u25B6'),
@@ -307,10 +308,10 @@ export function DatePicker(props: DatePickerProps) {
         },
         createElement(
           'span',
-          { style: { color: displayText ? '#1f2937' : '#9ca3af' } },
+          { style: { color: displayText ? cssVar('text') : cssVar('textMuted') } },
           displayText || placeholder,
         ),
-        createElement('span', { style: { color: '#6b7280', fontSize: '14px' } }, '\u{1F4C5}'),
+        createElement('span', { style: { color: cssVar('textMuted'), fontSize: '14px' } }, '\u{1F4C5}'),
       ),
       calendar,
     ),

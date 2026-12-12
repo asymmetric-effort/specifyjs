@@ -12,6 +12,7 @@ import { createElement } from 'specifyjs';
 import { useState, useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface NumberSpinnerProps {
   /** Current numeric value */
@@ -113,7 +114,7 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     alignItems: 'stretch',
     borderRadius: '6px',
     overflow: 'hidden',
-    border: `1px solid ${error ? '#ef4444' : focused ? '#3b82f6' : 'var(--color-border, #d1d5db)'}`,
+    border: `1px solid ${error ? cssVar('danger') : focused ? cssVar('primary') : cssVar('border')}`,
     transition: 'border-color 0.15s',
     opacity: disabled ? '0.6' : '1',
     ...(focused && !error ? { boxShadow: '0 0 0 3px #3b82f622' } : {}),
@@ -128,7 +129,7 @@ export function NumberSpinner(props: NumberSpinnerProps) {
       backgroundColor: 'var(--color-bg-subtle, #f9fafb)',
       border: 'none',
       cursor: disabled || !isEnabled ? 'not-allowed' : 'pointer',
-      color: disabled || !isEnabled ? '#d1d5db' : 'var(--color-text, #374151)',
+      color: disabled || !isEnabled ? cssVar('border') : cssVar('text'),
       fontSize: 'inherit',
       fontWeight: '600',
       userSelect: 'none',

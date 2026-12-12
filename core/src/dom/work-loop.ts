@@ -1249,10 +1249,21 @@ function isHostParent(fiber: Fiber): boolean {
 // ---------------------------------------------------------------------------
 
 function commitEffects(rootFiber: Fiber): void {
-  // Iterative DFS — process effects for the entire tree
+  // Pass 1: Attach all refs (pre-order DFS).
+  // Refs must be attached before any effects run so that useEffect,
+  // useLayoutEffect, and componentDidMount can read ref.current. (#192)
+  commitRefs(rootFiber);
+
+  // Pass 2: Run effects in post-order (children before parents).
+  // This guarantees a parent's effect can rely on child refs and child
+  // effects having already executed.
+  commitEffectsPostOrder(rootFiber);
+}
+
+/** Attach refs for the entire committed subtree (pre-order DFS). */
+function commitRefs(rootFiber: Fiber): void {
   let node: Fiber | null = rootFiber;
   while (node !== null) {
-    // Attach refs
     if (node.ref && node.stateNode) {
       if (typeof node.ref === 'function') {
         node.ref(node.stateNode);
@@ -1261,6 +1272,38 @@ function commitEffects(rootFiber: Fiber): void {
       }
     }
 
+    // Descend into children
+    if (node.child !== null) {
+      node = node.child;
+      continue;
+    }
+    // Walk back up via siblings
+    while (node !== null) {
+      if (node === rootFiber) {
+        node = null;
+        break;
+      }
+      if (node.sibling !== null) {
+        node = node.sibling;
+        break;
+      }
+      node = node.return;
+    }
+  }
+}
+
+/** Run effects and class lifecycles in post-order (children before parents). */
+function commitEffectsPostOrder(rootFiber: Fiber): void {
+  // Iterative post-order DFS: descend as deep as possible, then process
+  // the current node, then move to sibling or back up.
+  let node: Fiber | null = rootFiber;
+
+  // Descend to the leftmost leaf
+  while (node.child !== null) {
+    node = node.child;
+  }
+
+  while (node !== null) {
     // Process this fiber's effects
     if (
       node.tag === FiberTag.FunctionComponent ||
@@ -1269,7 +1312,6 @@ function commitEffects(rootFiber: Fiber): void {
     ) {
       const effectList = node.dependencies as EffectHook | null;
       if (effectList) {
-        // Dev-time: track effect executions per fiber per commit cycle
         const effName =
           (typeof node.type === 'function' ? getComponentName(node.type) || node.type.name : '') ||
           'Anonymous';
@@ -1290,21 +1332,18 @@ function commitEffects(rootFiber: Fiber): void {
       }
     }
 
-    // Descend into children
-    if (node.child !== null) {
-      node = node.child;
-      continue;
+    // Post-order traversal: done with this node, move to sibling or parent
+    if (node === rootFiber) {
+      break;
     }
-    // Walk back up via siblings
-    while (node !== null) {
-      if (node === rootFiber) {
-        node = null;
-        break;
+    if (node.sibling !== null) {
+      // Move to sibling, then descend to its leftmost leaf
+      node = node.sibling;
+      while (node.child !== null) {
+        node = node.child;
       }
-      if (node.sibling !== null) {
-        node = node.sibling;
-        break;
-      }
+    } else {
+      // No sibling — go up to parent (which hasn't been processed yet)
       node = node.return;
     }
   }

@@ -9,6 +9,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useCallback, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 /** Default timezone options for the timezone selector */
 const DEFAULT_TIMEZONES = [
@@ -188,7 +189,7 @@ export function TimePicker(props: TimePickerProps) {
     cursor: disabled ? 'not-allowed' : 'pointer',
     fontSize: '10px',
     padding: '0 4px',
-    color: '#6b7280',
+    color: cssVar('textMuted'),
     lineHeight: '1',
   };
 
@@ -200,20 +201,20 @@ export function TimePicker(props: TimePickerProps) {
     fontSize: '14px',
     fontFamily: 'monospace',
     backgroundColor: 'transparent',
-    color: '#1f2937',
+    color: cssVar('text'),
     padding: '0',
   };
 
   const ampmBtnStyle: Record<string, string> = {
     marginLeft: '4px',
     padding: '4px 8px',
-    border: '1px solid #d1d5db',
+    border: `1px solid ${cssVar('border')}`,
     borderRadius: '4px',
-    backgroundColor: '#f9fafb',
+    backgroundColor: cssVar('surfaceSubtle'),
     cursor: disabled ? 'not-allowed' : 'pointer',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#374151',
+    color: cssVar('text'),
   };
 
   const hourSpinner = createElement(
@@ -235,7 +236,7 @@ export function TimePicker(props: TimePickerProps) {
 
   const separator = createElement(
     'span',
-    { style: { fontSize: '16px', fontWeight: '700', color: '#374151', padding: '0 2px' } },
+    { style: { fontSize: '16px', fontWeight: '700', color: cssVar('text'), padding: '0 2px' } },
     ':',
   );
 
@@ -259,7 +260,7 @@ export function TimePicker(props: TimePickerProps) {
   const secondsSeparator = showSeconds
     ? createElement(
         'span',
-        { style: { fontSize: '16px', fontWeight: '700', color: '#374151', padding: '0 2px' } },
+        { style: { fontSize: '16px', fontWeight: '700', color: cssVar('text'), padding: '0 2px' } },
         ':',
       )
     : null;
@@ -300,13 +301,13 @@ export function TimePicker(props: TimePickerProps) {
   const timezoneSelectStyle: Record<string, string> = {
     marginLeft: '4px',
     padding: '4px 8px',
-    border: '1px solid #d1d5db',
+    border: `1px solid ${cssVar('border')}`,
     borderRadius: '4px',
-    backgroundColor: '#f9fafb',
+    backgroundColor: cssVar('surfaceSubtle'),
     cursor: disabled ? 'not-allowed' : 'pointer',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#374151',
+    color: cssVar('text'),
   };
 
   const timezoneLabelEl = (timezone && !showTimezone)
@@ -317,7 +318,7 @@ export function TimePicker(props: TimePickerProps) {
             marginLeft: '8px',
             fontSize: '12px',
             fontWeight: '600',
-            color: '#6b7280',
+            color: cssVar('textMuted'),
           },
         },
         timezone,

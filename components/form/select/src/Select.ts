@@ -13,6 +13,7 @@ import { createElement } from 'specifyjs';
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper, buildInputStyle } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface SelectOption {
   value: string;
@@ -220,8 +221,8 @@ export function Select(props: SelectProps) {
     left: '0',
     right: '0',
     marginTop: '4px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #d1d5db',
+    backgroundColor: cssVar('surface'),
+    border: `1px solid ${cssVar('border')}`,
     borderRadius: '6px',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
     zIndex: '1000',
@@ -236,8 +237,8 @@ export function Select(props: SelectProps) {
     const optStyle: Record<string, string> = {
       padding: '8px 12px',
       cursor: opt.disabled ? 'not-allowed' : 'pointer',
-      backgroundColor: isFocused ? '#f3f4f6' : isSelected ? '#eff6ff' : 'transparent',
-      color: opt.disabled ? '#9ca3af' : '#1f2937',
+      backgroundColor: isFocused ? cssVar('hover') : isSelected ? cssVar('selection') : 'transparent',
+      color: opt.disabled ? cssVar('textMuted') : cssVar('text'),
       display: 'flex',
       alignItems: 'center',
       gap: '8px',
@@ -256,7 +257,7 @@ export function Select(props: SelectProps) {
         'aria-disabled': opt.disabled ? 'true' : undefined,
       },
       multiple && isSelected
-        ? createElement('span', { style: { color: '#3b82f6', fontWeight: '700' } }, '\u2713')
+        ? createElement('span', { style: { color: cssVar('primary'), fontWeight: '700' } }, '\u2713')
         : null,
       opt.label,
     );
@@ -283,7 +284,7 @@ export function Select(props: SelectProps) {
               padding: '6px 12px',
               fontSize: '11px',
               fontWeight: '600',
-              color: '#6b7280',
+              color: cssVar('textMuted'),
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             },
@@ -300,7 +301,7 @@ export function Select(props: SelectProps) {
       elements.push(
         createElement(
           'div',
-          { style: { padding: '8px 12px', color: '#9ca3af', fontSize: '14px' } },
+          { style: { padding: '8px 12px', color: cssVar('textMuted'), fontSize: '14px' } },
           'No options',
         ),
       );
@@ -316,7 +317,7 @@ export function Select(props: SelectProps) {
               key: '__create-input__',
               style: {
                 padding: '4px 8px',
-                borderTop: elements.length > 0 ? '1px solid #e5e7eb' : 'none',
+                borderTop: elements.length > 0 ? `1px solid ${cssVar('border')}` : 'none',
               },
             },
             createElement('input', {
@@ -350,7 +351,7 @@ export function Select(props: SelectProps) {
                 width: '100%',
                 boxSizing: 'border-box',
                 padding: '6px 8px',
-                border: '1px solid #d1d5db',
+                border: `1px solid ${cssVar('border')}`,
                 borderRadius: '4px',
                 outline: 'none',
                 fontSize: '14px',
@@ -367,9 +368,9 @@ export function Select(props: SelectProps) {
               style: {
                 padding: '8px 12px',
                 cursor: 'pointer',
-                color: '#3b82f6',
+                color: cssVar('primary'),
                 fontSize: '14px',
-                borderTop: elements.length > 0 ? '1px solid #e5e7eb' : 'none',
+                borderTop: elements.length > 0 ? `1px solid ${cssVar('border')}` : 'none',
               },
               onClick: () => {
                 setIsCreating(true);
@@ -395,7 +396,7 @@ export function Select(props: SelectProps) {
         fontSize: '10px',
         transition: 'transform 0.15s',
         transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-        color: '#6b7280',
+        color: cssVar('textMuted'),
       },
     },
     '\u25BC',

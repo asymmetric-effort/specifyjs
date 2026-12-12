@@ -8,6 +8,7 @@
 import { createElement } from 'specifyjs';
 import { useCallback } from 'specifyjs/hooks';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface ToggleProps {
   /** Whether toggle is on */
@@ -88,7 +89,7 @@ export function Toggle(props: ToggleProps) {
     width: `${dim.thumbSize}px`,
     height: `${dim.thumbSize}px`,
     borderRadius: '50%',
-    backgroundColor: '#ffffff',
+    backgroundColor: cssVar('surface'),
     position: 'absolute',
     top: `${dim.offset}px`,
     left: `${thumbLeft}px`,
@@ -111,7 +112,7 @@ export function Toggle(props: ToggleProps) {
   };
 
   const labelEl = label
-    ? createElement('span', { style: { fontSize: '14px', color: '#374151' } }, label)
+    ? createElement('span', { style: { fontSize: '14px', color: cssVar('text') } }, label)
     : null;
 
   const track = createElement('div', { style: trackStyle }, createElement('div', { style: thumbStyle }));

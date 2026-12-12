@@ -10,6 +10,7 @@
 
 import { createElement } from 'specifyjs';
 import { useMemo } from 'specifyjs/hooks';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface FormFieldWrapperStyle {
   /** Container font family */
@@ -75,14 +76,14 @@ export function FormFieldWrapper(props: FormFieldWrapperProps) {
   };
 
   const labelStyle: Record<string, string> = {
-    color: s.labelColor ?? '#374151',
+    color: s.labelColor ?? cssVar('text'),
     fontWeight: s.labelFontWeight ?? '500',
     fontSize: s.labelFontSize ?? '14px',
   };
 
   const helpStyle: Record<string, string> = {
     fontSize: '12px',
-    color: hasError ? (s.errorColor ?? '#ef4444') : (s.helpColor ?? '#6b7280'),
+    color: hasError ? (s.errorColor ?? cssVar('danger')) : (s.helpColor ?? cssVar('textMuted')),
     marginTop: '2px',
   };
 
@@ -141,24 +142,24 @@ export function buildInputStyle(
   state: { focused: boolean; error: boolean },
 ): Record<string, string> {
   const borderColor = state.error
-    ? (s.errorBorderColor ?? '#ef4444')
+    ? (s.errorBorderColor ?? cssVar('borderError'))
     : state.focused
-      ? (s.focusBorderColor ?? '#3b82f6')
+      ? (s.focusBorderColor ?? cssVar('borderFocus'))
       : undefined;
 
   return {
     padding: s.padding ?? '8px 12px',
-    border: borderColor ? `1px solid ${borderColor}` : (s.border ?? '1px solid #d1d5db'),
+    border: borderColor ? `1px solid ${borderColor}` : (s.border ?? `1px solid ${cssVar('border')}`),
     borderRadius: s.borderRadius ?? '6px',
     fontSize: s.fontSize ?? '14px',
     fontFamily: s.fontFamily ?? 'inherit',
-    backgroundColor: s.backgroundColor ?? '#ffffff',
-    color: s.color ?? '#1f2937',
+    backgroundColor: s.backgroundColor ?? cssVar('surface'),
+    color: s.color ?? cssVar('text'),
     outline: 'none',
     transition: s.transition ?? 'border-color 0.15s',
     width: '100%',
     boxSizing: 'border-box',
-    ...(state.focused && borderColor ? { boxShadow: `0 0 0 3px ${borderColor}22` } : {}),
+    ...(state.focused && borderColor ? { boxShadow: `0 0 0 3px ${cssVar('focusRing')}` } : {}),
     ...(s.custom ?? {}),
   };
 }

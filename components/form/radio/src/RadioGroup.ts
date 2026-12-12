@@ -12,6 +12,7 @@ import { createElement } from 'specifyjs';
 import { useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface RadioOption {
   value: string;
@@ -105,7 +106,7 @@ export function RadioGroup(props: RadioGroupProps) {
       height: '18px',
       minWidth: '18px',
       borderRadius: '50%',
-      border: `2px solid ${error ? '#ef4444' : isSelected ? '#3b82f6' : '#d1d5db'}`,
+      border: `2px solid ${error ? cssVar('danger') : isSelected ? cssVar('primary') : cssVar('border')}`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -122,14 +123,14 @@ export function RadioGroup(props: RadioGroupProps) {
       width: '8px',
       height: '8px',
       borderRadius: '50%',
-      backgroundColor: '#3b82f6',
+      backgroundColor: cssVar('primary'),
       transition: 'transform 0.15s',
       transform: isSelected ? 'scale(1)' : 'scale(0)',
     };
 
     // Crisp: inner dot rendered as a half-sphere with radial gradient
     if (isCrisp && isSelected) {
-      innerDotStyle.background = 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.8) 0%, #3b82f6 45%, #1e40af 100%)';
+      innerDotStyle.background = `radial-gradient(circle at 35% 35%, rgba(255,255,255,0.8) 0%, ${cssVar('primary')} 45%, #1e40af 100%)`;
       innerDotStyle.boxShadow = '0 1px 2px rgba(0,0,0,0.3)';
     }
 
@@ -161,7 +162,7 @@ export function RadioGroup(props: RadioGroupProps) {
         tabIndex: -1,
       }),
       createElement('div', { style: outerCircleStyle }, createElement('div', { style: innerDotStyle })),
-      createElement('span', { style: { fontSize: '14px', color: '#374151' } }, opt.label),
+      createElement('span', { style: { fontSize: '14px', color: cssVar('text') } }, opt.label),
     );
   });
 

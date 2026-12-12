@@ -11,6 +11,7 @@ import { createElement } from 'specifyjs';
 import { useState, useRef, useEffect, useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface CheckboxProps {
   /** Whether checkbox is checked */
@@ -82,8 +83,8 @@ export function Checkbox(props: CheckboxProps) {
   const dim = SIZE_MAP[size];
   const boxSize = `${dim.box}px`;
 
-  const borderColor = error ? '#ef4444' : checked || indeterminate ? '#3b82f6' : '#d1d5db';
-  const bgColor = checked || indeterminate ? '#3b82f6' : '#ffffff';
+  const borderColor = error ? cssVar('danger') : checked || indeterminate ? cssVar('primary') : cssVar('border');
+  const bgColor = checked || indeterminate ? cssVar('primary') : cssVar('surface');
 
   const boxStyle: Record<string, string> = {
     width: boxSize,
@@ -112,7 +113,7 @@ export function Checkbox(props: CheckboxProps) {
   }
 
   const iconStyle: Record<string, string> = {
-    color: '#ffffff',
+    color: cssVar('surface'),
     fontSize: `${dim.icon}px`,
     lineHeight: '1',
     fontWeight: '700',
@@ -158,7 +159,7 @@ export function Checkbox(props: CheckboxProps) {
   }, icon);
 
   const labelEl = label
-    ? createElement('span', { style: { fontSize: dim.fontSize, color: '#374151' } }, label)
+    ? createElement('span', { style: { fontSize: dim.fontSize, color: cssVar('text') } }, label)
     : null;
 
   return createElement(FormFieldWrapper, {

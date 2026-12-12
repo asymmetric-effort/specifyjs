@@ -10,6 +10,7 @@
 import { createElement } from 'specifyjs';
 import { useMemo } from 'specifyjs/hooks';
 import { useVizTheme } from '../../../viz/theme/src/index';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface ButtonProps {
   /** Button label / children */
@@ -42,12 +43,12 @@ const SIZE_MAP: Record<string, { padding: string; fontSize: string; borderRadius
   lg: { padding: '8px 20px', fontSize: '15px', borderRadius: '6px' },
 };
 
-const VARIANT_COLORS: Record<string, { bg: string; color: string; border: string; hoverBg?: string }> = {
-  primary: { bg: '#3b82f6', color: 'white', border: '#3b82f6' },
-  secondary: { bg: '#f8fafc', color: '#0f172a', border: '#d1d5db' },
-  outline: { bg: 'transparent', color: '#0f172a', border: '#d1d5db' },
-  ghost: { bg: 'transparent', color: '#0f172a', border: 'transparent' },
-  danger: { bg: '#ef4444', color: 'white', border: '#ef4444' },
+const VARIANT_COLORS: Record<string, { bg: string; color: string; border: string }> = {
+  primary: { bg: cssVar('primary'), color: cssVar('textOnPrimary'), border: cssVar('primary') },
+  secondary: { bg: cssVar('surfaceSubtle'), color: cssVar('text'), border: cssVar('border') },
+  outline: { bg: 'transparent', color: cssVar('text'), border: cssVar('border') },
+  ghost: { bg: 'transparent', color: cssVar('text'), border: 'transparent' },
+  danger: { bg: cssVar('danger'), color: cssVar('dangerText'), border: cssVar('danger') },
 };
 
 export function Button(props: ButtonProps) {

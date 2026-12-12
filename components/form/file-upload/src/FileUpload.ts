@@ -11,6 +11,7 @@
 import { createElement } from 'specifyjs';
 import { useState, useRef, useCallback, useId } from 'specifyjs/hooks';
 import { FormFieldWrapper } from '../../wrapper/src/FormFieldWrapper';
+import { cssVar } from '../../../theme/src/ColorTokens';
 
 export interface FileUploadProps {
   /** Change handler, receives array of selected files */
@@ -136,31 +137,31 @@ export function FileUpload(props: FileUploadProps) {
   }, [disabled]);
 
   const dropZoneStyle: Record<string, string> = {
-    border: `2px dashed ${isDragOver ? '#3b82f6' : error ? '#ef4444' : '#d1d5db'}`,
+    border: `2px dashed ${isDragOver ? cssVar('primary') : error ? cssVar('danger') : cssVar('border')}`,
     borderRadius: '8px',
     padding: '24px',
     textAlign: 'center',
     cursor: disabled ? 'not-allowed' : 'pointer',
-    backgroundColor: isDragOver ? '#eff6ff' : '#fafafa',
+    backgroundColor: isDragOver ? cssVar('selection') : '#fafafa',
     transition: 'all 0.15s',
     opacity: disabled ? '0.6' : '1',
   };
 
   const iconStyle: Record<string, string> = {
     fontSize: '28px',
-    color: '#9ca3af',
+    color: cssVar('textMuted'),
     marginBottom: '8px',
   };
 
   const primaryTextStyle: Record<string, string> = {
     fontSize: '14px',
-    color: '#374151',
+    color: cssVar('text'),
     marginBottom: '4px',
   };
 
   const secondaryTextStyle: Record<string, string> = {
     fontSize: '12px',
-    color: '#9ca3af',
+    color: cssVar('textMuted'),
   };
 
   const hiddenInput = createElement('input', {
@@ -196,7 +197,7 @@ export function FileUpload(props: FileUploadProps) {
     },
     createElement('div', { style: iconStyle }, '\u2191'),
     createElement('div', { style: primaryTextStyle },
-      createElement('span', { style: { color: '#3b82f6', fontWeight: '500' } }, 'Click to upload'),
+      createElement('span', { style: { color: cssVar('primary'), fontWeight: '500' } }, 'Click to upload'),
       ' or drag and drop',
     ),
     accept
@@ -218,9 +219,9 @@ export function FileUpload(props: FileUploadProps) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '8px 12px',
-            backgroundColor: '#f9fafb',
+            backgroundColor: cssVar('surfaceSubtle'),
             borderRadius: '6px',
-            border: '1px solid #e5e7eb',
+            border: `1px solid ${cssVar('border')}`,
             fontSize: '13px',
           };
 
@@ -228,7 +229,7 @@ export function FileUpload(props: FileUploadProps) {
             background: 'none',
             border: 'none',
             cursor: 'pointer',
-            color: '#ef4444',
+            color: cssVar('danger'),
             fontSize: '14px',
             padding: '2px 6px',
             borderRadius: '4px',
@@ -240,8 +241,8 @@ export function FileUpload(props: FileUploadProps) {
             createElement(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' } },
-              createElement('span', { style: { color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, file.name),
-              createElement('span', { style: { color: '#9ca3af', fontSize: '11px', flexShrink: '0' } }, formatFileSize(file.size)),
+              createElement('span', { style: { color: cssVar('text'), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, file.name),
+              createElement('span', { style: { color: cssVar('textMuted'), fontSize: '11px', flexShrink: '0' } }, formatFileSize(file.size)),
             ),
             createElement(
               'button',

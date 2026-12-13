@@ -13,6 +13,7 @@
 - async-computation: https://specifyjs.asymmetric-effort.com/#/docs/guides/async-computation
 - browser-support: https://specifyjs.asymmetric-effort.com/#/docs/guides/browser-support
 - building-spas: https://specifyjs.asymmetric-effort.com/#/docs/guides/building-spas
+- changelog-1.5: https://specifyjs.asymmetric-effort.com/#/docs/guides/changelog-1.5
 - code-splitting: https://specifyjs.asymmetric-effort.com/#/docs/guides/code-splitting
 - concurrent-rendering: https://specifyjs.asymmetric-effort.com/#/docs/guides/concurrent-rendering
 - core-concepts: https://specifyjs.asymmetric-effort.com/#/docs/guides/core-concepts
@@ -22,6 +23,7 @@
 - feature-flags: https://specifyjs.asymmetric-effort.com/#/docs/guides/feature-flags
 - forms-and-validation: https://specifyjs.asymmetric-effort.com/#/docs/guides/forms-and-validation
 - getting-started: https://specifyjs.asymmetric-effort.com/#/docs/guides/getting-started
+- jsx-setup: https://specifyjs.asymmetric-effort.com/#/docs/guides/jsx-setup
 - meta-tags: https://specifyjs.asymmetric-effort.com/#/docs/guides/meta-tags
 - migrating-from-react: https://specifyjs.asymmetric-effort.com/#/docs/guides/migrating-from-react
 - performance: https://specifyjs.asymmetric-effort.com/#/docs/guides/performance
@@ -33,6 +35,7 @@
 - state-management: https://specifyjs.asymmetric-effort.com/#/docs/guides/state-management
 - styling: https://specifyjs.asymmetric-effort.com/#/docs/guides/styling
 - testing: https://specifyjs.asymmetric-effort.com/#/docs/guides/testing
+- theming: https://specifyjs.asymmetric-effort.com/#/docs/guides/theming
 - troubleshooting: https://specifyjs.asymmetric-effort.com/#/docs/guides/troubleshooting
 - typescript: https://specifyjs.asymmetric-effort.com/#/docs/guides/typescript
 - viz-themes: https://specifyjs.asymmetric-effort.com/#/docs/guides/viz-themes

@@ -11,9 +11,7 @@ function SpecifyLogo() {
     {
       src: './logo.png',
       alt: 'SpecifyJS',
-      width: '22',
-      height: '22',
-      style: { flexShrink: '0' },
+      style: { flexShrink: '0', height: '1.4em', width: 'auto' },
     },
   );
 }

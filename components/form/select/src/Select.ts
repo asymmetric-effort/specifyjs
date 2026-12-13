@@ -454,6 +454,7 @@ export function Select(props: SelectProps) {
       role: "combobox",
       "aria-expanded": isOpen ? "true" : "false",
       "aria-haspopup": "listbox",
+      "aria-controls": isOpen ? `${inputId}-listbox` : undefined,
       "aria-label": label,
     },
     createElement(
@@ -527,7 +528,7 @@ export function Select(props: SelectProps) {
   const dropdown = isOpen
     ? createElement(
         "div",
-        { style: dropdownStyle, role: "listbox" },
+        { style: dropdownStyle, role: "listbox", id: `${inputId}-listbox`, "aria-label": label },
         searchInput,
         ...renderOptions(),
       )

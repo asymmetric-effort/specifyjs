@@ -271,4 +271,41 @@ describe('Select', () => {
       expect(trigger.getAttribute('aria-label')).toBe('Color');
     });
   });
+
+  describe('WCAG listbox name and aria-controls (#211)', () => {
+    it('open listbox has id and aria-label', async () => {
+      const el = render(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn(), label: 'Fruit' }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const listbox = el.querySelector('[role="listbox"]') as HTMLElement;
+      expect(listbox).toBeTruthy();
+      expect(listbox.id).toContain('-listbox');
+      expect(listbox.getAttribute('aria-label')).toBe('Fruit');
+    });
+
+    it('combobox has aria-controls pointing to listbox when open', async () => {
+      const el = render(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn(), label: 'Fruit' }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const controls = trigger.getAttribute('aria-controls');
+      expect(controls).toBeTruthy();
+      const listbox = el.querySelector(`#${controls}`);
+      expect(listbox).toBeTruthy();
+      expect(listbox!.getAttribute('role')).toBe('listbox');
+    });
+
+    it('combobox has no aria-controls when closed', () => {
+      const el = render(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.getAttribute('aria-controls')).toBeNull();
+    });
+  });
 });

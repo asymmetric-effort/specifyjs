@@ -149,4 +149,18 @@ describe('TextField', () => {
       expect(input.style.boxShadow).not.toContain('inset');
     });
   });
+
+  describe('defaultValue (#203)', () => {
+    it('renders defaultValue when value is not provided', () => {
+      const el = render(createElement(TextField, { defaultValue: 'initial' }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      expect(input.value).toBe('initial');
+    });
+
+    it('value takes precedence over defaultValue', () => {
+      const el = render(createElement(TextField, { value: 'controlled', defaultValue: 'initial' }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      expect(input.value).toBe('controlled');
+    });
+  });
 });

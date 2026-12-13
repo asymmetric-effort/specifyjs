@@ -261,4 +261,14 @@ describe('Select', () => {
       expect(trigger.style.backgroundImage || '').not.toContain('linear-gradient');
     });
   });
+
+  describe('WCAG accessible name (#203)', () => {
+    it('combobox has aria-label matching the label prop', () => {
+      const el = render(
+        createElement(Select, { options: OPTIONS, value: '', onChange: vi.fn(), label: 'Color' }),
+      );
+      const trigger = el.querySelector('[role="combobox"]') as HTMLElement;
+      expect(trigger.getAttribute('aria-label')).toBe('Color');
+    });
+  });
 });

@@ -454,6 +454,7 @@ export function Select(props: SelectProps) {
       role: "combobox",
       "aria-expanded": isOpen ? "true" : "false",
       "aria-haspopup": "listbox",
+      "aria-label": label,
     },
     createElement(
       "span",

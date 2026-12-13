@@ -96,7 +96,7 @@ export function TextField(props: TextFieldProps) {
     type: props.type ?? "text",
     id: inputId,
     name: props.name,
-    value: props.value,
+    value: props.value !== undefined ? props.value : props.defaultValue,
     placeholder: props.placeholder,
     maxLength: props.maxLength ? String(props.maxLength) : undefined,
     pattern: props.pattern,

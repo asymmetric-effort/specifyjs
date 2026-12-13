@@ -452,8 +452,8 @@ describe('component inline style + CSS cascade integration', () => {
 
     const btn = container.querySelector('.btn') as any;
     expect(btn).not.toBeNull();
-    expect(btn.style.background).toBe('coral');
-    expect(btn.style.padding).toBe('8px 16px');
+    expect(window.getComputedStyle(btn).background).toBe('coral');
+    expect(window.getComputedStyle(btn).padding).toBe('8px 16px');
   });
 
   it('validates data-theme attribute on rendered element', () => {

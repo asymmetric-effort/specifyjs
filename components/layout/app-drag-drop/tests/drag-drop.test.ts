@@ -1,15 +1,17 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, beforeEach, vi } from '@asymmetric-effort/nogginlessdom';
-import { createElement } from 'specifyjs';
-import { createRoot } from 'specifyjs/dom';
 import {
-  DragDropProvider,
-  useDragDrop,
-  useDropZone,
-} from '../src/index';
-import type { DragDropContextValue, DragPayload, DropZone } from '../src/index';
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+} from "@asymmetric-effort/nogginlessdom";
+import { createElement } from "specifyjs";
+import { createRoot } from "specifyjs/dom";
+import { DragDropProvider, useDragDrop, useDropZone } from "../src/index";
+import type { DragDropContextValue, DragPayload, DropZone } from "../src/index";
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -18,7 +20,7 @@ import type { DragDropContextValue, DragPayload, DropZone } from '../src/index';
 let container: HTMLDivElement;
 
 beforeEach(() => {
-  container = document.createElement('div');
+  container = document.createElement("div");
   document.body.appendChild(container);
   return () => {
     document.body.removeChild(container);
@@ -36,14 +38,12 @@ function setup() {
 
   function Inspector() {
     ctx = useDragDrop();
-    return createElement('div', { id: 'inspector' }, String(ctx.isDragging));
+    return createElement("div", { id: "inspector" }, String(ctx.isDragging));
   }
 
   const root = createRoot(container);
   root.render(
-    createElement(DragDropProvider, null,
-      createElement(Inspector, null),
-    ),
+    createElement(DragDropProvider, null, createElement(Inspector, null)),
   );
 
   return { getCtx: () => ctx, flush, root };
@@ -53,96 +53,96 @@ function setup() {
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('DragDropProvider', () => {
-  it('renders children', () => {
+describe("DragDropProvider", () => {
+  it("renders children", () => {
     setup();
-    expect(container.querySelector('#inspector')).not.toBeNull();
+    expect(container.querySelector("#inspector")).not.toBeNull();
   });
 
-  it('provides DragDropContext with required methods and state', () => {
+  it("provides DragDropContext with required methods and state", () => {
     const { getCtx } = setup();
     const ctx = getCtx();
-    expect(typeof ctx.startDrag).toBe('function');
-    expect(typeof ctx.cancelDrag).toBe('function');
-    expect(typeof ctx.registerDropZone).toBe('function');
+    expect(typeof ctx.startDrag).toBe("function");
+    expect(typeof ctx.cancelDrag).toBe("function");
+    expect(typeof ctx.registerDropZone).toBe("function");
     expect(ctx.currentDrag).toBeNull();
     expect(ctx.isDragging).toBe(false);
   });
 });
 
-describe('startDrag', () => {
-  it('sets isDragging to true', async () => {
+describe("startDrag", () => {
+  it("sets isDragging to true", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
     });
     await flush();
     expect(getCtx().isDragging).toBe(true);
   });
 
-  it('sets currentDrag to the payload', async () => {
+  it("sets currentDrag to the payload", async () => {
     const { getCtx, flush } = setup();
     const payload: DragPayload = {
-      type: 'application/file',
-      data: { name: 'readme.txt' },
-      sourceAppId: 'files',
+      type: "application/file",
+      data: { name: "readme.txt" },
+      sourceAppId: "files",
     };
     getCtx().startDrag(payload);
     await flush();
     expect(getCtx().currentDrag).not.toBeNull();
-    expect(getCtx().currentDrag!.type).toBe('application/file');
-    expect(getCtx().currentDrag!.data).toEqual({ name: 'readme.txt' });
-    expect(getCtx().currentDrag!.sourceAppId).toBe('files');
+    expect(getCtx().currentDrag!.type).toBe("application/file");
+    expect(getCtx().currentDrag!.data).toEqual({ name: "readme.txt" });
+    expect(getCtx().currentDrag!.sourceAppId).toBe("files");
   });
 
-  it('renders a drag preview overlay when dragging', async () => {
+  it("renders a drag preview overlay when dragging", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
     });
     await flush();
-    const preview = container.querySelector('.drag-drop-preview');
+    const preview = container.querySelector(".drag-drop-preview");
     expect(preview).not.toBeNull();
   });
 
-  it('shows custom preview text when preview is set', async () => {
+  it("shows custom preview text when preview is set", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
-      preview: 'Custom Preview',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
+      preview: "Custom Preview",
     });
     await flush();
-    const preview = container.querySelector('.drag-drop-preview');
+    const preview = container.querySelector(".drag-drop-preview");
     expect(preview).not.toBeNull();
-    expect(preview!.textContent).toContain('Custom Preview');
+    expect(preview!.textContent).toContain("Custom Preview");
   });
 
-  it('shows type in default preview text', async () => {
+  it("shows type in default preview text", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'application/widget',
+      type: "application/widget",
       data: {},
-      sourceAppId: 'app-a',
+      sourceAppId: "app-a",
     });
     await flush();
-    const preview = container.querySelector('.drag-drop-preview');
-    expect(preview!.textContent).toContain('application/widget');
+    const preview = container.querySelector(".drag-drop-preview");
+    expect(preview!.textContent).toContain("application/widget");
   });
 });
 
-describe('cancelDrag', () => {
-  it('sets isDragging to false', async () => {
+describe("cancelDrag", () => {
+  it("sets isDragging to false", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
     });
     await flush();
     expect(getCtx().isDragging).toBe(true);
@@ -151,12 +151,12 @@ describe('cancelDrag', () => {
     expect(getCtx().isDragging).toBe(false);
   });
 
-  it('sets currentDrag to null', async () => {
+  it("sets currentDrag to null", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
     });
     await flush();
     getCtx().cancelDrag();
@@ -164,21 +164,21 @@ describe('cancelDrag', () => {
     expect(getCtx().currentDrag).toBeNull();
   });
 
-  it('removes drag preview overlay', async () => {
+  it("removes drag preview overlay", async () => {
     const { getCtx, flush } = setup();
     getCtx().startDrag({
-      type: 'text/plain',
-      data: 'hello',
-      sourceAppId: 'app-a',
+      type: "text/plain",
+      data: "hello",
+      sourceAppId: "app-a",
     });
     await flush();
-    expect(container.querySelector('.drag-drop-preview')).not.toBeNull();
+    expect(container.querySelector(".drag-drop-preview")).not.toBeNull();
     getCtx().cancelDrag();
     await flush();
-    expect(container.querySelector('.drag-drop-preview')).toBeNull();
+    expect(container.querySelector(".drag-drop-preview")).toBeNull();
   });
 
-  it('is safe to call when no drag is in progress', async () => {
+  it("is safe to call when no drag is in progress", async () => {
     const { getCtx, flush } = setup();
     expect(() => getCtx().cancelDrag()).not.toThrow();
     await flush();
@@ -186,21 +186,21 @@ describe('cancelDrag', () => {
   });
 });
 
-describe('registerDropZone', () => {
-  it('returns a cleanup function', () => {
+describe("registerDropZone", () => {
+  it("returns a cleanup function", () => {
     const { getCtx } = setup();
-    const cleanup = getCtx().registerDropZone('zone-1', {
-      acceptTypes: ['text/plain'],
+    const cleanup = getCtx().registerDropZone("zone-1", {
+      acceptTypes: ["text/plain"],
       onDrop: () => {},
     });
-    expect(typeof cleanup).toBe('function');
+    expect(typeof cleanup).toBe("function");
   });
 
-  it('cleanup removes the drop zone', () => {
+  it("cleanup removes the drop zone", () => {
     const { getCtx } = setup();
     const onDrop = vi.fn();
-    const cleanup = getCtx().registerDropZone('zone-1', {
-      acceptTypes: ['text/plain'],
+    const cleanup = getCtx().registerDropZone("zone-1", {
+      acceptTypes: ["text/plain"],
       onDrop,
     });
     cleanup();
@@ -208,32 +208,32 @@ describe('registerDropZone', () => {
     expect(onDrop).not.toHaveBeenCalled();
   });
 
-  it('supports registering multiple drop zones', () => {
+  it("supports registering multiple drop zones", () => {
     const { getCtx } = setup();
-    const c1 = getCtx().registerDropZone('zone-1', {
-      acceptTypes: ['text/plain'],
+    const c1 = getCtx().registerDropZone("zone-1", {
+      acceptTypes: ["text/plain"],
       onDrop: () => {},
     });
-    const c2 = getCtx().registerDropZone('zone-2', {
-      acceptTypes: ['application/json'],
+    const c2 = getCtx().registerDropZone("zone-2", {
+      acceptTypes: ["application/json"],
       onDrop: () => {},
     });
-    expect(typeof c1).toBe('function');
-    expect(typeof c2).toBe('function');
+    expect(typeof c1).toBe("function");
+    expect(typeof c2).toBe("function");
     c1();
     c2();
   });
 
-  it('can re-register a zone with the same id', () => {
+  it("can re-register a zone with the same id", () => {
     const { getCtx } = setup();
     const onDrop1 = vi.fn();
     const onDrop2 = vi.fn();
-    const c1 = getCtx().registerDropZone('zone-1', {
-      acceptTypes: ['text/plain'],
+    const c1 = getCtx().registerDropZone("zone-1", {
+      acceptTypes: ["text/plain"],
       onDrop: onDrop1,
     });
-    const c2 = getCtx().registerDropZone('zone-1', {
-      acceptTypes: ['text/plain'],
+    const c2 = getCtx().registerDropZone("zone-1", {
+      acceptTypes: ["text/plain"],
       onDrop: onDrop2,
     });
     // Both cleanups should work without error
@@ -242,133 +242,163 @@ describe('registerDropZone', () => {
   });
 });
 
-describe('useDropZone', () => {
-  it('returns isOver as false initially', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+describe("useDropZone", () => {
+  it("returns isOver as false initially", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
 
     function DropTarget() {
       dropState = useDropZone({
-        acceptTypes: ['text/plain'],
+        acceptTypes: ["text/plain"],
         onDrop: () => {},
-        zoneId: 'target-1',
+        zoneId: "target-1",
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
     expect(dropState!.isOver).toBe(false);
   });
 
-  it('returns canDrop as false when not dragging', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+  it("returns canDrop as false when not dragging", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
 
     function DropTarget() {
       dropState = useDropZone({
-        acceptTypes: ['text/plain'],
+        acceptTypes: ["text/plain"],
         onDrop: () => {},
-        zoneId: 'target-1',
+        zoneId: "target-1",
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
     expect(dropState!.canDrop).toBe(false);
   });
 
-  it('returns canDrop as true when dragging a compatible type', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+  it("returns canDrop as true when dragging a compatible type", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
     let ctx: DragDropContextValue;
 
     function DropTarget() {
       ctx = useDragDrop();
       dropState = useDropZone({
-        acceptTypes: ['text/plain'],
+        acceptTypes: ["text/plain"],
         onDrop: () => {},
-        zoneId: 'target-1',
+        zoneId: "target-1",
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
-    ctx!.startDrag({ type: 'text/plain', data: 'hello', sourceAppId: 'a' });
+    ctx!.startDrag({ type: "text/plain", data: "hello", sourceAppId: "a" });
     await flush();
     expect(dropState!.canDrop).toBe(true);
   });
 
-  it('returns canDrop as false when dragging an incompatible type', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+  it("returns canDrop as false when dragging an incompatible type", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
     let ctx: DragDropContextValue;
 
     function DropTarget() {
       ctx = useDragDrop();
       dropState = useDropZone({
-        acceptTypes: ['text/plain'],
+        acceptTypes: ["text/plain"],
         onDrop: () => {},
-        zoneId: 'target-1',
+        zoneId: "target-1",
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
-    ctx!.startDrag({ type: 'application/json', data: {}, sourceAppId: 'a' });
+    ctx!.startDrag({ type: "application/json", data: {}, sourceAppId: "a" });
     await flush();
     expect(dropState!.canDrop).toBe(false);
   });
 
-  it('generates a stable zoneId when not provided', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+  it("generates a stable zoneId when not provided", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
 
     function DropTarget() {
       dropState = useDropZone({
-        acceptTypes: ['text/plain'],
+        acceptTypes: ["text/plain"],
         onDrop: () => {},
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
     expect(dropState!.zoneId).toBeTruthy();
-    expect(dropState!.zoneId.startsWith('zone-')).toBe(true);
+    expect(dropState!.zoneId.startsWith("zone-")).toBe(true);
   });
 });
 
-describe('drag state transitions', () => {
-  it('transitions: idle -> dragging -> idle (cancel)', async () => {
+describe("drag state transitions", () => {
+  it("transitions: idle -> dragging -> idle (cancel)", async () => {
     const { getCtx, flush } = setup();
     expect(getCtx().isDragging).toBe(false);
     expect(getCtx().currentDrag).toBeNull();
 
-    getCtx().startDrag({ type: 'a', data: 1, sourceAppId: 'x' });
+    getCtx().startDrag({ type: "a", data: 1, sourceAppId: "x" });
     await flush();
     expect(getCtx().isDragging).toBe(true);
     expect(getCtx().currentDrag).not.toBeNull();
@@ -379,98 +409,106 @@ describe('drag state transitions', () => {
     expect(getCtx().currentDrag).toBeNull();
   });
 
-  it('starting a new drag replaces the current one', async () => {
+  it("starting a new drag replaces the current one", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'a', data: 1, sourceAppId: 'x' });
+    getCtx().startDrag({ type: "a", data: 1, sourceAppId: "x" });
     await flush();
-    expect(getCtx().currentDrag!.type).toBe('a');
+    expect(getCtx().currentDrag!.type).toBe("a");
 
-    getCtx().startDrag({ type: 'b', data: 2, sourceAppId: 'y' });
+    getCtx().startDrag({ type: "b", data: 2, sourceAppId: "y" });
     await flush();
-    expect(getCtx().currentDrag!.type).toBe('b');
+    expect(getCtx().currentDrag!.type).toBe("b");
     expect(getCtx().currentDrag!.data).toBe(2);
   });
 });
 
-describe('Escape key cancels drag', () => {
-  it('cancels drag on Escape keydown', async () => {
+describe("Escape key cancels drag", () => {
+  it("cancels drag on Escape keydown", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'a', data: 1, sourceAppId: 'x' });
+    getCtx().startDrag({ type: "a", data: 1, sourceAppId: "x" });
     await flush();
     expect(getCtx().isDragging).toBe(true);
 
-    const event = new KeyboardEvent('keydown', { key: 'Escape' });
+    const event = new KeyboardEvent("keydown", { key: "Escape" });
     document.dispatchEvent(event);
     await flush();
     expect(getCtx().isDragging).toBe(false);
   });
 });
 
-describe('mouseup completes drag', () => {
-  it('completes drag on mouseup', async () => {
+describe("mouseup completes drag", () => {
+  it("completes drag on mouseup", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'a', data: 1, sourceAppId: 'x' });
+    getCtx().startDrag({ type: "a", data: 1, sourceAppId: "x" });
     await flush();
     expect(getCtx().isDragging).toBe(true);
 
-    const event = new MouseEvent('mouseup', { clientX: 100, clientY: 100 });
+    const event = new MouseEvent("mouseup", { clientX: 100, clientY: 100 });
     document.dispatchEvent(event);
     await flush();
     expect(getCtx().isDragging).toBe(false);
   });
 });
 
-describe('DragPayload types', () => {
-  it('supports string data', async () => {
+describe("DragPayload types", () => {
+  it("supports string data", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'text/plain', data: 'hello', sourceAppId: 'a' });
+    getCtx().startDrag({ type: "text/plain", data: "hello", sourceAppId: "a" });
     await flush();
-    expect(getCtx().currentDrag!.data).toBe('hello');
+    expect(getCtx().currentDrag!.data).toBe("hello");
   });
 
-  it('supports object data', async () => {
+  it("supports object data", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'app/card', data: { id: 1, name: 'test' }, sourceAppId: 'a' });
+    getCtx().startDrag({
+      type: "app/card",
+      data: { id: 1, name: "test" },
+      sourceAppId: "a",
+    });
     await flush();
-    expect(getCtx().currentDrag!.data).toEqual({ id: 1, name: 'test' });
+    expect(getCtx().currentDrag!.data).toEqual({ id: 1, name: "test" });
   });
 
-  it('supports array data', async () => {
+  it("supports array data", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'app/list', data: [1, 2, 3], sourceAppId: 'a' });
+    getCtx().startDrag({ type: "app/list", data: [1, 2, 3], sourceAppId: "a" });
     await flush();
     expect(getCtx().currentDrag!.data).toEqual([1, 2, 3]);
   });
 
-  it('supports null data', async () => {
+  it("supports null data", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'app/empty', data: null, sourceAppId: 'a' });
+    getCtx().startDrag({ type: "app/empty", data: null, sourceAppId: "a" });
     await flush();
     expect(getCtx().currentDrag!.data).toBeNull();
   });
 
-  it('preserves sourceAppId', async () => {
+  it("preserves sourceAppId", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'x', data: 1, sourceAppId: 'my-app-123' });
+    getCtx().startDrag({ type: "x", data: 1, sourceAppId: "my-app-123" });
     await flush();
-    expect(getCtx().currentDrag!.sourceAppId).toBe('my-app-123');
+    expect(getCtx().currentDrag!.sourceAppId).toBe("my-app-123");
   });
 });
 
-describe('drop zone type matching', () => {
-  it('accepts multiple types', () => {
+describe("drop zone type matching", () => {
+  it("accepts multiple types", () => {
     const { getCtx } = setup();
     const onDrop = vi.fn();
-    getCtx().registerDropZone('multi', {
-      acceptTypes: ['text/plain', 'application/json', 'image/png'],
+    getCtx().registerDropZone("multi", {
+      acceptTypes: ["text/plain", "application/json", "image/png"],
       onDrop,
     });
     // Just verifying registration works
     expect(onDrop).not.toHaveBeenCalled();
   });
 
-  it('empty acceptTypes means nothing is accepted', async () => {
-    let dropState: { isOver: boolean; canDrop: boolean; zoneId: string } | null = null;
+  it("empty acceptTypes means nothing is accepted", async () => {
+    let dropState: {
+      isOver: boolean;
+      canDrop: boolean;
+      zoneId: string;
+    } | null = null;
     let ctx: DragDropContextValue;
 
     function DropTarget() {
@@ -478,33 +516,37 @@ describe('drop zone type matching', () => {
       dropState = useDropZone({
         acceptTypes: [],
         onDrop: () => {},
-        zoneId: 'empty-zone',
+        zoneId: "empty-zone",
       });
-      return createElement('div', { 'data-dropzone-id': dropState.zoneId }, 'target');
+      return createElement(
+        "div",
+        { "data-dropzone-id": dropState.zoneId },
+        "target",
+      );
     }
 
     const root = createRoot(container);
     root.render(
-      createElement(DragDropProvider, null,
-        createElement(DropTarget, null),
-      ),
+      createElement(DragDropProvider, null, createElement(DropTarget, null)),
     );
     await flush();
-    ctx!.startDrag({ type: 'text/plain', data: 'x', sourceAppId: 'a' });
+    ctx!.startDrag({ type: "text/plain", data: "x", sourceAppId: "a" });
     await flush();
     expect(dropState!.canDrop).toBe(false);
   });
 });
 
-describe('preview overlay styling', () => {
-  it('has position fixed and high z-index', async () => {
+describe("preview overlay styling", () => {
+  it("has position fixed and high z-index", async () => {
     const { getCtx, flush } = setup();
-    getCtx().startDrag({ type: 'a', data: 1, sourceAppId: 'x' });
+    getCtx().startDrag({ type: "a", data: 1, sourceAppId: "x" });
     await flush();
-    const preview = container.querySelector('.drag-drop-preview') as HTMLElement;
+    const preview = container.querySelector(
+      ".drag-drop-preview",
+    ) as HTMLElement;
     expect(preview).not.toBeNull();
-    expect(preview.style.position).toBe('fixed');
-    expect(preview.style.zIndex).toBe('10000');
-    expect(preview.style.pointerEvents).toBe('none');
+    expect(window.getComputedStyle(preview).position).toBe("fixed");
+    expect(window.getComputedStyle(preview).zIndex).toBe("10000");
+    expect(window.getComputedStyle(preview).pointerEvents).toBe("none");
   });
 });

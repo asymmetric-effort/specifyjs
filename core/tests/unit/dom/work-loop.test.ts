@@ -26,9 +26,11 @@ describe('updateDOMProperties', () => {
 
   it('sets inline styles', () => {
     const el = document.createElement('div');
+    document.body.appendChild(el);
     updateDOMProperties(el, {}, { style: { color: 'red', fontSize: '12px' } });
-    expect(el.style.color).toBe('red');
-    expect(el.style.fontSize).toBe('12px');
+    expect(window.getComputedStyle(el).color).toBe('red');
+    expect(window.getComputedStyle(el).fontSize).toBe('12px');
+    document.body.removeChild(el);
   });
 
   it('adds event listener', () => {

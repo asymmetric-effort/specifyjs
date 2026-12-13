@@ -36,7 +36,7 @@ describe('String style prop (#194)', () => {
     const c = setup();
     createRoot(c).render(createElement('div', { style: { color: 'blue', fontSize: '16px' } }));
     const div = c.querySelector('div') as HTMLElement;
-    expect(div.style.color).toBe('blue');
+    expect(window.getComputedStyle(div).color).toBe('blue');
     teardown();
   });
 
@@ -67,7 +67,7 @@ describe('String style prop (#194)', () => {
     const root = createRoot(c);
     root.render(createElement('div', { style: { color: 'blue' } }));
     const div = c.querySelector('div') as HTMLElement;
-    expect(div.style.color).toBe('blue');
+    expect(window.getComputedStyle(div).color).toBe('blue');
     // Update with string style
     root.render(createElement('div', { style: 'color: green' }));
     expect(div.style.cssText).toContain('color');

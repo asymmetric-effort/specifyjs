@@ -30,14 +30,14 @@ describe('Style key removal on update (#195)', () => {
     // First render: color + fontSize
     root.render(createElement('div', { id: 'p', style: { color: 'red', fontSize: '20px' } }));
     const div = c.querySelector('#p') as HTMLElement;
-    expect(div.style.color).toBe('red');
-    expect(div.style.fontSize).toBe('20px');
+    expect(window.getComputedStyle(div).color).toBe('red');
+    expect(window.getComputedStyle(div).fontSize).toBe('20px');
 
     // Second render: only left — color and fontSize should be cleared
     root.render(createElement('div', { id: 'p', style: { left: '5px' } }));
-    expect(div.style.left).toBe('5px');
-    expect(div.style.color).toBe('');
-    expect(div.style.fontSize).toBe('');
+    expect(window.getComputedStyle(div).left).toBe('5px');
+    expect(window.getComputedStyle(div).color).toBe('');
+    expect(window.getComputedStyle(div).fontSize).toBe('');
 
     teardown();
   });
@@ -48,12 +48,12 @@ describe('Style key removal on update (#195)', () => {
 
     root.render(createElement('div', { id: 'p', style: { color: 'red', margin: '10px' } }));
     const div = c.querySelector('#p') as HTMLElement;
-    expect(div.style.color).toBe('red');
+    expect(window.getComputedStyle(div).color).toBe('red');
 
     root.render(createElement('div', { id: 'p', style: { color: 'blue', padding: '5px' } }));
-    expect(div.style.color).toBe('blue');
-    expect(div.style.padding).toBe('5px');
-    expect(div.style.margin).toBe('');
+    expect(window.getComputedStyle(div).color).toBe('blue');
+    expect(window.getComputedStyle(div).padding).toBe('5px');
+    expect(window.getComputedStyle(div).margin).toBe('');
 
     teardown();
   });
@@ -64,7 +64,7 @@ describe('Style key removal on update (#195)', () => {
 
     root.render(createElement('div', { id: 'p', style: { color: 'red' } }));
     const div = c.querySelector('#p') as HTMLElement;
-    expect(div.style.color).toBe('red');
+    expect(window.getComputedStyle(div).color).toBe('red');
 
     // Remove style prop entirely
     root.render(createElement('div', { id: 'p' }));
@@ -79,10 +79,10 @@ describe('Style key removal on update (#195)', () => {
 
     root.render(createElement('div', { id: 'p', style: { fontWeight: 'bold' } }));
     const div = c.querySelector('#p') as HTMLElement;
-    expect(div.style.fontWeight).toBe('bold');
+    expect(window.getComputedStyle(div).fontWeight).toBe('bold');
 
     root.render(createElement('div', { id: 'p', style: null }));
-    expect(div.style.fontWeight).toBe('');
+    expect(window.getComputedStyle(div).fontWeight).toBe('');
 
     teardown();
   });
@@ -95,7 +95,7 @@ describe('Style key removal on update (#195)', () => {
     const div = c.querySelector('#p') as HTMLElement;
 
     root.render(createElement('div', { id: 'p', style: { color: 'green' } }));
-    expect(div.style.color).toBe('green');
+    expect(window.getComputedStyle(div).color).toBe('green');
 
     teardown();
   });

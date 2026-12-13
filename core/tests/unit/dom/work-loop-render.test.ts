@@ -233,10 +233,12 @@ describe('updateDOMProperties edge cases', () => {
 
   it('removes style attribute when removed from props', () => {
     const el = document.createElement('div');
+    document.body.appendChild(el);
     updateDOMProperties(el, {}, { style: { color: 'red' } });
-    expect(el.style.color).toBe('red');
+    expect(window.getComputedStyle(el).color).toBe('red');
     updateDOMProperties(el, { style: { color: 'red' } }, {});
     expect(el.getAttribute('style')).toBeNull();
+    document.body.removeChild(el);
   });
 
   it('removes className (class attribute)', () => {

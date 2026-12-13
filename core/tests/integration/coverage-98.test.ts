@@ -212,11 +212,11 @@ describe('work-loop — DOM node updates', () => {
     }
     const root = createRoot(container);
     root.render(createElement(App, null));
-    expect(container.querySelector('div')!.style.color).toBe('red');
+    expect(window.getComputedStyle(container.querySelector('div')!).color).toBe('red');
 
     setColor!('blue');
     await new Promise((r) => setTimeout(r, 50));
-    expect(container.querySelector('div')!.style.color).toBe('blue');
+    expect(window.getComputedStyle(container.querySelector('div')!).color).toBe('blue');
     root.unmount();
   });
 });

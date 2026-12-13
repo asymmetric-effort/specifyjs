@@ -78,8 +78,8 @@ describe('basic rendering', () => {
     const root = createRoot(container);
     root.render(createElement('div', { style: { color: 'red', fontSize: '16px' } }));
     const div = container.firstChild as HTMLElement;
-    expect(div.style.color).toBe('red');
-    expect(div.style.fontSize).toBe('16px');
+    expect(window.getComputedStyle(div).color).toBe('red');
+    expect(window.getComputedStyle(div).fontSize).toBe('16px');
   });
 
   it('renders dangerouslySetInnerHTML', () => {

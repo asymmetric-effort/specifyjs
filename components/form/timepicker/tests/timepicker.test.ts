@@ -287,4 +287,31 @@ describe('TimePicker', () => {
       expect(el.textContent).toContain('PM');
     });
   });
+
+  describe('WCAG target-size and aria-labels (#202)', () => {
+    it('arrow buttons have aria-label attributes', () => {
+      const el = render(createElement(TimePicker, { value: '10:30', onChange: vi.fn() }));
+      const buttons = el.querySelectorAll('button');
+      const labels = Array.from(buttons).map(b => b.getAttribute('aria-label')).filter(Boolean);
+      expect(labels).toContain('Increase hour');
+      expect(labels).toContain('Decrease hour');
+      expect(labels).toContain('Increase minute');
+      expect(labels).toContain('Decrease minute');
+    });
+
+    it('second arrow buttons have aria-labels when showSeconds', () => {
+      const el = render(createElement(TimePicker, { value: '10:30:00', onChange: vi.fn(), showSeconds: true }));
+      const buttons = el.querySelectorAll('button');
+      const labels = Array.from(buttons).map(b => b.getAttribute('aria-label')).filter(Boolean);
+      expect(labels).toContain('Increase second');
+      expect(labels).toContain('Decrease second');
+    });
+
+    it('arrow buttons have minimum 24px target size in styles', () => {
+      const el = render(createElement(TimePicker, { value: '10:30', onChange: vi.fn() }));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.style.minWidth).toBe('24px');
+      expect(btn.style.minHeight).toBe('24px');
+    });
+  });
 });

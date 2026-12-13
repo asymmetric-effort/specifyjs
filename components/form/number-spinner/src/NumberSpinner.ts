@@ -36,8 +36,12 @@ export interface NumberSpinnerProps {
   suffix?: string;
   /** Label text */
   label?: string;
+  /** Help text shown below the field */
+  helpText?: string;
   /** Error message */
   error?: string;
+  /** Blur handler — called with the clamped value when the field loses focus */
+  onBlur?: (value: number) => void;
   /** HTML id for the input element */
   id?: string;
 }
@@ -55,13 +59,16 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     prefix,
     suffix,
     label,
+    helpText,
     error,
+    onBlur,
   } = props;
 
   const theme = useVizTheme();
   const isCrisp = theme.lineCap === "butt";
 
   const [focused, setFocused] = useState(false);
+  const [inputText, setInputText] = useState(String(value));
 
   const clamp = useCallback(
     (v: number): number => {
@@ -85,15 +92,28 @@ export function NumberSpinner(props: NumberSpinnerProps) {
 
   const handleInputChange = useCallback(
     (e: Event) => {
-      const raw = (e.target as HTMLInputElement).value;
-      if (raw === "" || raw === "-") return;
-      const num = parseFloat(raw);
-      if (!isNaN(num)) {
-        onChange(clamp(num));
-      }
+      setInputText((e.target as HTMLInputElement).value);
     },
-    [clamp, onChange],
+    [],
   );
+
+  /** Clamp and commit the value on blur or Enter */
+  const commitValue = useCallback(() => {
+    const raw = inputText.trim();
+    if (raw === "" || raw === "-") {
+      setInputText(String(value));
+      return;
+    }
+    const num = parseFloat(raw);
+    if (isNaN(num)) {
+      setInputText(String(value));
+      return;
+    }
+    const clamped = clamp(num);
+    onChange(clamped);
+    setInputText(String(clamped));
+    if (onBlur) onBlur(clamped);
+  }, [inputText, value, clamp, onChange, onBlur]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -104,9 +124,11 @@ export function NumberSpinner(props: NumberSpinnerProps) {
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         handleDecrement();
+      } else if (e.key === "Enter") {
+        commitValue();
       }
     },
-    [disabled, handleIncrement, handleDecrement],
+    [disabled, handleIncrement, handleDecrement, commitValue],
   );
 
   const canDecrement = min === undefined || value > min;
@@ -201,11 +223,11 @@ export function NumberSpinner(props: NumberSpinnerProps) {
   const input = createElement("input", {
     id: inputId,
     type: "text",
-    value: String(value),
+    value: focused ? inputText : String(value),
     onInput: handleInputChange,
     onKeyDown: handleKeyDown,
-    onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
+    onFocus: () => { setFocused(true); setInputText(String(value)); },
+    onBlur: () => { setFocused(false); commitValue(); },
     disabled,
     style: inputStyle,
     "aria-label": label || "Number",
@@ -242,6 +264,7 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     FormFieldWrapper,
     {
       label,
+      helpText,
       error,
       disabled,
       htmlFor: inputId,

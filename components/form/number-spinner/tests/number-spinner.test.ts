@@ -109,4 +109,67 @@ describe('NumberSpinner', () => {
       expect(handler).toHaveBeenCalledWith(4);
     });
   });
+
+  describe('deferred clamping (#200)', () => {
+    it('does not clamp while typing — allows intermediate values', () => {
+      const handler = vi.fn();
+      const el = render(createElement(NumberSpinner, { value: 0, onChange: handler, min: 15 }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      // Focus to enter edit mode
+      input.dispatchEvent(new Event('focus', { bubbles: true }));
+      // Type "3" — should NOT clamp to 15
+      input.value = '3';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('clamps on blur', () => {
+      const handler = vi.fn();
+      const el = render(createElement(NumberSpinner, { value: 0, onChange: handler, min: 15 }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.dispatchEvent(new Event('focus', { bubbles: true }));
+      input.value = '3';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('blur', { bubbles: true }));
+      expect(handler).toHaveBeenCalledWith(15);
+    });
+
+    it('clamps on Enter', () => {
+      const handler = vi.fn();
+      const el = render(createElement(NumberSpinner, { value: 0, onChange: handler, min: 15 }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.dispatchEvent(new Event('focus', { bubbles: true }));
+      input.value = '3';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(handler).toHaveBeenCalledWith(15);
+    });
+
+    it('accepts valid value on blur without clamping', () => {
+      const handler = vi.fn();
+      const el = render(createElement(NumberSpinner, { value: 0, onChange: handler, min: 15, max: 100 }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.dispatchEvent(new Event('focus', { bubbles: true }));
+      input.value = '30';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('blur', { bubbles: true }));
+      expect(handler).toHaveBeenCalledWith(30);
+    });
+
+    it('renders helpText', () => {
+      const el = render(createElement(NumberSpinner, { value: 5, onChange: vi.fn(), helpText: 'Range: 0-100' }));
+      expect(el.textContent).toContain('Range: 0-100');
+    });
+
+    it('fires onBlur callback with clamped value', () => {
+      const blurHandler = vi.fn();
+      const el = render(createElement(NumberSpinner, { value: 0, onChange: vi.fn(), onBlur: blurHandler, max: 10 }));
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.dispatchEvent(new Event('focus', { bubbles: true }));
+      input.value = '50';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('blur', { bubbles: true }));
+      expect(blurHandler).toHaveBeenCalledWith(10);
+    });
+  });
 });

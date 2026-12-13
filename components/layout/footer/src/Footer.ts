@@ -46,7 +46,7 @@ export function Footer(props: FooterProps) {
     center,
     right,
     borderTop = `1px solid ${cssVar("border")}`,
-    background = cssVar("surface"),
+    background = "transparent",
     color = cssVar("textMuted"),
     fontSize = "13px",
     padding = "24px",

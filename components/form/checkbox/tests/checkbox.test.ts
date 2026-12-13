@@ -130,4 +130,13 @@ describe('Checkbox', () => {
       expect(box.style.boxShadow || '').not.toContain('inset');
     });
   });
+
+  describe('WCAG nested-interactive (#201)', () => {
+    it('hidden input uses display:none to prevent AT focus', () => {
+      const el = render(createElement(Checkbox, { checked: false, onChange: vi.fn() }));
+      const input = el.querySelector('input[type="checkbox"]') as HTMLElement;
+      expect(input).toBeTruthy();
+      expect(input.style.display).toBe('none');
+    });
+  });
 });

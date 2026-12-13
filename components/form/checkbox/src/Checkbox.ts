@@ -154,13 +154,7 @@ export function Checkbox(props: CheckboxProps) {
     checked,
     disabled,
     onChange: () => onChange(!checked),
-    style: {
-      position: "absolute",
-      opacity: "0",
-      width: "0",
-      height: "0",
-      pointerEvents: "none",
-    },
+    style: { display: "none" },
     "aria-hidden": "true",
     tabIndex: -1,
   });

@@ -186,4 +186,22 @@ describe('Tag — interaction', () => {
     expect(tag.getAttribute('role')).toBe('button');
     expect(tag.getAttribute('tabindex')).toBe('0');
   });
+
+  it('sets aria-pressed when pressed=true on clickable tag', () => {
+    render(createElement(Tag, { label: 'Room A', onClick: () => {}, pressed: true }));
+    const tag = container.firstElementChild as HTMLElement;
+    expect(tag.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('sets aria-pressed=false when pressed=false on clickable tag', () => {
+    render(createElement(Tag, { label: 'Room A', onClick: () => {}, pressed: false }));
+    const tag = container.firstElementChild as HTMLElement;
+    expect(tag.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('does not set aria-pressed on non-clickable tag', () => {
+    render(createElement(Tag, { label: 'Static', pressed: true }));
+    const tag = container.firstElementChild as HTMLElement;
+    expect(tag.getAttribute('aria-pressed')).toBeNull();
+  });
 });

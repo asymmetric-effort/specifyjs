@@ -117,4 +117,40 @@ describe('Button', () => {
       expect(btn.style.backgroundImage || '').not.toContain('linear-gradient');
     });
   });
+
+  describe('pressed and event props (#205)', () => {
+    it('sets aria-pressed=true when pressed=true', () => {
+      const el = renderCasual(createElement(Button, { pressed: true }, 'Toggle'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('sets aria-pressed=false when pressed=false', () => {
+      const el = renderCasual(createElement(Button, { pressed: false }, 'Toggle'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('pressed overrides active for aria-pressed', () => {
+      const el = renderCasual(createElement(Button, { active: true, pressed: false }, 'Toggle'));
+      const btn = el.querySelector('button') as HTMLElement;
+      expect(btn.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('passes onContextMenu to button element', () => {
+      const handler = vi.fn();
+      const el = renderCasual(createElement(Button, { onContextMenu: handler }, 'Ctx'));
+      const btn = el.querySelector('button') as HTMLElement;
+      btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+      expect(handler).toHaveBeenCalled();
+    });
+
+    it('passes onKeyDown to button element', () => {
+      const handler = vi.fn();
+      const el = renderCasual(createElement(Button, { onKeyDown: handler }, 'Key'));
+      const btn = el.querySelector('button') as HTMLElement;
+      btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', bubbles: true }));
+      expect(handler).toHaveBeenCalled();
+    });
+  });
 });

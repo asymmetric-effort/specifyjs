@@ -26,6 +26,8 @@ export interface TagProps {
   icon?: unknown;
   /** Click handler (makes tag interactive) */
   onClick?: () => void;
+  /** Toggle pressed state (aria-pressed) for clickable tags */
+  pressed?: boolean;
   /** Disabled state */
   disabled?: boolean;
 }
@@ -150,6 +152,7 @@ export function Tag(props: TagProps) {
     onRemove,
     icon,
     onClick,
+    pressed,
     disabled = false,
   } = props;
 
@@ -213,6 +216,7 @@ export function Tag(props: TagProps) {
               }
             }
           : undefined,
+      "aria-pressed": onClick && pressed !== undefined ? (pressed ? "true" : "false") : undefined,
       "aria-disabled": disabled ? "true" : undefined,
     },
     ...children,

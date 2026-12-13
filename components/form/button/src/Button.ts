@@ -17,6 +17,10 @@ export interface ButtonProps {
   children?: unknown;
   /** Click handler */
   onClick?: (e: Event) => void;
+  /** Context menu handler */
+  onContextMenu?: (e: Event) => void;
+  /** Keydown handler */
+  onKeyDown?: (e: Event) => void;
   /** Visual variant */
   variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
   /** Size */
@@ -33,8 +37,10 @@ export interface ButtonProps {
   style?: Record<string, string>;
   /** Accessible label (when children is an icon) */
   ariaLabel?: string;
-  /** Whether button is in active/toggled state */
+  /** Whether button is in active/toggled state (visual styling) */
   active?: boolean;
+  /** Toggle pressed state (aria-pressed). When set, overrides active for aria-pressed. */
+  pressed?: boolean;
 }
 
 const SIZE_MAP: Record<
@@ -77,6 +83,8 @@ export function Button(props: ButtonProps) {
   const {
     children,
     onClick,
+    onContextMenu,
+    onKeyDown,
     variant = "secondary",
     size = "md",
     disabled = false,
@@ -86,6 +94,7 @@ export function Button(props: ButtonProps) {
     style: customStyle,
     ariaLabel,
     active = false,
+    pressed,
   } = props;
 
   const theme = useVizTheme();
@@ -133,16 +142,21 @@ export function Button(props: ButtonProps) {
     return base;
   }, [variant, size, disabled, fullWidth, active, customStyle, isCrisp]);
 
+  // pressed prop takes precedence over active for aria-pressed
+  const ariaPressed = pressed !== undefined ? (pressed ? "true" : "false") : active ? "true" : undefined;
+
   return createElement(
     "button",
     {
       type,
       onClick: disabled ? undefined : onClick,
+      onContextMenu: disabled ? undefined : onContextMenu,
+      onKeyDown: disabled ? undefined : onKeyDown,
       disabled,
       className,
       style: computedStyle,
       "aria-label": ariaLabel,
-      "aria-pressed": active ? "true" : undefined,
+      "aria-pressed": ariaPressed,
     },
     children,
   );

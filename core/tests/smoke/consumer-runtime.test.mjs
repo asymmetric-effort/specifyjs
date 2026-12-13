@@ -120,7 +120,17 @@ root.render(createElement(App, null));
           : 'application/octet-stream';
 
   server = createServer((req, res) => {
-    let filePath = join(distDir, req.url === '/' ? 'index.html' : req.url);
+    const urlPath = new URL(req.url, 'http://localhost').pathname;
+    let filePath = resolve(distDir, '.' + urlPath);
+    // Prevent path traversal — resolved path must stay within distDir
+    if (!filePath.startsWith(resolve(distDir))) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+    if (filePath === resolve(distDir) || filePath.endsWith('/')) {
+      filePath = join(distDir, 'index.html');
+    }
     if (!existsSync(filePath) && existsSync(filePath + '.html')) filePath += '.html';
     if (!existsSync(filePath)) {
       res.writeHead(404);

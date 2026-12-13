@@ -105,7 +105,12 @@ function buildTagStyle(
 
   switch (variant) {
     case "solid":
-      return { ...base, backgroundColor: color, color: "#fff", border: "none" };
+      return {
+        ...base,
+        backgroundColor: color,
+        color: cssVar("textOnPrimary"),
+        border: "none",
+      };
     case "outline":
       return {
         ...base,
@@ -216,7 +221,12 @@ export function Tag(props: TagProps) {
               }
             }
           : undefined,
-      "aria-pressed": onClick && pressed !== undefined ? (pressed ? "true" : "false") : undefined,
+      "aria-pressed":
+        onClick && pressed !== undefined
+          ? pressed
+            ? "true"
+            : "false"
+          : undefined,
       "aria-disabled": disabled ? "true" : undefined,
     },
     ...children,

@@ -90,12 +90,9 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     onChange(clamp(value - step));
   }, [disabled, value, step, clamp, onChange]);
 
-  const handleInputChange = useCallback(
-    (e: Event) => {
-      setInputText((e.target as HTMLInputElement).value);
-    },
-    [],
-  );
+  const handleInputChange = useCallback((e: Event) => {
+    setInputText((e.target as HTMLInputElement).value);
+  }, []);
 
   /** Clamp and commit the value on blur or Enter */
   const commitValue = useCallback(() => {
@@ -151,7 +148,7 @@ export function NumberSpinner(props: NumberSpinnerProps) {
       alignItems: "center",
       justifyContent: "center",
       width: "36px",
-      backgroundColor: "var(--color-bg-subtle, #f9fafb)",
+      backgroundColor: cssVar("surfaceSubtle"),
       border: "none",
       cursor: disabled || !isEnabled ? "not-allowed" : "pointer",
       color: disabled || !isEnabled ? cssVar("border") : cssVar("text"),
@@ -177,13 +174,13 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     minWidth: "32px",
     textAlign: "center",
     border: "none",
-    borderLeft: "1px solid var(--color-border, #e5e7eb)",
-    borderRight: "1px solid var(--color-border, #e5e7eb)",
+    borderLeft: `1px solid ${cssVar("border")}`,
+    borderRight: `1px solid ${cssVar("border")}`,
     outline: "none",
     fontSize: "inherit",
     fontFamily: "inherit",
-    backgroundColor: "var(--color-bg, #ffffff)",
-    color: "var(--color-text, #1f2937)",
+    backgroundColor: cssVar("surface"),
+    color: cssVar("text"),
     padding: "4px 2px",
   };
 
@@ -191,16 +188,16 @@ export function NumberSpinner(props: NumberSpinnerProps) {
   if (isCrisp) {
     inputStyle.boxShadow =
       "inset 0 1px 3px rgba(0,0,0,0.2), inset 0 1px 1px rgba(0,0,0,0.15)";
-    inputStyle.backgroundColor = "var(--color-bg-inset, #f5f5f5)";
+    inputStyle.backgroundColor = cssVar("surfaceSunken");
   }
 
   const affixStyle: Record<string, string> = {
     display: "flex",
     alignItems: "center",
     fontSize: "inherit",
-    color: "var(--color-text-muted, #6b7280)",
+    color: cssVar("textMuted"),
     padding: "0 2px",
-    backgroundColor: "var(--color-bg-subtle, #f9fafb)",
+    backgroundColor: cssVar("surfaceSubtle"),
   };
 
   const decrementBtn = createElement(
@@ -226,8 +223,14 @@ export function NumberSpinner(props: NumberSpinnerProps) {
     value: focused ? inputText : String(value),
     onInput: handleInputChange,
     onKeyDown: handleKeyDown,
-    onFocus: () => { setFocused(true); setInputText(String(value)); },
-    onBlur: () => { setFocused(false); commitValue(); },
+    onFocus: () => {
+      setFocused(true);
+      setInputText(String(value));
+    },
+    onBlur: () => {
+      setFocused(false);
+      commitValue();
+    },
     disabled,
     style: inputStyle,
     "aria-label": label || "Number",

@@ -103,7 +103,7 @@ const baseButtonStyle: Record<string, string> = {
 const activeButtonStyle: Record<string, string> = {
   ...baseButtonStyle,
   backgroundColor: cssVar("primaryHover"),
-  color: "#ffffff",
+  color: cssVar("textOnPrimary"),
   borderColor: cssVar("primaryHover"),
   fontWeight: "600",
 };

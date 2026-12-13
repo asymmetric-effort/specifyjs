@@ -110,7 +110,7 @@ export function Button(props: ButtonProps) {
       borderRadius: sizeStyle.borderRadius,
       border: `1px solid ${variantStyle.border}`,
       backgroundColor: active ? "#3b82f6" : variantStyle.bg,
-      color: active ? "white" : variantStyle.color,
+      color: active ? cssVar("textOnPrimary") : variantStyle.color,
       cursor: disabled ? "default" : "pointer",
       fontFamily: "inherit",
       lineHeight: "1.4",
@@ -143,7 +143,14 @@ export function Button(props: ButtonProps) {
   }, [variant, size, disabled, fullWidth, active, customStyle, isCrisp]);
 
   // pressed prop takes precedence over active for aria-pressed
-  const ariaPressed = pressed !== undefined ? (pressed ? "true" : "false") : active ? "true" : undefined;
+  const ariaPressed =
+    pressed !== undefined
+      ? pressed
+        ? "true"
+        : "false"
+      : active
+        ? "true"
+        : undefined;
 
   return createElement(
     "button",

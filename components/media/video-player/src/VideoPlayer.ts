@@ -191,7 +191,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
   const btnStyle: Record<string, string> = {
     background: "none",
     border: "none",
-    color: "#ffffff",
+    color: cssVar("textOnPrimary"),
     cursor: "pointer",
     fontSize: "16px",
     padding: "4px 8px",
@@ -254,7 +254,7 @@ export function VideoPlayer(props: VideoPlayerProps) {
       "span",
       {
         style: {
-          color: "#ffffff",
+          color: cssVar("textOnPrimary"),
           fontSize: "12px",
           whiteSpace: "nowrap",
           fontFamily: "monospace",

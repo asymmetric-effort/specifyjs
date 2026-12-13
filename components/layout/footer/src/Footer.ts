@@ -13,6 +13,7 @@
  */
 
 import { createElement } from "specifyjs";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 export interface FooterProps {
   /** Content for the left section */
@@ -44,9 +45,9 @@ export function Footer(props: FooterProps) {
     left,
     center,
     right,
-    borderTop = "1px solid var(--color-border, #e2e8f0)",
-    background = "var(--color-bg, transparent)",
-    color = "var(--color-text-muted, #64748b)",
+    borderTop = `1px solid ${cssVar("border")}`,
+    background = cssVar("surface"),
+    color = cssVar("textMuted"),
     fontSize = "13px",
     padding = "24px",
     maxWidth = "1200px",

@@ -114,7 +114,7 @@ export function EmptyState(props: EmptyStateProps) {
               padding: "10px 24px",
               fontSize: "14px",
               fontWeight: "500",
-              color: "#ffffff",
+              color: cssVar("textOnPrimary"),
               backgroundColor: cssVar("primary"),
               border: "none",
               borderRadius: "6px",

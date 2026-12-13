@@ -15,6 +15,7 @@
 
 import { createElement } from "specifyjs";
 import {
+import { cssVar } from '../../../theme/src/ColorTokens';
   useState,
   useCallback,
   useRef,
@@ -27,9 +28,9 @@ import {
 export type NavOrientation = "horizontal" | "vertical";
 
 export interface NavWrapperStyle {
-  /** Background color (default: 'var(--color-bg, #ffffff)') */
+  /** Background color (default: cssVar("surface")) */
   backgroundColor?: string;
-  /** Text color (default: 'var(--color-text, #1f2937)') */
+  /** Text color (default: cssVar("text")) */
   color?: string;
   /** Font family (default: inherit) */
   fontFamily?: string;
@@ -129,9 +130,9 @@ export function NavWrapper(props: NavWrapperProps) {
   );
 
   // Container styles
-  const bgColor = s.backgroundColor ?? "var(--color-bg, #ffffff)";
-  const textColor = s.color ?? "var(--color-text, #1f2937)";
-  const borderColor = s.border ?? "1px solid var(--color-border, #e5e7eb)";
+  const bgColor = s.backgroundColor ?? cssVar("surface");
+  const textColor = s.color ?? cssVar("text");
+  const borderColor = s.border ?? `1px solid ${cssVar("border")}`;
 
   const baseStyle: Record<string, string> = {
     display: "flex",
@@ -297,11 +298,11 @@ export function NavWrapper(props: NavWrapperProps) {
 export interface NavItemStyle {
   /** Padding (default: '10px 16px') */
   padding?: string;
-  /** Hover background (default: 'var(--color-hover, #f3f4f6)') */
+  /** Hover background (default: cssVar("hover")) */
   hoverBackground?: string;
-  /** Active/selected background (default: 'var(--color-active, #eff6ff)') */
+  /** Active/selected background (default: cssVar("selection")) */
   activeBackground?: string;
-  /** Active text color (default: 'var(--color-primary, #2563eb)') */
+  /** Active text color (default: cssVar("primaryHover")) */
   activeColor?: string;
   /** Border bottom between items (default: none) */
   separator?: string;
@@ -325,12 +326,12 @@ export function buildNavItemStyle(
     cursor: s.cursor ?? "pointer",
     transition: s.transition ?? "background-color 0.15s",
     backgroundColor: state.active
-      ? (s.activeBackground ?? "var(--color-active, #eff6ff)")
+      ? (s.activeBackground ?? cssVar("selection"))
       : state.hover
-        ? (s.hoverBackground ?? "var(--color-hover, #f3f4f6)")
+        ? (s.hoverBackground ?? cssVar("hover"))
         : "transparent",
     color: state.active
-      ? (s.activeColor ?? "var(--color-primary, #2563eb)")
+      ? (s.activeColor ?? cssVar("primaryHover"))
       : "inherit",
     border: "none",
     outline: "none",

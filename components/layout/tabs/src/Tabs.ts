@@ -137,8 +137,10 @@ export function Tabs(props: TabsProps) {
       : {}),
     ...(variant === "line" && isVertical
       ? {
-          borderRight: position === "left" ? `2px solid ${cssVar("border")}` : "none",
-          borderLeft: position === "right" ? `2px solid ${cssVar("border")}` : "none",
+          borderRight:
+            position === "left" ? `2px solid ${cssVar("border")}` : "none",
+          borderLeft:
+            position === "right" ? `2px solid ${cssVar("border")}` : "none",
         }
       : {}),
     ...(variant === "card" ? { backgroundColor: cssVar("surfaceSunken") } : {}),

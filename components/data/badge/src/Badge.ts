@@ -86,7 +86,7 @@ export function Badge(props: BadgeProps) {
         lineHeight: "1",
         boxSizing: "border-box",
         ...(variant === "solid"
-          ? { backgroundColor: color, color: "#fff" }
+          ? { backgroundColor: color, color: cssVar("textOnPrimary") }
           : {
               backgroundColor: "transparent",
               color,

@@ -165,7 +165,7 @@ export function Avatar(props: AvatarProps) {
         style: {
           fontSize,
           fontWeight: "600",
-          color: "#fff",
+          color: cssVar("textOnPrimary"),
           lineHeight: "1",
           userSelect: "none",
           fontFamily:

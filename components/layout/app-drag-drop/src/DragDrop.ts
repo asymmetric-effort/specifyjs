@@ -237,7 +237,7 @@ export function DragDropProvider(props: DragDropProviderProps): SpecNode {
             opacity: "0.8",
             padding: "6px 10px",
             backgroundColor: "rgba(50, 50, 50, 0.9)",
-            color: "#ffffff",
+            color: cssVar("textOnPrimary"),
             borderRadius: "4px",
             fontSize: "12px",
             boxShadow: "0 4px 12px rgba(0,0,0,0.3)",

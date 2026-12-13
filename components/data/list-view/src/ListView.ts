@@ -44,11 +44,11 @@ const listStyle: Record<string, string> = {
 
 const itemBaseStyle: Record<string, string> = {
   padding: "10px 14px",
-  color: "var(--color-text, #1f2937)",
+  color: cssVar("text"),
 };
 
 const dividerStyle: Record<string, string> = {
-  borderBottom: "1px solid var(--color-border, #e5e7eb)",
+  borderBottom: `1px solid ${cssVar("border")}`,
 };
 
 const hoverableStyle: Record<string, string> = {
@@ -57,23 +57,23 @@ const hoverableStyle: Record<string, string> = {
 };
 
 const selectedStyle: Record<string, string> = {
-  backgroundColor: "var(--color-bg-muted, #eff6ff)",
+  backgroundColor: cssVar("selection"),
 };
 
 const emptyStyle: Record<string, string> = {
   padding: "24px",
   textAlign: "center",
-  color: "var(--color-text-muted, #9ca3af)",
+  color: cssVar("textDisabled"),
   fontSize: "14px",
 };
 
 const sectionStyle: Record<string, string> = {
   padding: "10px 14px",
-  borderBottom: "1px solid var(--color-border, #e5e7eb)",
-  backgroundColor: "var(--color-bg-subtle, #f9fafb)",
+  borderBottom: `1px solid ${cssVar("border")}`,
+  backgroundColor: cssVar("surfaceSunken"),
   fontWeight: "600",
   fontSize: "13px",
-  color: "var(--color-text-muted, #6b7280)",
+  color: cssVar("textMuted"),
 };
 
 export function ListView(props: ListViewProps) {

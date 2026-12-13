@@ -132,7 +132,7 @@ function SidebarNavItem(props: {
           {
             style: {
               backgroundColor: cssVar("danger"),
-              color: "#ffffff",
+              color: cssVar("textOnPrimary"),
               fontSize: "11px",
               fontWeight: "600",
               padding: "1px 6px",
@@ -176,7 +176,7 @@ function SidebarNavItem(props: {
               marginLeft: "8px",
               padding: "4px 10px",
               backgroundColor: cssVar("text"),
-              color: "#ffffff",
+              color: cssVar("textOnPrimary"),
               fontSize: "12px",
               borderRadius: "4px",
               whiteSpace: "nowrap",

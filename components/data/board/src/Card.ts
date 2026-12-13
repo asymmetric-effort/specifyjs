@@ -760,7 +760,7 @@ export function CardComponent(props: CardComponentProps) {
               height: "16px",
               borderRadius: "50%",
               backgroundColor: cssVar("primary"),
-              color: "#fff",
+              color: cssVar("textOnPrimary"),
               fontSize: "9px",
               fontWeight: "700",
               display: "inline-flex",

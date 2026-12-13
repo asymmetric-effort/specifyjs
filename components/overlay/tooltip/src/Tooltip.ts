@@ -165,7 +165,7 @@ export function Tooltip(props: TooltipProps) {
   const tooltipStyle: Record<string, string> = {
     ...(position ?? {}),
     backgroundColor: cssVar("text"),
-    color: "#fff",
+    color: cssVar("textOnPrimary"),
     fontSize: "13px",
     lineHeight: "1.4",
     padding: "6px 10px",

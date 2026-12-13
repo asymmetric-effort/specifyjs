@@ -129,7 +129,7 @@ const pageButtonStyle: Record<string, string> = {
 const pageButtonActiveStyle: Record<string, string> = {
   ...pageButtonStyle,
   backgroundColor: cssVar("primary"),
-  color: "#fff",
+  color: cssVar("textOnPrimary"),
   borderColor: cssVar("primary"),
 };
 

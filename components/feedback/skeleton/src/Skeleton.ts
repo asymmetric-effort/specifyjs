@@ -150,8 +150,7 @@ function buildShimmerStyle(opts: ShimmerStyleOpts): Record<string, string> {
   };
 
   if (opts.animated) {
-    s.backgroundImage =
-      `linear-gradient(90deg, ${cssVar("border")} 25%, ${cssVar("hover")} 50%, ${cssVar("border")} 75%)`;
+    s.backgroundImage = `linear-gradient(90deg, ${cssVar("border")} 25%, ${cssVar("hover")} 50%, ${cssVar("border")} 75%)`;
     s.backgroundSize = "200% 100%";
     s.animation = `liq-shimmer-${opts.animId} 1.5s ease-in-out infinite`;
   }

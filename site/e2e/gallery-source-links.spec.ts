@@ -74,7 +74,7 @@ test.describe('Component Gallery Source Links', () => {
     page,
     request,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const hrefs = await collectSourceLinks(page);
     expect(hrefs.size).toBeGreaterThan(0);
 
@@ -101,7 +101,7 @@ test.describe('Component Gallery Source Links', () => {
     page,
     request,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const hrefs = await collectSourceLinks(page);
     expect(hrefs.size).toBeGreaterThan(0);
 

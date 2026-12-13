@@ -25,8 +25,13 @@ const coreDir = resolve(__dirname, '../..');
 let tempDir;
 let server;
 
-function log(msg) { console.log(`[runtime-smoke] ${msg}`); }
-function fail(msg) { console.error(`[runtime-smoke] FAIL: ${msg}`); process.exit(1); }
+function log(msg) {
+  console.log(`[runtime-smoke] ${msg}`);
+}
+function fail(msg) {
+  console.error(`[runtime-smoke] FAIL: ${msg}`);
+  process.exit(1);
+}
 
 try {
   // 1. Pack the core library
@@ -39,25 +44,37 @@ try {
   tempDir = mkdtempSync(join(tmpdir(), 'specifyjs-runtime-'));
   log(`Temp dir: ${tempDir}`);
 
-  writeFileSync(join(tempDir, 'package.json'), JSON.stringify({
-    name: 'specifyjs-runtime-smoke',
-    private: true,
-    type: 'module',
-    dependencies: { '@asymmetric-effort/specifyjs': `file:${tarball}` },
-    devDependencies: { vite: '^6.0.0' },
-  }, null, 2));
+  writeFileSync(
+    join(tempDir, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'specifyjs-runtime-smoke',
+        private: true,
+        type: 'module',
+        dependencies: { '@asymmetric-effort/specifyjs': `file:${tarball}` },
+        devDependencies: { vite: '^6.0.0' },
+      },
+      null,
+      2,
+    ),
+  );
 
-  writeFileSync(join(tempDir, 'vite.config.ts'), `
+  writeFileSync(
+    join(tempDir, 'vite.config.ts'),
+    `
 import { defineConfig } from 'vite';
 export default defineConfig({
   build: { rollupOptions: { input: 'index.html' } },
 });
-`);
+`,
+  );
 
   mkdirSync(join(tempDir, 'src'));
 
   // App that uses useState + createRoot from separate entries
-  writeFileSync(join(tempDir, 'src', 'main.js'), `
+  writeFileSync(
+    join(tempDir, 'src', 'main.js'),
+    `
 import { createElement, useState } from '@asymmetric-effort/specifyjs';
 import { createRoot } from '@asymmetric-effort/specifyjs/dom';
 
@@ -72,12 +89,16 @@ function App() {
 
 var root = createRoot(document.getElementById('app'));
 root.render(createElement(App, null));
-`);
+`,
+  );
 
-  writeFileSync(join(tempDir, 'index.html'), `<!DOCTYPE html>
+  writeFileSync(
+    join(tempDir, 'index.html'),
+    `<!DOCTYPE html>
 <html><head><title>Runtime Smoke</title></head>
 <body><div id="app"></div><script type="module" src="/src/main.js"></script></body>
-</html>`);
+</html>`,
+  );
 
   // 3. Install + build
   log('Installing...');
@@ -89,12 +110,23 @@ root.render(createElement(App, null));
   const distDir = join(tempDir, 'dist');
   if (!existsSync(distDir)) fail('dist/ not created');
 
-  const getMime = (f) => f.endsWith('.js') ? 'application/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.html') ? 'text/html' : 'application/octet-stream';
+  const getMime = (f) =>
+    f.endsWith('.js')
+      ? 'application/javascript'
+      : f.endsWith('.css')
+        ? 'text/css'
+        : f.endsWith('.html')
+          ? 'text/html'
+          : 'application/octet-stream';
 
   server = createServer((req, res) => {
     let filePath = join(distDir, req.url === '/' ? 'index.html' : req.url);
     if (!existsSync(filePath) && existsSync(filePath + '.html')) filePath += '.html';
-    if (!existsSync(filePath)) { res.writeHead(404); res.end(); return; }
+    if (!existsSync(filePath)) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': getMime(filePath) });
     res.end(readFileSync(filePath));
   });
@@ -156,7 +188,6 @@ const { chromium } = require('playwright');
   } catch (err) {
     fail(`Runtime verification failed: ${err.stderr || err.stdout || err.message}`);
   }
-
 } catch (err) {
   fail(err.message);
 } finally {

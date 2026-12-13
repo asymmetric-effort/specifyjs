@@ -1,10 +1,19 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, beforeEach, afterEach } from '@asymmetric-effort/nogginlessdom';
-import { VectorField } from '../src/index';
-import type { ComputeWorkerFn } from '../src/index';
-import { installMockDispatcher, teardownMockDispatcher } from '../../../_test-helpers/mock-dispatcher';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+} from "@asymmetric-effort/nogginlessdom";
+import { VectorField } from "../src/index";
+import type { ComputeWorkerFn } from "../src/index";
+import {
+  installMockDispatcher,
+  teardownMockDispatcher,
+} from "../../../_test-helpers/mock-dispatcher";
 
 beforeEach(() => installMockDispatcher());
 afterEach(() => teardownMockDispatcher());
@@ -20,32 +29,32 @@ const sampleData = [
 // Happy-path tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — happy path', () => {
-  it('renders with data array', () => {
+describe("VectorField — happy path", () => {
+  it("renders with data array", () => {
     const el = VectorField({ data: sampleData });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('renders with vectorFunction', () => {
+  it("renders with vectorFunction", () => {
     const el = VectorField({
       vectorFunction: (x, y) => ({ dx: -y, dy: x }),
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('renders with title', () => {
-    const el = VectorField({ data: sampleData, title: 'Flow Field' });
+  it("renders with title", () => {
+    const el = VectorField({ data: sampleData, title: "Flow Field" });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom dimensions', () => {
+  it("renders with custom dimensions", () => {
     const el = VectorField({ data: sampleData, width: 800, height: 800 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom gridSize', () => {
+  it("renders with custom gridSize", () => {
     const el = VectorField({
       vectorFunction: (x, y) => ({ dx: x, dy: y }),
       gridSize: 10,
@@ -53,7 +62,7 @@ describe('VectorField — happy path', () => {
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom ranges', () => {
+  it("renders with custom ranges", () => {
     const el = VectorField({
       data: sampleData,
       xRange: [-10, 10],
@@ -62,37 +71,37 @@ describe('VectorField — happy path', () => {
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom arrowScale', () => {
+  it("renders with custom arrowScale", () => {
     const el = VectorField({ data: sampleData, arrowScale: 2 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with colorByMagnitude enabled', () => {
+  it("renders with colorByMagnitude enabled", () => {
     const el = VectorField({ data: sampleData, colorByMagnitude: true });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom colorScale', () => {
+  it("renders with custom colorScale", () => {
     const el = VectorField({
       data: sampleData,
       colorByMagnitude: true,
-      colorScale: ['#00f', '#f00'],
+      colorScale: ["#00f", "#f00"],
     });
     expect(el).not.toBeNull();
   });
 
-  it('renders with showGrid disabled', () => {
+  it("renders with showGrid disabled", () => {
     const el = VectorField({ data: sampleData, showGrid: false });
     expect(el).not.toBeNull();
   });
 
-  it('renders with showAxes disabled', () => {
+  it("renders with showAxes disabled", () => {
     const el = VectorField({ data: sampleData, showAxes: false });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom arrowColor', () => {
-    const el = VectorField({ data: sampleData, arrowColor: '#ff0000' });
+  it("renders with custom arrowColor", () => {
+    const el = VectorField({ data: sampleData, arrowColor: "#ff0000" });
     expect(el).not.toBeNull();
   });
 });
@@ -101,33 +110,33 @@ describe('VectorField — happy path', () => {
 // Sad-path tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — sad path', () => {
-  it('handles no data and no vectorFunction', () => {
+describe("VectorField — sad path", () => {
+  it("handles no data and no vectorFunction", () => {
     const el = VectorField({});
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('handles empty data array', () => {
+  it("handles empty data array", () => {
     const el = VectorField({ data: [] });
     expect(el).not.toBeNull();
   });
 
-  it('handles zero-magnitude vectors', () => {
+  it("handles zero-magnitude vectors", () => {
     const el = VectorField({
       data: [{ x: 0, y: 0, dx: 0, dy: 0 }],
     });
     expect(el).not.toBeNull();
   });
 
-  it('handles single vector', () => {
+  it("handles single vector", () => {
     const el = VectorField({
       data: [{ x: 0, y: 0, dx: 1, dy: 1 }],
     });
     expect(el).not.toBeNull();
   });
 
-  it('handles vectorFunction returning zero vectors', () => {
+  it("handles vectorFunction returning zero vectors", () => {
     const el = VectorField({
       vectorFunction: () => ({ dx: 0, dy: 0 }),
       gridSize: 3,
@@ -140,25 +149,25 @@ describe('VectorField — sad path', () => {
 // Default props tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — defaults', () => {
-  it('uses default width and height', () => {
+describe("VectorField — defaults", () => {
+  it("uses default width and height", () => {
     const el = VectorField({ data: sampleData });
-    expect(el.props.width).toBe('100%');
+    expect(el.props.width).toBe("100%");
   });
 
   it('uses role="img"', () => {
     const el = VectorField({ data: sampleData });
-    expect(el.props.role).toBe('img');
+    expect(el.props.role).toBe("img");
   });
 
-  it('uses default aria-label when no title', () => {
+  it("uses default aria-label when no title", () => {
     const el = VectorField({ data: sampleData });
-    expect(el.props['aria-label']).toBe('Vector field plot');
+    expect(el.props["aria-label"]).toBe("Vector field plot");
   });
 
-  it('uses title as aria-label when provided', () => {
-    const el = VectorField({ data: sampleData, title: 'Magnetic Field' });
-    expect(el.props['aria-label']).toBe('Magnetic Field');
+  it("uses title as aria-label when provided", () => {
+    const el = VectorField({ data: sampleData, title: "Magnetic Field" });
+    expect(el.props["aria-label"]).toBe("Magnetic Field");
   });
 });
 
@@ -166,84 +175,93 @@ describe('VectorField — defaults', () => {
 // Canvas rendering mode tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — canvas renderer', () => {
-  it('renders a canvas element when renderer is canvas', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas' });
+describe("VectorField — canvas renderer", () => {
+  it("renders a canvas element when renderer is canvas", () => {
+    const el = VectorField({ data: sampleData, renderer: "canvas" });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('canvas element has correct width and height', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas', width: 800, height: 600 });
+  it("canvas element has correct width and height", () => {
+    const el = VectorField({
+      data: sampleData,
+      renderer: "canvas",
+      width: 800,
+      height: 600,
+    });
     expect(el.props.width).toBe(800);
     expect(el.props.height).toBe(600);
   });
 
   it('canvas element has role="img"', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas' });
-    expect(el.props.role).toBe('img');
+    const el = VectorField({ data: sampleData, renderer: "canvas" });
+    expect(el.props.role).toBe("img");
   });
 
-  it('canvas element uses default aria-label when no title', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas' });
-    expect(el.props['aria-label']).toBe('Vector field plot');
+  it("canvas element uses default aria-label when no title", () => {
+    const el = VectorField({ data: sampleData, renderer: "canvas" });
+    expect(el.props["aria-label"]).toBe("Vector field plot");
   });
 
-  it('canvas element uses title as aria-label when provided', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas', title: 'Wave Field' });
-    expect(el.props['aria-label']).toBe('Wave Field');
+  it("canvas element uses title as aria-label when provided", () => {
+    const el = VectorField({
+      data: sampleData,
+      renderer: "canvas",
+      title: "Wave Field",
+    });
+    expect(el.props["aria-label"]).toBe("Wave Field");
   });
 
-  it('canvas element has ref or ref is extracted by createElement', () => {
-    const el = VectorField({ data: sampleData, renderer: 'canvas' });
+  it("canvas element has ref or ref is extracted by createElement", () => {
+    const el = VectorField({ data: sampleData, renderer: "canvas" });
     // ref may be stored on props or extracted by createElement into el.ref
     const hasRef = el.props.ref !== undefined || el.ref !== undefined;
     expect(hasRef).toBe(true);
   });
 
-  it('renders canvas with vectorFunction', () => {
+  it("renders canvas with vectorFunction", () => {
     const el = VectorField({
       vectorFunction: (x, y) => ({ dx: -y, dy: x }),
-      renderer: 'canvas',
+      renderer: "canvas",
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('renders canvas with empty data', () => {
-    const el = VectorField({ data: [], renderer: 'canvas' });
+  it("renders canvas with empty data", () => {
+    const el = VectorField({ data: [], renderer: "canvas" });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('renders canvas with colorByMagnitude', () => {
+  it("renders canvas with colorByMagnitude", () => {
     const el = VectorField({
       data: sampleData,
-      renderer: 'canvas',
+      renderer: "canvas",
       colorByMagnitude: true,
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('renders canvas with showGrid disabled', () => {
+  it("renders canvas with showGrid disabled", () => {
     const el = VectorField({
       data: sampleData,
-      renderer: 'canvas',
+      renderer: "canvas",
       showGrid: false,
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('renders canvas with showAxes disabled', () => {
+  it("renders canvas with showAxes disabled", () => {
     const el = VectorField({
       data: sampleData,
-      renderer: 'canvas',
+      renderer: "canvas",
       showAxes: false,
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 });
 
@@ -251,15 +269,15 @@ describe('VectorField — canvas renderer', () => {
 // SVG renderer prop tests (backwards compatibility)
 // ---------------------------------------------------------------------------
 
-describe('VectorField — renderer prop', () => {
-  it('defaults to svg renderer', () => {
+describe("VectorField — renderer prop", () => {
+  it("defaults to svg renderer", () => {
     const el = VectorField({ data: sampleData });
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('explicitly uses svg renderer', () => {
-    const el = VectorField({ data: sampleData, renderer: 'svg' });
-    expect(el.type).toBe('svg');
+  it("explicitly uses svg renderer", () => {
+    const el = VectorField({ data: sampleData, renderer: "svg" });
+    expect(el.type).toBe("svg");
   });
 });
 
@@ -267,17 +285,17 @@ describe('VectorField — renderer prop', () => {
 // computeWorker prop tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — computeWorker', () => {
-  it('uses computeWorker to generate vector data', () => {
+describe("VectorField — computeWorker", () => {
+  it("uses computeWorker to generate vector data", () => {
     const worker: ComputeWorkerFn = (gridPoints, _uniforms) => {
       return gridPoints.map((pt) => ({ dx: pt.x * 0.5, dy: pt.y * 0.5 }));
     };
     const el = VectorField({ computeWorker: worker, gridSize: 3 });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('computeWorker receives correct uniforms', () => {
+  it("computeWorker receives correct uniforms", () => {
     let capturedUniforms: Record<string, number> = {};
     const worker: ComputeWorkerFn = (gridPoints, uniforms) => {
       capturedUniforms = uniforms;
@@ -296,7 +314,7 @@ describe('VectorField — computeWorker', () => {
     expect(capturedUniforms.yMax).toBe(3);
   });
 
-  it('computeWorker receives correct grid points count', () => {
+  it("computeWorker receives correct grid points count", () => {
     let capturedPointCount = 0;
     const worker: ComputeWorkerFn = (gridPoints, _uniforms) => {
       capturedPointCount = gridPoints.length;
@@ -306,20 +324,20 @@ describe('VectorField — computeWorker', () => {
     expect(capturedPointCount).toBe(16); // 4 * 4
   });
 
-  it('computeWorker works with canvas renderer', () => {
+  it("computeWorker works with canvas renderer", () => {
     const worker: ComputeWorkerFn = (gridPoints) => {
       return gridPoints.map(() => ({ dx: 1, dy: 1 }));
     };
     const el = VectorField({
       computeWorker: worker,
-      renderer: 'canvas',
+      renderer: "canvas",
       gridSize: 3,
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 
-  it('data prop takes priority over computeWorker', () => {
+  it("data prop takes priority over computeWorker", () => {
     let workerCalled = false;
     const worker: ComputeWorkerFn = (gridPoints) => {
       workerCalled = true;
@@ -338,8 +356,8 @@ describe('VectorField — computeWorker', () => {
 // gridSize clamping tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — gridSize clamping', () => {
-  it('clamps gridSize to max 50', () => {
+describe("VectorField — gridSize clamping", () => {
+  it("clamps gridSize to max 50", () => {
     let capturedPointCount = 0;
     const worker: ComputeWorkerFn = (gridPoints) => {
       capturedPointCount = gridPoints.length;
@@ -349,7 +367,7 @@ describe('VectorField — gridSize clamping', () => {
     expect(capturedPointCount).toBe(2500); // 50 * 50
   });
 
-  it('clamps gridSize to min 2', () => {
+  it("clamps gridSize to min 2", () => {
     let capturedPointCount = 0;
     const worker: ComputeWorkerFn = (gridPoints) => {
       capturedPointCount = gridPoints.length;
@@ -359,7 +377,7 @@ describe('VectorField — gridSize clamping', () => {
     expect(capturedPointCount).toBe(4); // 2 * 2
   });
 
-  it('clamps negative gridSize to min 2', () => {
+  it("clamps negative gridSize to min 2", () => {
     let capturedPointCount = 0;
     const worker: ComputeWorkerFn = (gridPoints) => {
       capturedPointCount = gridPoints.length;
@@ -374,16 +392,20 @@ describe('VectorField — gridSize clamping', () => {
 // useGPU prop tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — useGPU prop', () => {
-  it('accepts useGPU prop without error', () => {
+describe("VectorField — useGPU prop", () => {
+  it("accepts useGPU prop without error", () => {
     const el = VectorField({ data: sampleData, useGPU: true });
     expect(el).not.toBeNull();
   });
 
-  it('useGPU with canvas renderer works', () => {
-    const el = VectorField({ data: sampleData, useGPU: true, renderer: 'canvas' });
+  it("useGPU with canvas renderer works", () => {
+    const el = VectorField({
+      data: sampleData,
+      useGPU: true,
+      renderer: "canvas",
+    });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('canvas');
+    expect(el.type).toBe("canvas");
   });
 });
 
@@ -391,8 +413,8 @@ describe('VectorField — useGPU prop', () => {
 // Type export tests
 // ---------------------------------------------------------------------------
 
-describe('VectorField — type exports', () => {
-  it('ComputeWorkerFn type is correctly shaped', () => {
+describe("VectorField — type exports", () => {
+  it("ComputeWorkerFn type is correctly shaped", () => {
     // Verify the type is usable at runtime
     const fn: ComputeWorkerFn = (pts, _u) => pts.map(() => ({ dx: 0, dy: 0 }));
     const result = fn([{ x: 0, y: 0 }], { time: 0 });

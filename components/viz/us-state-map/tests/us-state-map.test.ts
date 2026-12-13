@@ -321,7 +321,9 @@ describe("USStateMap — defaults", () => {
   it("includes a title element as first child", () => {
     const el = USStateMap({});
     expect(el.props.children[0].type).toBe("title");
-    expect(el.props.children[0].props.children).toBe("Map of the United States");
+    expect(el.props.children[0].props.children).toBe(
+      "Map of the United States",
+    );
   });
 
   it("includes a custom title element", () => {

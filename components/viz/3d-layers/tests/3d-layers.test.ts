@@ -1,16 +1,25 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, beforeEach, afterEach } from '@asymmetric-effort/nogginlessdom';
-import { ThreeDLayers } from '../src/index';
-import { installMockDispatcher, teardownMockDispatcher } from '../../../_test-helpers/mock-dispatcher';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+} from "@asymmetric-effort/nogginlessdom";
+import { ThreeDLayers } from "../src/index";
+import {
+  installMockDispatcher,
+  teardownMockDispatcher,
+} from "../../../_test-helpers/mock-dispatcher";
 
 beforeEach(() => installMockDispatcher());
 afterEach(() => teardownMockDispatcher());
 
 const sampleLayers = [
   {
-    label: 'Layer A',
+    label: "Layer A",
     data: [
       [1, 2, 3],
       [4, 5, 6],
@@ -18,7 +27,7 @@ const sampleLayers = [
     ],
   },
   {
-    label: 'Layer B',
+    label: "Layer B",
     data: [
       [9, 8, 7],
       [6, 5, 4],
@@ -31,64 +40,72 @@ const sampleLayers = [
 // Happy-path tests
 // ---------------------------------------------------------------------------
 
-describe('ThreeDLayers — happy path', () => {
-  it('renders with layer data', () => {
+describe("ThreeDLayers — happy path", () => {
+  it("renders with layer data", () => {
     const el = ThreeDLayers({ layers: sampleLayers });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('renders with title', () => {
-    const el = ThreeDLayers({ layers: sampleLayers, title: '3D View' });
+  it("renders with title", () => {
+    const el = ThreeDLayers({ layers: sampleLayers, title: "3D View" });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom dimensions', () => {
+  it("renders with custom dimensions", () => {
     const el = ThreeDLayers({ layers: sampleLayers, width: 900, height: 700 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom perspective', () => {
+  it("renders with custom perspective", () => {
     const el = ThreeDLayers({ layers: sampleLayers, perspective: 0.8 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom rotation', () => {
+  it("renders with custom rotation", () => {
     const el = ThreeDLayers({ layers: sampleLayers, rotateX: 45, rotateY: 30 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with showLabels disabled', () => {
+  it("renders with showLabels disabled", () => {
     const el = ThreeDLayers({ layers: sampleLayers, showLabels: false });
     expect(el).not.toBeNull();
   });
 
-  it('renders with showAxes disabled', () => {
+  it("renders with showAxes disabled", () => {
     const el = ThreeDLayers({ layers: sampleLayers, showAxes: false });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom layerSpacing', () => {
+  it("renders with custom layerSpacing", () => {
     const el = ThreeDLayers({ layers: sampleLayers, layerSpacing: 5 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom colorScale', () => {
+  it("renders with custom colorScale", () => {
     const el = ThreeDLayers({
       layers: sampleLayers,
-      colorScale: ['#ff0000', '#00ff00'],
+      colorScale: ["#ff0000", "#00ff00"],
     });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom gridColor', () => {
-    const el = ThreeDLayers({ layers: sampleLayers, gridColor: '#cccccc' });
+  it("renders with custom gridColor", () => {
+    const el = ThreeDLayers({ layers: sampleLayers, gridColor: "#cccccc" });
     expect(el).not.toBeNull();
   });
 
-  it('renders with layer-specific color and opacity', () => {
+  it("renders with layer-specific color and opacity", () => {
     const layers = [
-      { label: 'Custom', data: [[1, 2], [3, 4]], color: '#ff0000', opacity: 0.5 },
+      {
+        label: "Custom",
+        data: [
+          [1, 2],
+          [3, 4],
+        ],
+        color: "#ff0000",
+        opacity: 0.5,
+      },
     ];
     const el = ThreeDLayers({ layers });
     expect(el).not.toBeNull();
@@ -99,37 +116,53 @@ describe('ThreeDLayers — happy path', () => {
 // Sad-path tests
 // ---------------------------------------------------------------------------
 
-describe('ThreeDLayers — sad path', () => {
-  it('handles empty layers array', () => {
+describe("ThreeDLayers — sad path", () => {
+  it("handles empty layers array", () => {
     const el = ThreeDLayers({ layers: [] });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('handles single layer with single point', () => {
+  it("handles single layer with single point", () => {
     const el = ThreeDLayers({
-      layers: [{ label: 'Point', data: [[5]] }],
+      layers: [{ label: "Point", data: [[5]] }],
     });
     expect(el).not.toBeNull();
   });
 
-  it('handles single layer with single row', () => {
+  it("handles single layer with single row", () => {
     const el = ThreeDLayers({
-      layers: [{ label: 'Row', data: [[1, 2, 3]] }],
+      layers: [{ label: "Row", data: [[1, 2, 3]] }],
     });
     expect(el).not.toBeNull();
   });
 
-  it('handles layer with all zeros', () => {
+  it("handles layer with all zeros", () => {
     const el = ThreeDLayers({
-      layers: [{ label: 'Flat', data: [[0, 0], [0, 0]] }],
+      layers: [
+        {
+          label: "Flat",
+          data: [
+            [0, 0],
+            [0, 0],
+          ],
+        },
+      ],
     });
     expect(el).not.toBeNull();
   });
 
-  it('handles layer with negative values', () => {
+  it("handles layer with negative values", () => {
     const el = ThreeDLayers({
-      layers: [{ label: 'Neg', data: [[-1, -2], [-3, -4]] }],
+      layers: [
+        {
+          label: "Neg",
+          data: [
+            [-1, -2],
+            [-3, -4],
+          ],
+        },
+      ],
     });
     expect(el).not.toBeNull();
   });
@@ -139,25 +172,25 @@ describe('ThreeDLayers — sad path', () => {
 // Default props tests
 // ---------------------------------------------------------------------------
 
-describe('ThreeDLayers — defaults', () => {
-  it('uses responsive width with viewBox', () => {
+describe("ThreeDLayers — defaults", () => {
+  it("uses responsive width with viewBox", () => {
     const el = ThreeDLayers({ layers: sampleLayers });
-    expect(el.props.width).toBe('100%');
-    expect(el.props.viewBox).toBe('0 0 700 500');
+    expect(el.props.width).toBe("100%");
+    expect(el.props.viewBox).toBe("0 0 700 500");
   });
 
   it('uses role="img"', () => {
     const el = ThreeDLayers({ layers: sampleLayers });
-    expect(el.props.role).toBe('img');
+    expect(el.props.role).toBe("img");
   });
 
-  it('uses default aria-label when no title', () => {
+  it("uses default aria-label when no title", () => {
     const el = ThreeDLayers({ layers: sampleLayers });
-    expect(el.props['aria-label']).toBe('3D layer visualization');
+    expect(el.props["aria-label"]).toBe("3D layer visualization");
   });
 
-  it('uses title as aria-label when provided', () => {
-    const el = ThreeDLayers({ layers: sampleLayers, title: 'Terrain' });
-    expect(el.props['aria-label']).toBe('Terrain');
+  it("uses title as aria-label when provided", () => {
+    const el = ThreeDLayers({ layers: sampleLayers, title: "Terrain" });
+    expect(el.props["aria-label"]).toBe("Terrain");
   });
 });

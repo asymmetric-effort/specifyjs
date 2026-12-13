@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect } from '@asymmetric-effort/nogginlessdom';
+import { describe, it, expect } from "@asymmetric-effort/nogginlessdom";
 import {
   generateVertices,
   generateEdges,
@@ -11,10 +11,10 @@ import {
   projectTo2D,
   numRotationAngles,
   generatePalette,
-} from '../src/hypercube';
+} from "../src/hypercube";
 
-describe('generateVertices', () => {
-  it('generates 4 vertices for dimension 2 (square)', () => {
+describe("generateVertices", () => {
+  it("generates 4 vertices for dimension 2 (square)", () => {
     const verts = generateVertices(2);
     expect(verts).toHaveLength(4);
     // Each vertex has 2 coordinates, each ±1
@@ -26,51 +26,51 @@ describe('generateVertices', () => {
     }
   });
 
-  it('generates 8 vertices for dimension 3 (cube)', () => {
+  it("generates 8 vertices for dimension 3 (cube)", () => {
     const verts = generateVertices(3);
     expect(verts).toHaveLength(8);
   });
 
-  it('generates 16 vertices for dimension 4 (tesseract)', () => {
+  it("generates 16 vertices for dimension 4 (tesseract)", () => {
     const verts = generateVertices(4);
     expect(verts).toHaveLength(16);
   });
 
-  it('generates 2 vertices for dimension 1 (line segment)', () => {
+  it("generates 2 vertices for dimension 1 (line segment)", () => {
     const verts = generateVertices(1);
     expect(verts).toHaveLength(2);
     expect(verts[0]!.coords).toEqual([-1]);
     expect(verts[1]!.coords).toEqual([1]);
   });
 
-  it('generates 64 vertices for dimension 6', () => {
+  it("generates 64 vertices for dimension 6", () => {
     expect(generateVertices(6)).toHaveLength(64);
   });
 
-  it('all vertices are unique', () => {
+  it("all vertices are unique", () => {
     const verts = generateVertices(4);
-    const strs = verts.map((v) => v.coords.join(','));
+    const strs = verts.map((v) => v.coords.join(","));
     expect(new Set(strs).size).toBe(16);
   });
 });
 
-describe('generateEdges', () => {
-  it('generates 4 edges for dimension 2 (square)', () => {
+describe("generateEdges", () => {
+  it("generates 4 edges for dimension 2 (square)", () => {
     const edges = generateEdges(2);
     expect(edges).toHaveLength(4);
   });
 
-  it('generates 12 edges for dimension 3 (cube)', () => {
+  it("generates 12 edges for dimension 3 (cube)", () => {
     const edges = generateEdges(3);
     expect(edges).toHaveLength(12);
   });
 
-  it('generates 32 edges for dimension 4 (tesseract)', () => {
+  it("generates 32 edges for dimension 4 (tesseract)", () => {
     const edges = generateEdges(4);
     expect(edges).toHaveLength(32);
   });
 
-  it('generates n * 2^(n-1) edges', () => {
+  it("generates n * 2^(n-1) edges", () => {
     for (let n = 1; n <= 6; n++) {
       const edges = generateEdges(n);
       const expected = n * Math.pow(2, n - 1);
@@ -78,20 +78,20 @@ describe('generateEdges', () => {
     }
   });
 
-  it('no duplicate edges', () => {
+  it("no duplicate edges", () => {
     const edges = generateEdges(4);
     const keys = edges.map((e) => `${e.source}-${e.target}`);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('source < target for all edges', () => {
+  it("source < target for all edges", () => {
     const edges = generateEdges(4);
     for (const e of edges) {
       expect(e.source).toBeLessThan(e.target);
     }
   });
 
-  it('connected vertices differ by exactly one bit', () => {
+  it("connected vertices differ by exactly one bit", () => {
     const edges = generateEdges(3);
     for (const e of edges) {
       const xor = e.source ^ e.target;
@@ -102,8 +102,8 @@ describe('generateEdges', () => {
   });
 });
 
-describe('numRotationAngles', () => {
-  it('returns C(n,2) for each dimension', () => {
+describe("numRotationAngles", () => {
+  it("returns C(n,2) for each dimension", () => {
     expect(numRotationAngles(2)).toBe(1);
     expect(numRotationAngles(3)).toBe(3);
     expect(numRotationAngles(4)).toBe(6);
@@ -112,8 +112,8 @@ describe('numRotationAngles', () => {
   });
 });
 
-describe('buildRotationMatrix', () => {
-  it('returns identity for zero angles', () => {
+describe("buildRotationMatrix", () => {
+  it("returns identity for zero angles", () => {
     const mat = buildRotationMatrix(3, [0, 0, 0]);
     expect(mat).toHaveLength(3);
     for (let i = 0; i < 3; i++) {
@@ -123,7 +123,7 @@ describe('buildRotationMatrix', () => {
     }
   });
 
-  it('returns correct 2D rotation', () => {
+  it("returns correct 2D rotation", () => {
     const theta = Math.PI / 4; // 45 degrees
     const mat = buildRotationMatrix(2, [theta]);
     const c = Math.cos(theta);
@@ -134,7 +134,7 @@ describe('buildRotationMatrix', () => {
     expect(mat[1]![1]).toBeCloseTo(c);
   });
 
-  it('handles missing angles (defaults to 0)', () => {
+  it("handles missing angles (defaults to 0)", () => {
     const mat = buildRotationMatrix(3, []); // no rotations
     // Should be identity
     for (let i = 0; i < 3; i++) {
@@ -143,8 +143,8 @@ describe('buildRotationMatrix', () => {
   });
 });
 
-describe('transformVec', () => {
-  it('identity transform preserves vector', () => {
+describe("transformVec", () => {
+  it("identity transform preserves vector", () => {
     const mat = buildRotationMatrix(3, [0, 0, 0]);
     const v = { coords: [1, 2, 3] };
     const result = transformVec(mat, v);
@@ -153,7 +153,7 @@ describe('transformVec', () => {
     expect(result[2]).toBeCloseTo(3);
   });
 
-  it('90-degree 2D rotation swaps axes', () => {
+  it("90-degree 2D rotation swaps axes", () => {
     const mat = buildRotationMatrix(2, [Math.PI / 2]);
     const v = { coords: [1, 0] };
     const result = transformVec(mat, v);
@@ -162,25 +162,25 @@ describe('transformVec', () => {
   });
 });
 
-describe('projectTo2D', () => {
-  it('returns first two coords with no perspective', () => {
+describe("projectTo2D", () => {
+  it("returns first two coords with no perspective", () => {
     const result = projectTo2D([3, 7, 1, 2], 0);
     expect(result.x).toBe(3);
     expect(result.y).toBe(7);
   });
 
-  it('computes depth as average of remaining coords', () => {
+  it("computes depth as average of remaining coords", () => {
     const result = projectTo2D([0, 0, 4, 6], 0);
     expect(result.depth).toBe(5);
   });
 
-  it('perspective scales by depth', () => {
+  it("perspective scales by depth", () => {
     const near = projectTo2D([1, 0, -1], 0.5);
     const far = projectTo2D([1, 0, 1], 0.5);
     expect(Math.abs(near.x)).toBeGreaterThan(Math.abs(far.x));
   });
 
-  it('handles 2D input (no depth dimensions)', () => {
+  it("handles 2D input (no depth dimensions)", () => {
     const result = projectTo2D([5, 10], 0);
     expect(result.x).toBe(5);
     expect(result.y).toBe(10);
@@ -188,31 +188,31 @@ describe('projectTo2D', () => {
   });
 });
 
-describe('generateHypercube', () => {
-  it('returns correct vertex and edge counts for dim 3', () => {
+describe("generateHypercube", () => {
+  it("returns correct vertex and edge counts for dim 3", () => {
     const data = generateHypercube(3);
     expect(data.vertices).toHaveLength(8);
     expect(data.edges).toHaveLength(12);
     expect(data.dimension).toBe(3);
   });
 
-  it('returns correct counts for dim 4', () => {
+  it("returns correct counts for dim 4", () => {
     const data = generateHypercube(4);
     expect(data.vertices).toHaveLength(16);
     expect(data.edges).toHaveLength(32);
   });
 
-  it('vertices have x, y, depth fields', () => {
+  it("vertices have x, y, depth fields", () => {
     const data = generateHypercube(3);
     for (const v of data.vertices) {
-      expect(typeof v.x).toBe('number');
-      expect(typeof v.y).toBe('number');
-      expect(typeof v.depth).toBe('number');
+      expect(typeof v.x).toBe("number");
+      expect(typeof v.y).toBe("number");
+      expect(typeof v.depth).toBe("number");
       expect(v.id).toBeGreaterThanOrEqual(0);
     }
   });
 
-  it('applies scale factor', () => {
+  it("applies scale factor", () => {
     const small = generateHypercube(3, [], 0, 1);
     const big = generateHypercube(3, [], 0, 100);
     // Vertices in `big` should be ~100x further from origin
@@ -221,7 +221,7 @@ describe('generateHypercube', () => {
     expect(bigMax / smallMax).toBeCloseTo(100, 0);
   });
 
-  it('different angles produce different projections', () => {
+  it("different angles produce different projections", () => {
     const a = generateHypercube(3, [0, 0, 0], 0, 100);
     const b = generateHypercube(3, [1, 0.5, 0.3], 0, 100);
     // At least one vertex should have moved
@@ -234,20 +234,20 @@ describe('generateHypercube', () => {
   });
 });
 
-describe('generatePalette', () => {
-  it('generates correct number of colors', () => {
+describe("generatePalette", () => {
+  it("generates correct number of colors", () => {
     expect(generatePalette(5)).toHaveLength(5);
     expect(generatePalette(16)).toHaveLength(16);
   });
 
-  it('generates valid HSL strings', () => {
+  it("generates valid HSL strings", () => {
     const colors = generatePalette(4);
     for (const c of colors) {
       expect(c).toMatch(/^hsl\(\d+, \d+%, \d+%\)$/);
     }
   });
 
-  it('generates distinct hues', () => {
+  it("generates distinct hues", () => {
     const colors = generatePalette(4);
     const hues = colors.map((c) => parseInt(c.match(/\d+/)![0]));
     expect(new Set(hues).size).toBe(4);

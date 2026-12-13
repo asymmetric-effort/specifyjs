@@ -2,12 +2,12 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect } from '@asymmetric-effort/nogginlessdom';
-import { Mesh } from '../src/mesh';
+import { describe, it, expect } from "@asymmetric-effort/nogginlessdom";
+import { Mesh } from "../src/mesh";
 
-describe('Mesh.createCylinderSolid', () => {
-  describe('happy path', () => {
-    it('creates a mesh with default parameters (24 radial, caps=true)', () => {
+describe("Mesh.createCylinderSolid", () => {
+  describe("happy path", () => {
+    it("creates a mesh with default parameters (24 radial, caps=true)", () => {
       const mesh = Mesh.createCylinderSolid(1, 2);
       // Body: 2 * (24+1) = 50 vertices
       // Bottom cap: 1 + 25 = 26 vertices
@@ -18,14 +18,14 @@ describe('Mesh.createCylinderSolid', () => {
       expect(mesh.indexCount).toBe(144 + 144);
     });
 
-    it('creates correct vertex count without caps', () => {
+    it("creates correct vertex count without caps", () => {
       const mesh = Mesh.createCylinderSolid(1, 2, { caps: false });
       // Body only: 2 * (24+1) = 50
       expect(mesh.vertexCount).toBe(50);
       expect(mesh.indexCount).toBe(24 * 2 * 3);
     });
 
-    it('body vertex positions lie on correct circles', () => {
+    it("body vertex positions lie on correct circles", () => {
       const radius = 2;
       const height = 4;
       const mesh = Mesh.createCylinderSolid(radius, height, { caps: false });
@@ -40,7 +40,7 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('body normals point radially outward', () => {
+    it("body normals point radially outward", () => {
       const mesh = Mesh.createCylinderSolid(1, 2, { caps: false });
       for (let i = 0; i < mesh.vertexCount; i++) {
         const nx = mesh.normals[i * 3]!;
@@ -53,8 +53,11 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('cap normals point along axis', () => {
-      const mesh = Mesh.createCylinderSolid(1, 2, { caps: true, radialSegments: 8 });
+    it("cap normals point along axis", () => {
+      const mesh = Mesh.createCylinderSolid(1, 2, {
+        caps: true,
+        radialSegments: 8,
+      });
       // Body: 2 * 9 = 18 vertices
       // Bottom cap: 1 + 9 = 10
       // Top cap: 1 + 9 = 10
@@ -72,7 +75,7 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('index buffer references valid vertices', () => {
+    it("index buffer references valid vertices", () => {
       const mesh = Mesh.createCylinderSolid(1, 2);
       for (let i = 0; i < mesh.indexCount; i++) {
         expect(mesh.indices[i]).toBeGreaterThanOrEqual(0);
@@ -80,8 +83,12 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('topRadius=0 produces a cone (top ring at origin)', () => {
-      const mesh = Mesh.createCylinderSolid(1, 2, { topRadius: 0, caps: false, radialSegments: 8 });
+    it("topRadius=0 produces a cone (top ring at origin)", () => {
+      const mesh = Mesh.createCylinderSolid(1, 2, {
+        topRadius: 0,
+        caps: false,
+        radialSegments: 8,
+      });
       const topRingStart = 9; // second ring
       for (let i = topRingStart; i < topRingStart + 9; i++) {
         const x = mesh.vertices[i * 3]!;
@@ -91,10 +98,14 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('topRadius different from radius creates tapered cylinder', () => {
+    it("topRadius different from radius creates tapered cylinder", () => {
       const botR = 2;
       const topR = 1;
-      const mesh = Mesh.createCylinderSolid(botR, 4, { topRadius: topR, caps: false, radialSegments: 8 });
+      const mesh = Mesh.createCylinderSolid(botR, 4, {
+        topRadius: topR,
+        caps: false,
+        radialSegments: 8,
+      });
       const vertsPerRing = 9;
 
       // Check bottom ring radius
@@ -114,8 +125,11 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('normals are unit length for tapered cylinder', () => {
-      const mesh = Mesh.createCylinderSolid(2, 4, { topRadius: 0.5, caps: false });
+    it("normals are unit length for tapered cylinder", () => {
+      const mesh = Mesh.createCylinderSolid(2, 4, {
+        topRadius: 0.5,
+        caps: false,
+      });
       for (let i = 0; i < mesh.vertexCount; i++) {
         const nx = mesh.normals[i * 3]!;
         const ny = mesh.normals[i * 3 + 1]!;
@@ -126,13 +140,13 @@ describe('Mesh.createCylinderSolid', () => {
     });
   });
 
-  describe('sad path', () => {
-    it('handles zero radius gracefully', () => {
+  describe("sad path", () => {
+    it("handles zero radius gracefully", () => {
       const mesh = Mesh.createCylinderSolid(0, 2);
       expect(mesh.vertexCount).toBeGreaterThan(0);
     });
 
-    it('handles negative height gracefully (uses absolute value)', () => {
+    it("handles negative height gracefully (uses absolute value)", () => {
       const mesh = Mesh.createCylinderSolid(1, -3);
       expect(mesh.vertexCount).toBeGreaterThan(0);
       const halfH = 1.5;
@@ -145,7 +159,7 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('handles negative radius gracefully (uses absolute value)', () => {
+    it("handles negative radius gracefully (uses absolute value)", () => {
       const mesh = Mesh.createCylinderSolid(-2, 4, { caps: false });
       for (let i = 0; i < mesh.vertexCount; i++) {
         const x = mesh.vertices[i * 3]!;
@@ -155,18 +169,24 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('clamps radialSegments to minimum 3', () => {
-      const mesh = Mesh.createCylinderSolid(1, 2, { radialSegments: 1, caps: false });
+    it("clamps radialSegments to minimum 3", () => {
+      const mesh = Mesh.createCylinderSolid(1, 2, {
+        radialSegments: 1,
+        caps: false,
+      });
       // Body: 2 * (3+1) = 8 vertices
       expect(mesh.vertexCount).toBe(8);
     });
 
-    it('handles very large segment count without crashing', () => {
-      const mesh = Mesh.createCylinderSolid(1, 2, { radialSegments: 256, caps: false });
+    it("handles very large segment count without crashing", () => {
+      const mesh = Mesh.createCylinderSolid(1, 2, {
+        radialSegments: 256,
+        caps: false,
+      });
       expect(mesh.vertexCount).toBe(2 * 257);
     });
 
-    it('handles height=0 gracefully', () => {
+    it("handles height=0 gracefully", () => {
       const mesh = Mesh.createCylinderSolid(1, 0, { caps: false });
       expect(mesh.vertexCount).toBeGreaterThan(0);
       // Both rings should be at y=0
@@ -175,8 +195,12 @@ describe('Mesh.createCylinderSolid', () => {
       }
     });
 
-    it('negative topRadius uses absolute value', () => {
-      const mesh = Mesh.createCylinderSolid(1, 2, { topRadius: -0.5, caps: false, radialSegments: 8 });
+    it("negative topRadius uses absolute value", () => {
+      const mesh = Mesh.createCylinderSolid(1, 2, {
+        topRadius: -0.5,
+        caps: false,
+        radialSegments: 8,
+      });
       const vertsPerRing = 9;
       for (let i = vertsPerRing; i < vertsPerRing * 2; i++) {
         const x = mesh.vertices[i * 3]!;

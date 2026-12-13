@@ -190,8 +190,8 @@ export { App };
   }
 
   // Check for JS output files
-  const distFiles = readdirSync(distDir, { recursive: true }).filter(
-    (f) => f.toString().endsWith('.js'),
+  const distFiles = readdirSync(distDir, { recursive: true }).filter((f) =>
+    f.toString().endsWith('.js'),
   );
   if (distFiles.length === 0) {
     fail('No JS files in dist/');

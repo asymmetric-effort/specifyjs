@@ -1,9 +1,18 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, beforeEach, afterEach } from '@asymmetric-effort/nogginlessdom';
-import { HeatMap } from '../src/index';
-import { installMockDispatcher, teardownMockDispatcher } from '../../../_test-helpers/mock-dispatcher';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+} from "@asymmetric-effort/nogginlessdom";
+import { HeatMap } from "../src/index";
+import {
+  installMockDispatcher,
+  teardownMockDispatcher,
+} from "../../../_test-helpers/mock-dispatcher";
 
 beforeEach(() => installMockDispatcher());
 afterEach(() => teardownMockDispatcher());
@@ -18,51 +27,58 @@ const sampleData = [
 // Happy-path tests
 // ---------------------------------------------------------------------------
 
-describe('HeatMap — happy path', () => {
-  it('renders with 2D data grid', () => {
+describe("HeatMap — happy path", () => {
+  it("renders with 2D data grid", () => {
     const el = HeatMap({ data: sampleData });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('renders with row and column labels', () => {
+  it("renders with row and column labels", () => {
     const el = HeatMap({
       data: sampleData,
-      rowLabels: ['Row A', 'Row B', 'Row C'],
-      columnLabels: ['Col 1', 'Col 2', 'Col 3'],
+      rowLabels: ["Row A", "Row B", "Row C"],
+      columnLabels: ["Col 1", "Col 2", "Col 3"],
     });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('renders with custom dimensions', () => {
+  it("renders with custom dimensions", () => {
     const el = HeatMap({ data: sampleData, width: 800, height: 600 });
-    expect(el.props.width).toBe('100%');
+    expect(el.props.width).toBe("100%");
   });
 
-  it('renders with showValues enabled', () => {
+  it("renders with showValues enabled", () => {
     const el = HeatMap({ data: sampleData, showValues: true });
     expect(el).not.toBeNull();
   });
 
-  it('renders with custom color scale', () => {
-    const el = HeatMap({ data: sampleData, colorScale: ['#000000', '#ffffff'] });
+  it("renders with custom color scale", () => {
+    const el = HeatMap({
+      data: sampleData,
+      colorScale: ["#000000", "#ffffff"],
+    });
     expect(el).not.toBeNull();
   });
 
-  it('renders with explicit min/max values', () => {
+  it("renders with explicit min/max values", () => {
     const el = HeatMap({ data: sampleData, minValue: 0, maxValue: 100 });
     expect(el).not.toBeNull();
   });
 
-  it('renders with title', () => {
-    const el = HeatMap({ data: sampleData, title: 'Temperature' });
+  it("renders with title", () => {
+    const el = HeatMap({ data: sampleData, title: "Temperature" });
     expect(el).not.toBeNull();
-    expect(el.props['aria-label']).toBe('Temperature');
+    expect(el.props["aria-label"]).toBe("Temperature");
   });
 
-  it('renders with custom cell border', () => {
-    const el = HeatMap({ data: sampleData, cellBorderColor: '#ccc', cellBorderWidth: 2 });
+  it("renders with custom cell border", () => {
+    const el = HeatMap({
+      data: sampleData,
+      cellBorderColor: "#ccc",
+      cellBorderWidth: 2,
+    });
     expect(el).not.toBeNull();
   });
 });
@@ -71,32 +87,42 @@ describe('HeatMap — happy path', () => {
 // Sad-path tests
 // ---------------------------------------------------------------------------
 
-describe('HeatMap — sad path', () => {
-  it('handles empty data array', () => {
+describe("HeatMap — sad path", () => {
+  it("handles empty data array", () => {
     const el = HeatMap({ data: [] });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
-    expect(el.props['aria-label']).toBe('Heat map — no data');
+    expect(el.type).toBe("svg");
+    expect(el.props["aria-label"]).toBe("Heat map — no data");
   });
 
-  it('handles single cell', () => {
+  it("handles single cell", () => {
     const el = HeatMap({ data: [[42]] });
     expect(el).not.toBeNull();
-    expect(el.type).toBe('svg');
+    expect(el.type).toBe("svg");
   });
 
-  it('handles rows of different lengths', () => {
+  it("handles rows of different lengths", () => {
     const el = HeatMap({ data: [[1, 2], [3]] });
     expect(el).not.toBeNull();
   });
 
-  it('handles all same values', () => {
-    const el = HeatMap({ data: [[5, 5], [5, 5]] });
+  it("handles all same values", () => {
+    const el = HeatMap({
+      data: [
+        [5, 5],
+        [5, 5],
+      ],
+    });
     expect(el).not.toBeNull();
   });
 
-  it('handles negative values', () => {
-    const el = HeatMap({ data: [[-10, 0], [5, 10]] });
+  it("handles negative values", () => {
+    const el = HeatMap({
+      data: [
+        [-10, 0],
+        [5, 10],
+      ],
+    });
     expect(el).not.toBeNull();
   });
 });
@@ -105,24 +131,24 @@ describe('HeatMap — sad path', () => {
 // Default props tests
 // ---------------------------------------------------------------------------
 
-describe('HeatMap — defaults', () => {
-  it('uses default width of 600', () => {
+describe("HeatMap — defaults", () => {
+  it("uses default width of 600", () => {
     const el = HeatMap({ data: sampleData });
-    expect(el.props.width).toBe('100%');
+    expect(el.props.width).toBe("100%");
   });
 
-  it('uses default height of 400', () => {
+  it("uses default height of 400", () => {
     const el = HeatMap({ data: sampleData });
   });
 
   it('uses aria-label "Heat map" when no title', () => {
     const el = HeatMap({ data: sampleData });
-    expect(el.props['aria-label']).toBe('Heat map');
+    expect(el.props["aria-label"]).toBe("Heat map");
   });
 
-  it('sets role to img', () => {
+  it("sets role to img", () => {
     const el = HeatMap({ data: sampleData });
-    expect(el.props.role).toBe('img');
+    expect(el.props.role).toBe("img");
   });
 });
 
@@ -131,7 +157,7 @@ describe('HeatMap — defaults', () => {
 // ---------------------------------------------------------------------------
 
 /** Hardcoded dark text colors that are invisible on dark backgrounds. */
-const DARK_ONLY_FILLS = ['#111827', '#374151', '#6b7280', '#1f2937', '#4b5563'];
+const DARK_ONLY_FILLS = ["#111827", "#374151", "#6b7280", "#1f2937", "#4b5563"];
 
 /** Flatten props.children into an array of vnodes. */
 function flatChildren(el: any): any[] {
@@ -146,9 +172,9 @@ function collectTextFills(root: any): { key: string; fill: string }[] {
   const stack: any[] = [root];
   while (stack.length > 0) {
     const node = stack.pop();
-    if (!node || typeof node !== 'object') continue;
-    if (node.type === 'text' && node.props?.fill) {
-      results.push({ key: node.key ?? '(unknown)', fill: node.props.fill });
+    if (!node || typeof node !== "object") continue;
+    if (node.type === "text" && node.props?.fill) {
+      results.push({ key: node.key ?? "(unknown)", fill: node.props.fill });
     }
     const children = node.children ?? node.props?.children;
     if (Array.isArray(children)) {
@@ -160,32 +186,33 @@ function collectTextFills(root: any): { key: string; fill: string }[] {
   return results;
 }
 
-describe('HeatMap — dark mode text colors', () => {
-  it('title text uses currentColor instead of hardcoded dark fill', () => {
-    const el = HeatMap({ data: sampleData, title: 'My Heat Map' });
+describe("HeatMap — dark mode text colors", () => {
+  it("title text uses currentColor instead of hardcoded dark fill", () => {
+    const el = HeatMap({ data: sampleData, title: "My Heat Map" });
     const children = flatChildren(el);
-    const titleEl = children.find((c: any) => c?.key === 'title');
+    const titleEl = children.find((c: any) => c?.key === "title");
     expect(titleEl).toBeTruthy();
-    expect(titleEl.props.fill).toBe('currentColor');
+    expect(titleEl.props.fill).toBe("currentColor");
   });
 
-  it('row and column labels use currentColor', () => {
+  it("row and column labels use currentColor", () => {
     const el = HeatMap({
       data: sampleData,
-      rowLabels: ['A', 'B', 'C'],
-      columnLabels: ['X', 'Y', 'Z'],
+      rowLabels: ["A", "B", "C"],
+      columnLabels: ["X", "Y", "Z"],
     });
     const children = flatChildren(el);
     const labels = children.filter(
-      (c: any) => c?.key?.startsWith('row-label-') || c?.key?.startsWith('col-label-'),
+      (c: any) =>
+        c?.key?.startsWith("row-label-") || c?.key?.startsWith("col-label-"),
     );
     expect(labels.length).toBeGreaterThan(0);
     for (const label of labels) {
-      expect(label.props.fill).toBe('currentColor');
+      expect(label.props.fill).toBe("currentColor");
     }
   });
 
-  it('empty state text uses currentColor with opacity', () => {
+  it("empty state text uses currentColor with opacity", () => {
     const el = HeatMap({ data: [] });
     const fills = collectTextFills(el);
     for (const entry of fills) {
@@ -193,12 +220,12 @@ describe('HeatMap — dark mode text colors', () => {
     }
   });
 
-  it('no text element uses a hardcoded dark-only fill', () => {
+  it("no text element uses a hardcoded dark-only fill", () => {
     const el = HeatMap({
       data: sampleData,
-      title: 'Test',
-      rowLabels: ['A', 'B', 'C'],
-      columnLabels: ['X', 'Y', 'Z'],
+      title: "Test",
+      rowLabels: ["A", "B", "C"],
+      columnLabels: ["X", "Y", "Z"],
     });
     const fills = collectTextFills(el);
     for (const entry of fills) {

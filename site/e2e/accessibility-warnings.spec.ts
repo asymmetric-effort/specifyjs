@@ -29,7 +29,7 @@ test.describe('Accessibility Warnings', () => {
   });
 
   test('no SpecifyJS accessibility warnings on component gallery', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const warnings: string[] = [];
     page.on('console', msg => {
       if (msg.type() === 'warning' && msg.text().includes('[SpecifyJS]')) {

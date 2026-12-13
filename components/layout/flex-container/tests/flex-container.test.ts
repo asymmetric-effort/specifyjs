@@ -33,31 +33,31 @@ describe("FlexContainer", () => {
       render(createElement(FlexContainer, null));
       const el = container.querySelector(".flex-container") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.display).toBe("flex");
+      expect(window.getComputedStyle(el).display).toBe("flex");
     });
 
     it("renders with direction column", () => {
       render(createElement(FlexContainer, { direction: "column" }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.flexDirection).toBe("column");
+      expect(window.getComputedStyle(el).flexDirection).toBe("column");
     });
 
     it("renders with direction row-reverse", () => {
       render(createElement(FlexContainer, { direction: "row-reverse" }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.flexDirection).toBe("row-reverse");
+      expect(window.getComputedStyle(el).flexDirection).toBe("row-reverse");
     });
 
     it("renders with wrap", () => {
       render(createElement(FlexContainer, { wrap: "wrap" }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.flexWrap).toBe("wrap");
+      expect(window.getComputedStyle(el).flexWrap).toBe("wrap");
     });
 
     it("renders with gap", () => {
       render(createElement(FlexContainer, { gap: "12px" }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.gap).toBe("12px");
+      expect(window.getComputedStyle(el).gap).toBe("12px");
     });
 
     it("renders with alignItems and justifyContent", () => {
@@ -68,14 +68,14 @@ describe("FlexContainer", () => {
         }),
       );
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.alignItems).toBe("center");
-      expect(el.style.justifyContent).toBe("space-between");
+      expect(window.getComputedStyle(el).alignItems).toBe("center");
+      expect(window.getComputedStyle(el).justifyContent).toBe("space-between");
     });
 
     it("renders as inline-flex when inline is true", () => {
       render(createElement(FlexContainer, { inline: true }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.display).toBe("inline-flex");
+      expect(window.getComputedStyle(el).display).toBe("inline-flex");
     });
 
     it("renders children inside", () => {
@@ -108,8 +108,8 @@ describe("FlexContainer", () => {
         ".flex-container.my-flex",
       ) as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.maxWidth).toBe("500px");
-      expect(el.style.flexDirection).toBe("column-reverse");
+      expect(window.getComputedStyle(el).maxWidth).toBe("500px");
+      expect(window.getComputedStyle(el).flexDirection).toBe("column-reverse");
     });
   });
 
@@ -128,7 +128,7 @@ describe("FlexContainer", () => {
     it("defaults to flex (not inline-flex) when inline is false", () => {
       render(createElement(FlexContainer, { inline: false }));
       const el = container.querySelector(".flex-container") as HTMLElement;
-      expect(el.style.display).toBe("flex");
+      expect(window.getComputedStyle(el).display).toBe("flex");
     });
   });
 });
@@ -144,27 +144,27 @@ describe("FlexItem", () => {
     it("renders with flex shorthand", () => {
       render(createElement(FlexItem, { flex: "1 1 auto" }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.flex).toBe("1 1 auto");
+      expect(window.getComputedStyle(el).flex).toBe("1 1 auto");
     });
 
     it("renders with grow, shrink, basis", () => {
       render(createElement(FlexItem, { grow: 2, shrink: 0, basis: "200px" }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.flexGrow).toBe("2");
-      expect(el.style.flexShrink).toBe("0");
-      expect(el.style.flexBasis).toBe("200px");
+      expect(window.getComputedStyle(el).flexGrow).toBe("2");
+      expect(window.getComputedStyle(el).flexShrink).toBe("0");
+      expect(window.getComputedStyle(el).flexBasis).toBe("200px");
     });
 
     it("renders with alignSelf", () => {
       render(createElement(FlexItem, { alignSelf: "stretch" }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.alignSelf).toBe("stretch");
+      expect(window.getComputedStyle(el).alignSelf).toBe("stretch");
     });
 
     it("renders with order", () => {
       render(createElement(FlexItem, { order: 5 }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.order).toBe("5");
+      expect(window.getComputedStyle(el).order).toBe("5");
     });
 
     it("renders children inside", () => {
@@ -195,7 +195,7 @@ describe("FlexItem", () => {
         ".flex-item.custom-item",
       ) as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.color).toBe("red");
+      expect(window.getComputedStyle(el).color).toBe("red");
     });
   });
 
@@ -214,13 +214,13 @@ describe("FlexItem", () => {
     it("handles grow of zero", () => {
       render(createElement(FlexItem, { grow: 0 }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.flexGrow).toBe("0");
+      expect(window.getComputedStyle(el).flexGrow).toBe("0");
     });
 
     it("handles order of zero", () => {
       render(createElement(FlexItem, { order: 0 }));
       const el = container.querySelector(".flex-item") as HTMLElement;
-      expect(el.style.order).toBe("0");
+      expect(window.getComputedStyle(el).order).toBe("0");
     });
   });
 });

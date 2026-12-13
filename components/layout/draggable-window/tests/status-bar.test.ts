@@ -157,7 +157,7 @@ describe("StatusBar", () => {
         ".status-bar__item--clickable",
       ) as HTMLElement;
       expect(item).toBeTruthy();
-      expect(item.style.cursor).toBe("pointer");
+      expect(window.getComputedStyle(item).cursor).toBe("pointer");
     });
 
     it("items without onClick have default cursor", () => {
@@ -167,7 +167,7 @@ describe("StatusBar", () => {
         }),
       );
       const item = container.querySelector(".status-bar__item") as HTMLElement;
-      expect(item.style.cursor).toBe("default");
+      expect(window.getComputedStyle(item).cursor).toBe("default");
       expect(item.classList.contains("status-bar__item--clickable")).toBe(
         false,
       );
@@ -235,7 +235,7 @@ describe("StatusBar", () => {
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
       // nogginlessdom stores hex as-is; jsdom normalizes to rgb
-      expect(bar.style.backgroundColor).toContain("ff0000");
+      expect(window.getComputedStyle(bar).backgroundColor).toContain("ff0000");
     });
 
     it("applies custom color", () => {
@@ -246,7 +246,7 @@ describe("StatusBar", () => {
         }),
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
-      expect(bar.style.color).toContain("000000");
+      expect(window.getComputedStyle(bar).color).toContain("000000");
     });
 
     it("applies custom height", () => {
@@ -257,7 +257,7 @@ describe("StatusBar", () => {
         }),
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
-      expect(bar.style.height).toBe("30px");
+      expect(window.getComputedStyle(bar).height).toBe("30px");
     });
 
     it("uses default backgroundColor when not specified", () => {
@@ -267,7 +267,7 @@ describe("StatusBar", () => {
         }),
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
-      expect(bar.style.backgroundColor).toContain("007acc");
+      expect(window.getComputedStyle(bar).backgroundColor).toContain("007acc");
     });
 
     it("uses default color when not specified", () => {
@@ -277,7 +277,7 @@ describe("StatusBar", () => {
         }),
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
-      expect(bar.style.color).toContain("ffffff");
+      expect(window.getComputedStyle(bar).color).toContain("ffffff");
     });
 
     it("uses default height of 22px when not specified", () => {
@@ -287,7 +287,7 @@ describe("StatusBar", () => {
         }),
       );
       const bar = container.querySelector(".status-bar") as HTMLElement;
-      expect(bar.style.height).toBe("22px");
+      expect(window.getComputedStyle(bar).height).toBe("22px");
     });
   });
 });
@@ -354,7 +354,7 @@ describe("DraggableWindow with StatusBar", () => {
     );
     const statusBar = container.querySelector(".status-bar") as HTMLElement;
     expect(statusBar).toBeTruthy();
-    expect(statusBar.style.height).toBe("28px");
+    expect(window.getComputedStyle(statusBar).height).toBe("28px");
   });
 
   it("renders body and StatusBar as siblings within the window", () => {
@@ -392,7 +392,7 @@ describe("DraggableWindow with StatusBar", () => {
       }),
     );
     const statusBar = container.querySelector(".status-bar") as HTMLElement;
-    expect(statusBar.style.flexShrink).toBe("0");
+    expect(window.getComputedStyle(statusBar).flexShrink).toBe("0");
   });
 
   it("body retains flex 1 when StatusBar is present", () => {
@@ -408,6 +408,6 @@ describe("DraggableWindow with StatusBar", () => {
     const body = container.querySelector(
       ".draggable-window__body",
     ) as HTMLElement;
-    expect(body.style.flex).toBe("1");
+    expect(window.getComputedStyle(body).flex).toBe("1");
   });
 });

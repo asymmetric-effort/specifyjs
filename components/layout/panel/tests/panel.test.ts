@@ -78,25 +78,25 @@ describe("Panel", () => {
     it("renders with border by default", () => {
       render(createElement(Panel, null));
       const el = container.querySelector(".panel") as HTMLElement;
-      expect(el.style.border).toContain("1px solid");
+      expect(window.getComputedStyle(el).border).toContain("1px solid");
     });
 
     it("renders without border when bordered is false", () => {
       render(createElement(Panel, { bordered: false }));
       const el = container.querySelector(".panel") as HTMLElement;
-      expect(el.style.border).toBe("");
+      expect(window.getComputedStyle(el).border).toBe("");
     });
 
     it("renders with shadow sm", () => {
       render(createElement(Panel, { shadow: "sm" }));
       const el = container.querySelector(".panel") as HTMLElement;
-      expect(el.style.boxShadow).toContain("1px 3px");
+      expect(window.getComputedStyle(el).boxShadow).toContain("1px 3px");
     });
 
     it("renders with shadow md", () => {
       render(createElement(Panel, { shadow: "md" }));
       const el = container.querySelector(".panel") as HTMLElement;
-      expect(el.style.boxShadow).toContain("4px 6px");
+      expect(window.getComputedStyle(el).boxShadow).toContain("4px 6px");
     });
 
     it("renders with all props set", () => {
@@ -119,7 +119,7 @@ describe("Panel", () => {
       );
       const el = container.querySelector(".panel.custom-panel") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.width).toBe("400px");
+      expect(window.getComputedStyle(el).width).toBe("400px");
     });
   });
 
@@ -157,7 +157,7 @@ describe("Panel", () => {
       const wrapper = container.querySelector(
         ".panel__body-wrapper",
       ) as HTMLElement;
-      expect(wrapper.style.maxHeight).toMatch(/^0(px)?$/);
+      expect(window.getComputedStyle(wrapper).maxHeight).toMatch(/^0(px)?$/);
     });
 
     it("toggles collapsed state on header click", async () => {
@@ -204,13 +204,13 @@ describe("Panel", () => {
     it("header has pointer cursor when collapsible", () => {
       render(createElement(Panel, { collapsible: true, title: "Test" }));
       const header = container.querySelector(".panel__header") as HTMLElement;
-      expect(header.style.cursor).toBe("pointer");
+      expect(window.getComputedStyle(header).cursor).toBe("pointer");
     });
 
     it("header has default cursor when not collapsible", () => {
       render(createElement(Panel, { collapsible: false, title: "Test" }));
       const header = container.querySelector(".panel__header") as HTMLElement;
-      expect(header.style.cursor).toBe("default");
+      expect(window.getComputedStyle(header).cursor).toBe("default");
     });
   });
 
@@ -239,7 +239,7 @@ describe("Panel", () => {
     it("shadow defaults to none", () => {
       render(createElement(Panel, null));
       const el = container.querySelector(".panel") as HTMLElement;
-      expect(el.style.boxShadow).toBe("none");
+      expect(window.getComputedStyle(el).boxShadow).toBe("none");
     });
   });
 });

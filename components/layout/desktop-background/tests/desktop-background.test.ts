@@ -43,19 +43,19 @@ describe("DesktopBackground", () => {
     it("renders with position relative", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.position).toBe("relative");
+      expect(window.getComputedStyle(el).position).toBe("relative");
     });
 
     it("defaults to overflow visible", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.overflow).toBe("visible");
+      expect(window.getComputedStyle(el).overflow).toBe("visible");
     });
 
     it("accepts overflow prop", () => {
       render(createElement(DesktopBackground, { overflow: "hidden" }));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.overflow).toBe("hidden");
+      expect(window.getComputedStyle(el).overflow).toBe("hidden");
     });
 
     it("absolutely-positioned children are visible with default overflow", () => {
@@ -83,27 +83,27 @@ describe("DesktopBackground", () => {
       const parent = container.querySelector(
         ".desktop-background",
       ) as HTMLElement;
-      expect(parent.style.overflow).toBe("visible");
+      expect(window.getComputedStyle(parent).overflow).toBe("visible");
     });
 
     it("renders with cursor default", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.cursor).toBe("default");
+      expect(window.getComputedStyle(el).cursor).toBe("default");
     });
 
     it("renders with 100% width and height", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.width).toBe("100%");
-      expect(el.style.height).toBe("100%");
+      expect(window.getComputedStyle(el).width).toBe("100%");
+      expect(window.getComputedStyle(el).height).toBe("100%");
     });
 
     it("renders with no padding or margin", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.margin).toBe("0px");
-      expect(el.style.padding).toBe("0px");
+      expect(window.getComputedStyle(el).margin).toBe("0px");
+      expect(window.getComputedStyle(el).padding).toBe("0px");
     });
 
     it("renders children content", () => {
@@ -138,8 +138,8 @@ describe("DesktopBackground", () => {
         ".desktop-background__content",
       ) as HTMLElement;
       expect(content).toBeTruthy();
-      expect(content.style.position).toBe("relative");
-      expect(content.style.zIndex).toBe("1");
+      expect(window.getComputedStyle(content).position).toBe("relative");
+      expect(window.getComputedStyle(content).zIndex).toBe("1");
     });
   });
 
@@ -152,13 +152,13 @@ describe("DesktopBackground", () => {
       render(createElement(DesktopBackground, null));
       const el = container.querySelector(".desktop-background") as HTMLElement;
       // jsdom normalizes hex colors to rgb
-      expect(el.style.backgroundColor).toContain("44, 0, 30");
+      expect(window.getComputedStyle(el).backgroundColor).toContain("44, 0, 30");
     });
 
     it("uses custom background color", () => {
       render(createElement(DesktopBackground, { backgroundColor: "#ff0000" }));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.backgroundColor).toContain("255, 0, 0");
+      expect(window.getComputedStyle(el).backgroundColor).toContain("255, 0, 0");
     });
   });
 
@@ -174,8 +174,8 @@ describe("DesktopBackground", () => {
       );
       const el = container.querySelector(".desktop-background") as HTMLElement;
       // jsdom normalizes hex colors in gradients to rgb
-      expect(el.style.background).toContain("linear-gradient");
-      expect(el.style.background).toContain("135deg");
+      expect(window.getComputedStyle(el).background).toContain("linear-gradient");
+      expect(window.getComputedStyle(el).background).toContain("135deg");
     });
 
     it("gradient overrides backgroundColor", () => {
@@ -188,14 +188,14 @@ describe("DesktopBackground", () => {
       );
       const el = container.querySelector(".desktop-background") as HTMLElement;
       // jsdom normalizes hex colors in gradients to rgb
-      expect(el.style.background).toContain("linear-gradient");
-      expect(el.style.background).toContain("135deg");
+      expect(window.getComputedStyle(el).background).toContain("linear-gradient");
+      expect(window.getComputedStyle(el).background).toContain("135deg");
     });
 
     it("does not set background when no gradient provided", () => {
       render(createElement(DesktopBackground, { backgroundColor: "#123456" }));
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.background).toBe("");
+      expect(window.getComputedStyle(el).background).toBe("");
     });
   });
 
@@ -210,9 +210,9 @@ describe("DesktopBackground", () => {
       );
       const el = container.querySelector(".desktop-background") as HTMLElement;
       // jsdom normalizes url() to url("...")
-      expect(el.style.backgroundImage).toContain("wallpaper.jpg");
-      expect(el.style.backgroundSize).toBe("cover");
-      expect(el.style.backgroundPosition).toContain("center");
+      expect(window.getComputedStyle(el).backgroundImage).toContain("wallpaper.jpg");
+      expect(window.getComputedStyle(el).backgroundSize).toBe("cover");
+      expect(window.getComputedStyle(el).backgroundPosition).toContain("center");
     });
 
     it("does not render image overlay when opacity is 1", () => {
@@ -236,12 +236,12 @@ describe("DesktopBackground", () => {
         ".desktop-background__image-overlay",
       ) as HTMLElement;
       expect(overlay).toBeTruthy();
-      expect(overlay.style.opacity).toBe("0.5");
+      expect(window.getComputedStyle(overlay).opacity).toBe("0.5");
       // jsdom normalizes url() to url("...")
-      expect(overlay.style.backgroundImage).toContain("wallpaper.jpg");
-      expect(overlay.style.backgroundSize).toBe("cover");
-      expect(overlay.style.backgroundPosition).toContain("center");
-      expect(overlay.style.pointerEvents).toBe("none");
+      expect(window.getComputedStyle(overlay).backgroundImage).toContain("wallpaper.jpg");
+      expect(window.getComputedStyle(overlay).backgroundSize).toBe("cover");
+      expect(window.getComputedStyle(overlay).backgroundPosition).toContain("center");
+      expect(window.getComputedStyle(overlay).pointerEvents).toBe("none");
     });
 
     it("image overlay has aria-hidden true", () => {
@@ -267,8 +267,8 @@ describe("DesktopBackground", () => {
       const overlay = container.querySelector(
         ".desktop-background__image-overlay",
       ) as HTMLElement;
-      expect(overlay.style.position).toBe("absolute");
-      expect(overlay.style.zIndex).toBe("0");
+      expect(window.getComputedStyle(overlay).position).toBe("absolute");
+      expect(window.getComputedStyle(overlay).zIndex).toBe("0");
     });
 
     it("does not set backgroundImage on container when opacity < 1", () => {
@@ -279,7 +279,7 @@ describe("DesktopBackground", () => {
         }),
       );
       const el = container.querySelector(".desktop-background") as HTMLElement;
-      expect(el.style.backgroundImage).toBe("");
+      expect(window.getComputedStyle(el).backgroundImage).toBe("");
     });
 
     it("does not render overlay when no image provided", () => {
@@ -496,7 +496,7 @@ describe("DesktopBackground", () => {
         ".desktop-background__image-overlay",
       ) as HTMLElement;
       expect(overlay).toBeTruthy();
-      expect(overlay.style.opacity).toBe("0.8");
+      expect(window.getComputedStyle(overlay).opacity).toBe("0.8");
     });
 
     it("handles opacity of 0", () => {
@@ -510,7 +510,7 @@ describe("DesktopBackground", () => {
         ".desktop-background__image-overlay",
       ) as HTMLElement;
       expect(overlay).toBeTruthy();
-      expect(overlay.style.opacity).toBe("0");
+      expect(window.getComputedStyle(overlay).opacity).toBe("0");
     });
 
     it("handles opacity of exactly 1 (no overlay)", () => {
@@ -539,7 +539,7 @@ describe("DesktopBackground", () => {
       );
       const el = container.querySelector(".desktop-background") as HTMLElement;
       // jsdom normalizes hex colors in gradients to rgb
-      expect(el.style.background).toContain("radial-gradient");
+      expect(window.getComputedStyle(el).background).toContain("radial-gradient");
     });
   });
 });

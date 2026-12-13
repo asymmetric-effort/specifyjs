@@ -98,8 +98,8 @@ describe("AdSense", () => {
       '[data-testid="adsense-placeholder"]',
     ) as HTMLElement;
     expect(placeholder).not.toBeNull();
-    expect(placeholder.style.width).toBe("300px");
-    expect(placeholder.style.height).toBe("250px");
+    expect(window.getComputedStyle(placeholder).width).toBe("300px");
+    expect(window.getComputedStyle(placeholder).height).toBe("250px");
   });
 
   // ── Production mode (ins element) ─────────────────────────────────
@@ -163,8 +163,8 @@ describe("AdSense", () => {
       }),
     );
     const ins = container.querySelector("ins") as HTMLElement;
-    expect(ins.style.width).toBe("728px");
-    expect(ins.style.height).toBe("90px");
+    expect(window.getComputedStyle(ins).width).toBe("728px");
+    expect(window.getComputedStyle(ins).height).toBe("90px");
   });
 
   it("applies className to ins element", () => {
@@ -188,7 +188,7 @@ describe("AdSense", () => {
     expect(ins).not.toBeNull();
     expect(ins.getAttribute("data-ad-format")).toBe("auto");
     expect(ins.getAttribute("data-full-width-responsive")).toBeNull();
-    expect(ins.style.display).toBe("block");
+    expect(window.getComputedStyle(ins).display).toBe("block");
   });
 
   it("sets non-default format correctly", () => {

@@ -91,7 +91,7 @@ describe("Stepper", () => {
         }),
       );
       const nav = container.querySelector('[role="navigation"]') as HTMLElement;
-      expect(nav.style.flexDirection).toBe("column");
+      expect(window.getComputedStyle(nav).flexDirection).toBe("column");
       cleanup(container);
     });
 

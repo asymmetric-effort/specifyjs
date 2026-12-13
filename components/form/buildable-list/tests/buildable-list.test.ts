@@ -1,17 +1,28 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, vi } from "@asymmetric-effort/nogginlessdom";
+import { describe, it, expect, vi, afterEach } from "@asymmetric-effort/nogginlessdom";
 import { BuildableList } from "../src/index";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
 
+const containers: HTMLElement[] = [];
+
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement("div");
+  document.body.appendChild(container);
+  containers.push(container);
   const root = createRoot(container);
   root.render(vnode as any);
   return container;
 }
+
+afterEach(() => {
+  while (containers.length) {
+    const c = containers.pop()!;
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+});
 
 const flush = () => new Promise((r) => setTimeout(r, 10));
 
@@ -343,7 +354,7 @@ describe("BuildableList", () => {
         }),
       );
       const list = el.querySelector('[role="list"]') as HTMLElement;
-      expect(list.style.flexDirection).toBe("row");
+      expect(window.getComputedStyle(list).flexDirection).toBe("row");
       // Should have delimiter spans between items
       const delimiters = list.querySelectorAll('[aria-hidden="true"]');
       expect(delimiters.length).toBe(2);
@@ -373,7 +384,7 @@ describe("BuildableList", () => {
         }),
       );
       const list = el.querySelector('[role="list"]') as HTMLElement;
-      expect(list.style.flexDirection).toBe("column");
+      expect(window.getComputedStyle(list).flexDirection).toBe("column");
       // No delimiter spans in vertical mode
       const delimiters = list.querySelectorAll('[aria-hidden="true"]');
       expect(delimiters.length).toBe(0);

@@ -41,8 +41,8 @@ describe("Splitter", () => {
       );
       const el = container.querySelector(".splitter") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.display).toBe("flex");
-      expect(el.style.flexDirection).toBe("row");
+      expect(window.getComputedStyle(el).display).toBe("flex");
+      expect(window.getComputedStyle(el).flexDirection).toBe("row");
     });
 
     it("renders horizontal direction by default", () => {
@@ -71,7 +71,7 @@ describe("Splitter", () => {
       );
       const el = container.querySelector(".splitter--vertical") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.flexDirection).toBe("column");
+      expect(window.getComputedStyle(el).flexDirection).toBe("column");
     });
 
     it("renders two panes", () => {
@@ -119,7 +119,7 @@ describe("Splitter", () => {
       const divider = container.querySelector(
         ".splitter__divider",
       ) as HTMLElement;
-      expect(divider.style.cursor).toBe("col-resize");
+      expect(window.getComputedStyle(divider).cursor).toBe("col-resize");
     });
 
     it("divider has row-resize cursor for vertical", () => {
@@ -134,7 +134,7 @@ describe("Splitter", () => {
       const divider = container.querySelector(
         ".splitter__divider",
       ) as HTMLElement;
-      expect(divider.style.cursor).toBe("row-resize");
+      expect(window.getComputedStyle(divider).cursor).toBe("row-resize");
     });
 
     it("renders with custom initialSplit", () => {
@@ -149,7 +149,7 @@ describe("Splitter", () => {
       const firstPane = container.querySelector(
         ".splitter__pane--first",
       ) as HTMLElement;
-      expect(firstPane.style.width).toContain("30%");
+      expect(window.getComputedStyle(firstPane).width).toContain("30%");
     });
 
     it("renders with custom dividerSize", () => {
@@ -164,7 +164,7 @@ describe("Splitter", () => {
       const divider = container.querySelector(
         ".splitter__divider",
       ) as HTMLElement;
-      expect(divider.style.width).toBe("10px");
+      expect(window.getComputedStyle(divider).width).toBe("10px");
     });
 
     it("renders with all props set", () => {
@@ -188,7 +188,7 @@ describe("Splitter", () => {
         ".splitter.my-splitter",
       ) as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.height).toBe("600px");
+      expect(window.getComputedStyle(el).height).toBe("600px");
     });
 
     it("aria-orientation is vertical for horizontal direction", () => {
@@ -240,7 +240,7 @@ describe("Splitter", () => {
         cancelable: true,
       });
       divider.dispatchEvent(event);
-      expect(document.body.style.cursor).toBe("col-resize");
+      expect(window.getComputedStyle(document.body).cursor).toBe("col-resize");
       // Clean up
       document.dispatchEvent(new MouseEvent("mouseup"));
     });
@@ -261,7 +261,7 @@ describe("Splitter", () => {
         new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
       );
       document.dispatchEvent(new MouseEvent("mouseup"));
-      expect(document.body.style.cursor).toBe("");
+      expect(window.getComputedStyle(document.body).cursor).toBe("");
     });
 
     it("vertical direction sets row-resize cursor on drag", () => {
@@ -279,7 +279,7 @@ describe("Splitter", () => {
       divider.dispatchEvent(
         new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
       );
-      expect(document.body.style.cursor).toBe("row-resize");
+      expect(window.getComputedStyle(document.body).cursor).toBe("row-resize");
       document.dispatchEvent(new MouseEvent("mouseup"));
     });
   });
@@ -325,7 +325,7 @@ describe("Splitter", () => {
       const firstPane = container.querySelector(
         ".splitter__pane--first",
       ) as HTMLElement;
-      expect(firstPane.style.width).toContain("50%");
+      expect(window.getComputedStyle(firstPane).width).toContain("50%");
     });
 
     it("defaults dividerSize to 6", () => {
@@ -340,7 +340,7 @@ describe("Splitter", () => {
       const divider = container.querySelector(
         ".splitter__divider",
       ) as HTMLElement;
-      expect(divider.style.width).toBe("6px");
+      expect(window.getComputedStyle(divider).width).toBe("6px");
     });
   });
 });

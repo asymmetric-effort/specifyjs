@@ -95,8 +95,8 @@ describe("NavWrapper", () => {
         }),
       );
       const nav = container.querySelector("nav") as HTMLElement;
-      expect(nav.style.backgroundColor).toBe("rgb(255, 0, 0)");
-      expect(nav.style.borderRadius).toBe("12px");
+      expect(window.getComputedStyle(nav).backgroundColor).toBe("rgb(255, 0, 0)");
+      expect(window.getComputedStyle(nav).borderRadius).toBe("12px");
       cleanup(container);
     });
   });

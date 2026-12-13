@@ -126,7 +126,7 @@ describe("TradingDashboard", () => {
   it("grid uses CSS grid layout", () => {
     const el = render(createElement(TradingDashboard, null));
     const grid = el.querySelector(".trading-dashboard__grid") as HTMLElement;
-    expect(grid.style.display).toBe("grid");
-    expect(grid.style.gridTemplateColumns).toBe("1fr 1fr 1fr");
+    expect(window.getComputedStyle(grid).display).toBe("grid");
+    expect(window.getComputedStyle(grid).gridTemplateColumns).toBe("1fr 1fr 1fr");
   });
 });

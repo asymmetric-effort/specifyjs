@@ -202,7 +202,7 @@ describe("CardComponent — ProjectCard", () => {
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
     expect(el).not.toBeNull();
-    expect(el.style.borderRadius).toBe("999px");
+    expect(window.getComputedStyle(el).borderRadius).toBe("999px");
   });
 });
 
@@ -218,7 +218,7 @@ describe("CardComponent — priority", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.borderLeft).toContain(PRIORITY_COLORS.low);
+    expect(window.getComputedStyle(el).borderLeft).toContain(PRIORITY_COLORS.low);
   });
 
   it("renders critical priority color", () => {
@@ -228,7 +228,7 @@ describe("CardComponent — priority", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.borderLeft).toContain(PRIORITY_COLORS.critical);
+    expect(window.getComputedStyle(el).borderLeft).toContain(PRIORITY_COLORS.critical);
   });
 
   it("renders transparent border when no priority", () => {
@@ -238,7 +238,7 @@ describe("CardComponent — priority", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.borderLeft).toContain("transparent");
+    expect(window.getComputedStyle(el).borderLeft).toContain("transparent");
   });
 });
 
@@ -369,7 +369,7 @@ describe("CardComponent — selected state", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.boxShadow).toContain("#3b82f6");
+    expect(window.getComputedStyle(el).boxShadow).toContain("#3b82f6");
   });
 
   it("has default box-shadow when not selected", () => {
@@ -379,7 +379,7 @@ describe("CardComponent — selected state", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.boxShadow).not.toContain("#3b82f6");
+    expect(window.getComputedStyle(el).boxShadow).not.toContain("#3b82f6");
   });
 });
 
@@ -395,8 +395,8 @@ describe("CardComponent — position and size", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.left).toBe("100px");
-    expect(el.style.top).toBe("200px");
+    expect(window.getComputedStyle(el).left).toBe("100px");
+    expect(window.getComputedStyle(el).top).toBe("200px");
   });
 
   it("renders with correct size", () => {
@@ -406,8 +406,8 @@ describe("CardComponent — position and size", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.width).toBe("300px");
-    expect(el.style.height).toBe("250px");
+    expect(window.getComputedStyle(el).width).toBe("300px");
+    expect(window.getComputedStyle(el).height).toBe("250px");
   });
 });
 
@@ -423,7 +423,7 @@ describe("CardComponent — color", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#e0f2fe");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#e0f2fe");
   });
 
   it("uses default color when not specified", () => {
@@ -433,7 +433,7 @@ describe("CardComponent — color", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#fef9c3");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#fef9c3");
   });
 });
 
@@ -615,7 +615,7 @@ describe("CardComponent — anchor points", () => {
       '[data-role="anchor"]',
     ) as HTMLElement;
     expect(anchor).not.toBeNull();
-    expect(anchor.style.cursor).toBe("crosshair");
+    expect(window.getComputedStyle(anchor).cursor).toBe("crosshair");
   });
 });
 
@@ -657,7 +657,7 @@ describe("CardComponent — default color", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#fef9c3");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#fef9c3");
   });
 
   it("card without color prop falls back to #fef9c3", () => {
@@ -668,6 +668,6 @@ describe("CardComponent — default color", () => {
     const el = container.querySelector(
       '[data-testid="card-test-card"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#fef9c3");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#fef9c3");
   });
 });

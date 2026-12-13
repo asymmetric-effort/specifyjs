@@ -256,21 +256,21 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.cursor).toBe("grab");
+      expect(window.getComputedStyle(bar).cursor).toBe("grab");
     });
 
     it("applies default position", () => {
       render(createElement(DraggableWindow, { id: "w", title: "T" }));
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.left).toBe("50px");
-      expect(el.style.top).toBe("50px");
+      expect(window.getComputedStyle(el).left).toBe("50px");
+      expect(window.getComputedStyle(el).top).toBe("50px");
     });
 
     it("applies default size", () => {
       render(createElement(DraggableWindow, { id: "w", title: "T" }));
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.width).toBe("400px");
-      expect(el.style.height).toBe("300px");
+      expect(window.getComputedStyle(el).width).toBe("400px");
+      expect(window.getComputedStyle(el).height).toBe("300px");
     });
   });
 
@@ -288,8 +288,8 @@ describe("DraggableWindow", () => {
         }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.left).toBe("100px");
-      expect(el.style.top).toBe("200px");
+      expect(window.getComputedStyle(el).left).toBe("100px");
+      expect(window.getComputedStyle(el).top).toBe("200px");
     });
 
     it("applies custom defaultSize", () => {
@@ -301,8 +301,8 @@ describe("DraggableWindow", () => {
         }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.width).toBe("600px");
-      expect(el.style.height).toBe("400px");
+      expect(window.getComputedStyle(el).width).toBe("600px");
+      expect(window.getComputedStyle(el).height).toBe("400px");
     });
   });
 
@@ -331,11 +331,11 @@ describe("DraggableWindow", () => {
         }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.width).toBe("100%");
-      expect(el.style.height).toBe("100%");
+      expect(window.getComputedStyle(el).width).toBe("100%");
+      expect(window.getComputedStyle(el).height).toBe("100%");
       // jsdom normalizes '0' to '0px'
-      expect(el.style.top).toBe("0px");
-      expect(el.style.left).toBe("0px");
+      expect(window.getComputedStyle(el).top).toBe("0px");
+      expect(window.getComputedStyle(el).left).toBe("0px");
     });
 
     it("maximized state has no border radius", () => {
@@ -348,7 +348,7 @@ describe("DraggableWindow", () => {
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
       // jsdom normalizes '0' to '0px'
-      expect(el.style.borderRadius).toBe("0px");
+      expect(window.getComputedStyle(el).borderRadius).toBe("0px");
     });
 
     it("maximized state has no resize handles", () => {
@@ -418,7 +418,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.opacity).toBe("0.6");
+      expect(window.getComputedStyle(bar).opacity).toBe("0.6");
     });
 
     it("focused title bar has full opacity", () => {
@@ -428,7 +428,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.opacity).toBe("1");
+      expect(window.getComputedStyle(bar).opacity).toBe("1");
     });
 
     it("calls onFocus when window is clicked", async () => {
@@ -473,15 +473,15 @@ describe("DraggableWindow", () => {
       const nHandle = container.querySelector(
         ".draggable-window__resize-n",
       ) as HTMLElement;
-      expect(nHandle.style.cursor).toBe("n-resize");
+      expect(window.getComputedStyle(nHandle).cursor).toBe("n-resize");
       const seHandle = container.querySelector(
         ".draggable-window__resize-se",
       ) as HTMLElement;
-      expect(seHandle.style.cursor).toBe("se-resize");
+      expect(window.getComputedStyle(seHandle).cursor).toBe("se-resize");
       const swHandle = container.querySelector(
         ".draggable-window__resize-sw",
       ) as HTMLElement;
-      expect(swHandle.style.cursor).toBe("sw-resize");
+      expect(window.getComputedStyle(swHandle).cursor).toBe("sw-resize");
     });
 
     it("all 8 direction handles are present", () => {
@@ -557,7 +557,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.cursor).toBe("grab");
+      expect(window.getComputedStyle(bar).cursor).toBe("grab");
     });
   });
 
@@ -577,7 +577,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.cursor).toBe("grab");
+      expect(window.getComputedStyle(bar).cursor).toBe("grab");
     });
 
     it("title bar cursor is default when not draggable", () => {
@@ -591,7 +591,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.cursor).toBe("default");
+      expect(window.getComputedStyle(bar).cursor).toBe("default");
     });
 
     it("title bar cursor is default when maximized", () => {
@@ -606,7 +606,7 @@ describe("DraggableWindow", () => {
       const bar = container.querySelector(
         ".draggable-window__title-bar",
       ) as HTMLElement;
-      expect(bar.style.cursor).toBe("default");
+      expect(window.getComputedStyle(bar).cursor).toBe("default");
     });
   });
 
@@ -620,13 +620,13 @@ describe("DraggableWindow", () => {
         createElement(DraggableWindow, { id: "w", title: "T", zIndex: 500 }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.zIndex).toBe("500");
+      expect(window.getComputedStyle(el).zIndex).toBe("500");
     });
 
     it("does not set zIndex when not provided", () => {
       render(createElement(DraggableWindow, { id: "w", title: "T" }));
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.zIndex).toBe("");
+      expect(window.getComputedStyle(el).zIndex).toBe("");
     });
   });
 
@@ -699,7 +699,7 @@ describe("DraggableWindow", () => {
         createElement(DraggableWindow, { id: "w", title: "T", focused: true }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.boxShadow).toContain("0.4");
+      expect(window.getComputedStyle(el).boxShadow).toContain("0.4");
     });
 
     it("unfocused window has lighter box shadow", () => {
@@ -707,7 +707,7 @@ describe("DraggableWindow", () => {
         createElement(DraggableWindow, { id: "w", title: "T", focused: false }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.boxShadow).toContain("0.2");
+      expect(window.getComputedStyle(el).boxShadow).toContain("0.2");
     });
 
     it("normal state has border radius", () => {
@@ -719,13 +719,13 @@ describe("DraggableWindow", () => {
         }),
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.borderRadius).toBe("6px");
+      expect(window.getComputedStyle(el).borderRadius).toBe("6px");
     });
 
     it("window has position absolute", () => {
       render(createElement(DraggableWindow, { id: "w", title: "T" }));
       const el = container.querySelector(".draggable-window") as HTMLElement;
-      expect(el.style.position).toBe("absolute");
+      expect(window.getComputedStyle(el).position).toBe("absolute");
     });
 
     it("body has overflow auto for scrollable content", () => {
@@ -733,7 +733,7 @@ describe("DraggableWindow", () => {
       const body = container.querySelector(
         ".draggable-window__body",
       ) as HTMLElement;
-      expect(body.style.overflow).toBe("auto");
+      expect(window.getComputedStyle(body).overflow).toBe("auto");
     });
   });
 
@@ -789,11 +789,11 @@ describe("DraggableWindow", () => {
       );
       const el = container.querySelector(".draggable-window") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.zIndex).toBe("10");
-      expect(el.style.left).toBe("10px");
-      expect(el.style.top).toBe("20px");
-      expect(el.style.width).toBe("500px");
-      expect(el.style.height).toBe("400px");
+      expect(window.getComputedStyle(el).zIndex).toBe("10");
+      expect(window.getComputedStyle(el).left).toBe("10px");
+      expect(window.getComputedStyle(el).top).toBe("20px");
+      expect(window.getComputedStyle(el).width).toBe("500px");
+      expect(window.getComputedStyle(el).height).toBe("400px");
     });
 
     it("data:URI icon renders as img", () => {

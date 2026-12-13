@@ -104,7 +104,7 @@ describe("WordProcessor", () => {
     const el = render(createElement(WordProcessor, null));
     const page = el.querySelector(".word-processor__page") as HTMLElement;
     // jsdom normalizes hex to rgb
-    expect(page.style.backgroundColor).toBe("rgb(255, 255, 255)");
+    expect(window.getComputedStyle(page).backgroundColor).toBe("rgb(255, 255, 255)");
   });
 
   it("menu bar has menubar role", () => {

@@ -8,12 +8,23 @@ import { createRoot } from "specifyjs/dom";
 import * as hooks from "specifyjs/hooks";
 import { VizThemeProvider } from "../../../viz/theme/src/index";
 
+const containers: HTMLElement[] = [];
+
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement("div");
+  document.body.appendChild(container);
+  containers.push(container);
   const root = createRoot(container);
   root.render(vnode as any);
   return container;
 }
+
+afterEach(() => {
+  while (containers.length) {
+    const c = containers.pop()!;
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+});
 
 describe("Slider", () => {
   describe("happy paths", () => {
@@ -165,6 +176,8 @@ describe("Slider", () => {
   describe("crisp theme 3D styling", () => {
     function renderCrisp(vnode: unknown): HTMLElement {
       const container = document.createElement("div");
+      document.body.appendChild(container);
+      containers.push(container);
       const root = createRoot(container);
       root.render(
         createElement(VizThemeProvider, { theme: "crisp" }, vnode) as any,
@@ -177,7 +190,7 @@ describe("Slider", () => {
         createElement(Slider, { value: 50, onChange: vi.fn() }),
       );
       const track = el.querySelector('[role="presentation"]') as HTMLElement;
-      expect(track.style.backgroundImage).toContain("linear-gradient");
+      expect(window.getComputedStyle(track).backgroundImage).toContain("linear-gradient");
     });
 
     it("applies radial-gradient to thumb in crisp theme", () => {
@@ -185,7 +198,7 @@ describe("Slider", () => {
         createElement(Slider, { value: 50, onChange: vi.fn() }),
       );
       const thumb = el.querySelector('[role="slider"]') as HTMLElement;
-      expect(thumb.style.background).toContain("radial-gradient");
+      expect(window.getComputedStyle(thumb).background).toContain("radial-gradient");
     });
 
     it("does not apply 3D styles in casual theme", () => {
@@ -194,10 +207,10 @@ describe("Slider", () => {
       );
       const track = el.querySelector('[role="presentation"]') as HTMLElement;
       const thumb = el.querySelector('[role="slider"]') as HTMLElement;
-      expect(track.style.backgroundImage || "").not.toContain(
+      expect(window.getComputedStyle(track).backgroundImage || "").not.toContain(
         "linear-gradient",
       );
-      expect(thumb.style.background || "").not.toContain("radial-gradient");
+      expect(window.getComputedStyle(thumb).background || "").not.toContain("radial-gradient");
     });
   });
 });

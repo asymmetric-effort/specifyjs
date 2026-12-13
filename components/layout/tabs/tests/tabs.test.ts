@@ -116,21 +116,21 @@ describe("Tabs", () => {
       render(createElement(Tabs, { tabs: makeTabs(), position: "bottom" }));
       const el = container.querySelector(".tabs--bottom") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.flexDirection).toBe("column-reverse");
+      expect(window.getComputedStyle(el).flexDirection).toBe("column-reverse");
     });
 
     it("renders with position left", () => {
       render(createElement(Tabs, { tabs: makeTabs(), position: "left" }));
       const el = container.querySelector(".tabs--left") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.flexDirection).toBe("row");
+      expect(window.getComputedStyle(el).flexDirection).toBe("row");
     });
 
     it("renders with position right", () => {
       render(createElement(Tabs, { tabs: makeTabs(), position: "right" }));
       const el = container.querySelector(".tabs--right") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.flexDirection).toBe("row-reverse");
+      expect(window.getComputedStyle(el).flexDirection).toBe("row-reverse");
     });
 
     it("renders with variant card", () => {
@@ -200,7 +200,7 @@ describe("Tabs", () => {
       );
       const el = container.querySelector(".tabs.my-tabs") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.minHeight).toBe("300px");
+      expect(window.getComputedStyle(el).minHeight).toBe("300px");
     });
   });
 
@@ -218,7 +218,7 @@ describe("Tabs", () => {
       const tabs = makeTabs([{}, { disabled: true }, {}]);
       render(createElement(Tabs, { tabs }));
       const buttons = container.querySelectorAll('[role="tab"]');
-      expect((buttons[1] as HTMLElement).style.opacity).toBe("0.5");
+      expect(window.getComputedStyle(buttons[1] as HTMLElement).opacity).toBe("0.5");
     });
 
     it("clicking disabled tab does not switch", () => {

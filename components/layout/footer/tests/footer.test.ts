@@ -1,17 +1,28 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect } from "@asymmetric-effort/nogginlessdom";
+import { describe, it, expect, afterEach } from "@asymmetric-effort/nogginlessdom";
 import { Footer } from "../src/index";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
 
+const containers: HTMLElement[] = [];
+
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement("div");
+  document.body.appendChild(container);
+  containers.push(container);
   const root = createRoot(container);
   root.render(vnode as ReturnType<typeof createElement>);
   return container;
 }
+
+afterEach(() => {
+  while (containers.length) {
+    const c = containers.pop()!;
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+});
 
 describe("Footer", () => {
   it("renders a footer element", () => {
@@ -93,7 +104,7 @@ describe("Footer", () => {
     const cols = el
       .querySelector("footer > div")
       ?.querySelectorAll(":scope > div");
-    expect((cols?.[0] as HTMLElement)?.style.textAlign).toBe("left");
+    expect(window.getComputedStyle((cols?.[0] as HTMLElement)).textAlign).toBe("left");
   });
 
   it("center column has text-align center", () => {
@@ -101,7 +112,7 @@ describe("Footer", () => {
     const cols = el
       .querySelector("footer > div")
       ?.querySelectorAll(":scope > div");
-    expect((cols?.[1] as HTMLElement)?.style.textAlign).toBe("center");
+    expect(window.getComputedStyle((cols?.[1] as HTMLElement)).textAlign).toBe("center");
   });
 
   it("right column has text-align right", () => {
@@ -109,28 +120,28 @@ describe("Footer", () => {
     const cols = el
       .querySelector("footer > div")
       ?.querySelectorAll(":scope > div");
-    expect((cols?.[2] as HTMLElement)?.style.textAlign).toBe("right");
+    expect(window.getComputedStyle((cols?.[2] as HTMLElement)).textAlign).toBe("right");
   });
 
   describe("default styles", () => {
     it("default background is transparent (inherits page background)", () => {
       const el = render(createElement(Footer, {}));
       const footer = el.querySelector("footer") as HTMLElement;
-      expect(footer.style.background).toBe("transparent");
+      expect(window.getComputedStyle(footer).background).toBe("transparent");
     });
 
     it("custom background overrides default", () => {
       const el = render(createElement(Footer, { background: "#1a1a2e" }));
       const footer = el.querySelector("footer") as HTMLElement;
-      expect(footer.style.background).toBe("#1a1a2e");
+      expect(window.getComputedStyle(footer).background).toBe("#1a1a2e");
     });
 
     it("default color uses textMuted token with fallback", () => {
       const el = render(createElement(Footer, {}));
       const footer = el.querySelector("footer") as HTMLElement;
       // Should contain var(--specifyjs-text-muted, ...) or the fallback value
-      expect(footer.style.color).toBeTruthy();
-      expect(footer.style.color).not.toBe("#ffffff");
+      expect(window.getComputedStyle(footer).color).toBeTruthy();
+      expect(window.getComputedStyle(footer).color).not.toBe("#ffffff");
     });
   });
 });

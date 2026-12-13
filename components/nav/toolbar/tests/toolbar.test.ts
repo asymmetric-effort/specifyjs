@@ -97,7 +97,7 @@ describe("Toolbar", () => {
         createElement(Toolbar, { items, size: "lg" }),
       );
       const btn = container.querySelector("button") as HTMLElement;
-      expect(btn.style.height).toBe("44px");
+      expect(window.getComputedStyle(btn).height).toBe("44px");
       cleanup(container);
     });
   });
@@ -178,7 +178,7 @@ describe("Toolbar", () => {
         createElement(Toolbar, { items, variant: "raised" }),
       );
       const btn = container.querySelector("button") as HTMLElement;
-      expect(btn.style.border).toContain("solid");
+      expect(window.getComputedStyle(btn).border).toContain("solid");
       cleanup(container);
     });
   });

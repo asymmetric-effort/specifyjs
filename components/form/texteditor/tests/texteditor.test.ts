@@ -1,18 +1,29 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, vi } from "@asymmetric-effort/nogginlessdom";
+import { describe, it, expect, vi, afterEach } from "@asymmetric-effort/nogginlessdom";
 import { TextEditor } from "../src/index";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
 import * as hooks from "specifyjs/hooks";
 
+const containers: HTMLElement[] = [];
+
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement("div");
+  document.body.appendChild(container);
+  containers.push(container);
   const root = createRoot(container);
   root.render(vnode as any);
   return container;
 }
+
+afterEach(() => {
+  while (containers.length) {
+    const c = containers.pop()!;
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+});
 
 describe("TextEditor", () => {
   describe("happy paths", () => {
@@ -113,7 +124,7 @@ describe("TextEditor", () => {
     it("applies custom minHeight", () => {
       const el = render(createElement(TextEditor, { minHeight: "400px" }));
       const editor = el.querySelector("[contenteditable]") as HTMLElement;
-      expect(editor.style.minHeight).toBe("400px");
+      expect(window.getComputedStyle(editor).minHeight).toBe("400px");
     });
   });
 

@@ -164,7 +164,7 @@ describe("CardLinkOverlay — basic rendering", () => {
     const svg = container.querySelector(
       '[data-testid="card-link-overlay"]',
     ) as HTMLElement;
-    expect(svg.style.zIndex).toBe("9999");
+    expect(window.getComputedStyle(svg).zIndex).toBe("9999");
   });
 
   it("SVG has correct width and height attributes", () => {
@@ -338,7 +338,7 @@ describe("CardLinkOverlay — link rendering", () => {
     const hitPath = container.querySelector(
       '[data-testid="link-hit-link-a"]',
     ) as HTMLElement;
-    expect(hitPath.style.pointerEvents).toBe("stroke");
+    expect(window.getComputedStyle(hitPath).pointerEvents).toBe("stroke");
   });
 
   it("renders link name labels", () => {

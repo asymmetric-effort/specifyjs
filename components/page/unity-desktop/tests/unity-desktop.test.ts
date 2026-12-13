@@ -182,7 +182,7 @@ describe("UnityDesktop", () => {
     const bg = el.querySelector(".desktop-background") as HTMLElement;
     expect(bg).not.toBeNull();
     // Should have the dark gradient
-    expect(bg.style.background).toContain("linear-gradient");
+    expect(window.getComputedStyle(bg).background).toContain("linear-gradient");
   });
 
   it("renders DesktopBackground with light gradient for light theme", () => {
@@ -191,7 +191,7 @@ describe("UnityDesktop", () => {
     );
     const bg = el.querySelector(".desktop-background") as HTMLElement;
     expect(bg).not.toBeNull();
-    expect(bg.style.background).toContain("linear-gradient");
+    expect(window.getComputedStyle(bg).background).toContain("linear-gradient");
   });
 
   it("has correct layout structure: top panel, body with dock + desktop", () => {
@@ -248,8 +248,8 @@ describe("UnityDesktop", () => {
     // Window should be rendered with the specified dimensions
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
-    expect(dialog.style.width).toBe("800px");
-    expect(dialog.style.height).toBe("500px");
+    expect(window.getComputedStyle(dialog).width).toBe("800px");
+    expect(window.getComputedStyle(dialog).height).toBe("500px");
   });
 
   it("uses default 600x400 when defaultSize is not specified on the app", async () => {
@@ -262,8 +262,8 @@ describe("UnityDesktop", () => {
     await flush();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
-    expect(dialog.style.width).toBe("600px");
-    expect(dialog.style.height).toBe("400px");
+    expect(window.getComputedStyle(dialog).width).toBe("600px");
+    expect(window.getComputedStyle(dialog).height).toBe("400px");
   });
 
   it("accepts resizable on UnityDesktopApp and passes it to the DraggableWindow", async () => {
@@ -318,8 +318,8 @@ describe("UnityDesktop", () => {
     await flush();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
-    expect(dialog.style.width).toBe("400px");
-    expect(dialog.style.height).toBe("350px");
+    expect(window.getComputedStyle(dialog).width).toBe("400px");
+    expect(window.getComputedStyle(dialog).height).toBe("350px");
     const handles = el.querySelectorAll(".draggable-window__resize-handle");
     expect(handles.length).toBe(0);
   });
@@ -559,8 +559,8 @@ describe("UnityApp", () => {
     await flush();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
-    expect(dialog.style.left).toBe("100px");
-    expect(dialog.style.top).toBe("200px");
+    expect(window.getComputedStyle(dialog).left).toBe("100px");
+    expect(window.getComputedStyle(dialog).top).toBe("200px");
   });
 
   it("applies defaultSize", async () => {
@@ -578,8 +578,8 @@ describe("UnityApp", () => {
     await flush();
     const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).not.toBeNull();
-    expect(dialog.style.width).toBe("800px");
-    expect(dialog.style.height).toBe("600px");
+    expect(window.getComputedStyle(dialog).width).toBe("800px");
+    expect(window.getComputedStyle(dialog).height).toBe("600px");
   });
 
   it("has window controls (minimize, maximize, close)", async () => {

@@ -158,8 +158,8 @@ describe("TitleBar", () => {
   it("applies default styles", () => {
     const el = render(createElement(TitleBar, { title: "Test" }));
     const bar = el.querySelector(".ide__title-bar") as HTMLElement;
-    expect(bar.style.height).toBe("30px");
-    expect(bar.style.display).toBe("flex");
+    expect(window.getComputedStyle(bar).height).toBe("30px");
+    expect(window.getComputedStyle(bar).display).toBe("flex");
   });
 
   it("merges style overrides", () => {
@@ -170,7 +170,7 @@ describe("TitleBar", () => {
       }),
     );
     const bar = el.querySelector(".ide__title-bar") as HTMLElement;
-    expect(bar.style.backgroundColor).toBe("red");
+    expect(window.getComputedStyle(bar).backgroundColor).toBe("red");
   });
 });
 
@@ -502,7 +502,7 @@ describe("Minimap", () => {
     // First child is viewport indicator
     const viewport = minimap?.children[0] as HTMLElement;
     expect(viewport).not.toBeNull();
-    expect(viewport.style.position).toBe("absolute");
+    expect(window.getComputedStyle(viewport).position).toBe("absolute");
   });
 });
 

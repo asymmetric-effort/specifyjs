@@ -90,7 +90,7 @@ describe("Breadcrumb", () => {
       const current = container.querySelector(
         '[aria-current="page"]',
       ) as HTMLElement;
-      expect(current.style.fontSize).toBe("16px");
+      expect(window.getComputedStyle(current).fontSize).toBe("16px");
       cleanup(container);
     });
   });

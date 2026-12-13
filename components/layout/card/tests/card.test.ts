@@ -33,8 +33,8 @@ describe("Card", () => {
       render(createElement(Card, null));
       const el = container.querySelector(".card") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.display).toBe("flex");
-      expect(el.style.flexDirection).toBe("column");
+      expect(window.getComputedStyle(el).display).toBe("flex");
+      expect(window.getComputedStyle(el).flexDirection).toBe("column");
     });
 
     it("renders with title", () => {
@@ -108,31 +108,31 @@ describe("Card", () => {
       render(createElement(Card, { hoverable: true }));
       const el = container.querySelector(".card--hoverable") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.cursor).toBe("pointer");
+      expect(window.getComputedStyle(el).cursor).toBe("pointer");
     });
 
     it("renders with border when bordered is true (default)", () => {
       render(createElement(Card, null));
       const el = container.querySelector(".card") as HTMLElement;
-      expect(el.style.border).toContain("1px solid");
+      expect(window.getComputedStyle(el).border).toContain("1px solid");
     });
 
     it("renders without border when bordered is false", () => {
       render(createElement(Card, { bordered: false }));
       const el = container.querySelector(".card") as HTMLElement;
-      expect(el.style.border).toBe("");
+      expect(window.getComputedStyle(el).border).toBe("");
     });
 
     it("renders with different shadow levels", () => {
       render(createElement(Card, { shadow: "lg" }));
       const el = container.querySelector(".card") as HTMLElement;
-      expect(el.style.boxShadow).toContain("10px");
+      expect(window.getComputedStyle(el).boxShadow).toContain("10px");
     });
 
     it("renders with shadow none", () => {
       render(createElement(Card, { shadow: "none" }));
       const el = container.querySelector(".card") as HTMLElement;
-      expect(el.style.boxShadow).toBe("none");
+      expect(window.getComputedStyle(el).boxShadow).toBe("none");
     });
 
     it("renders with all props set", () => {
@@ -159,8 +159,8 @@ describe("Card", () => {
       );
       const el = container.querySelector(".card.my-card") as HTMLElement;
       expect(el).toBeTruthy();
-      expect(el.style.width).toBe("300px");
-      expect(el.style.borderRadius).toBe("12px");
+      expect(window.getComputedStyle(el).width).toBe("300px");
+      expect(window.getComputedStyle(el).borderRadius).toBe("12px");
     });
   });
 
@@ -195,7 +195,7 @@ describe("Card", () => {
     it("defaults shadow to sm", () => {
       render(createElement(Card, null));
       const el = container.querySelector(".card") as HTMLElement;
-      expect(el.style.boxShadow).toContain("1px 3px");
+      expect(window.getComputedStyle(el).boxShadow).toContain("1px 3px");
     });
   });
 });

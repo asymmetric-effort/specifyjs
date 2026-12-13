@@ -134,8 +134,8 @@ describe("ContainerComponent — position and size", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.left).toBe("200px");
-    expect(el.style.top).toBe("300px");
+    expect(window.getComputedStyle(el).left).toBe("200px");
+    expect(window.getComputedStyle(el).top).toBe("300px");
   });
 
   it("renders with correct size", () => {
@@ -145,8 +145,8 @@ describe("ContainerComponent — position and size", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.width).toBe("500px");
-    expect(el.style.height).toBe("400px");
+    expect(window.getComputedStyle(el).width).toBe("500px");
+    expect(window.getComputedStyle(el).height).toBe("400px");
   });
 });
 
@@ -164,7 +164,7 @@ describe("ContainerComponent — selected state", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.border).toContain("#3b82f6");
+    expect(window.getComputedStyle(el).border).toContain("#3b82f6");
   });
 
   it("has default border when not selected", () => {
@@ -176,7 +176,7 @@ describe("ContainerComponent — selected state", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.border).toContain("#d1d5db");
+    expect(window.getComputedStyle(el).border).toContain("#d1d5db");
   });
 });
 
@@ -249,7 +249,7 @@ describe("ContainerComponent — z-order", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.zIndex).toBe("0");
+    expect(window.getComputedStyle(el).zIndex).toBe("0");
   });
 });
 
@@ -265,7 +265,7 @@ describe("ContainerComponent — scroll overflow", () => {
     const contentsEl = domContainer.querySelector(
       '[data-testid="container-contents-ct-test"]',
     ) as HTMLElement;
-    expect(contentsEl.style.overflow).toBe("auto");
+    expect(window.getComputedStyle(contentsEl).overflow).toBe("auto");
   });
 });
 
@@ -321,7 +321,7 @@ describe("ContainerComponent — styling", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#ffffff");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#ffffff");
   });
 
   it("has box-shadow", () => {
@@ -331,7 +331,7 @@ describe("ContainerComponent — styling", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.boxShadow.length).toBeGreaterThan(0);
+    expect(window.getComputedStyle(el).boxShadow.length).toBeGreaterThan(0);
   });
 
   it("has border-radius", () => {
@@ -341,7 +341,7 @@ describe("ContainerComponent — styling", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.borderRadius).toBe("8px");
+    expect(window.getComputedStyle(el).borderRadius).toBe("8px");
   });
 
   it("title bar has grab cursor", () => {
@@ -351,7 +351,7 @@ describe("ContainerComponent — styling", () => {
     const titleEl = domContainer.querySelector(
       '[data-testid="container-title-ct-test"]',
     ) as HTMLElement;
-    expect(titleEl.style.cursor).toBe("grab");
+    expect(window.getComputedStyle(titleEl).cursor).toBe("grab");
   });
 
   it("title is bold and centered", () => {
@@ -361,8 +361,8 @@ describe("ContainerComponent — styling", () => {
     const titleEl = domContainer.querySelector(
       '[data-testid="container-title-ct-test"]',
     ) as HTMLElement;
-    expect(titleEl.style.fontWeight).toBe("700");
-    expect(titleEl.style.textAlign).toBe("center");
+    expect(window.getComputedStyle(titleEl).fontWeight).toBe("700");
+    expect(window.getComputedStyle(titleEl).textAlign).toBe("center");
   });
 });
 
@@ -450,9 +450,9 @@ describe("ContainerComponent — title bar buttons", () => {
     const titleBar = domContainer.querySelector(
       '[data-testid="container-title-ct-test"]',
     ) as HTMLElement;
-    expect(titleBar.style.display).toBe("flex");
-    expect(titleBar.style.justifyContent).toBe("space-between");
-    expect(titleBar.style.alignItems).toBe("center");
+    expect(window.getComputedStyle(titleBar).display).toBe("flex");
+    expect(window.getComputedStyle(titleBar).justifyContent).toBe("space-between");
+    expect(window.getComputedStyle(titleBar).alignItems).toBe("center");
   });
 });
 
@@ -515,8 +515,8 @@ describe("ContainerComponent — highlighted state", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.border).toContain("dashed");
-    expect(el.style.border).toContain("#3b82f6");
+    expect(window.getComputedStyle(el).border).toContain("dashed");
+    expect(window.getComputedStyle(el).border).toContain("#3b82f6");
   });
 
   it("highlighted prop changes background to light blue", () => {
@@ -528,7 +528,7 @@ describe("ContainerComponent — highlighted state", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.backgroundColor).toBe("#eff6ff");
+    expect(window.getComputedStyle(el).backgroundColor).toBe("#eff6ff");
   });
 
   it("not highlighted has solid border", () => {
@@ -540,6 +540,6 @@ describe("ContainerComponent — highlighted state", () => {
     const el = domContainer.querySelector(
       '[data-testid="container-ct-test"]',
     ) as HTMLElement;
-    expect(el.style.border).not.toContain("dashed");
+    expect(window.getComputedStyle(el).border).not.toContain("dashed");
   });
 });

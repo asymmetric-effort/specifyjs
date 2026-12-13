@@ -1,18 +1,29 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, vi } from "@asymmetric-effort/nogginlessdom";
+import { describe, it, expect, vi, afterEach } from "@asymmetric-effort/nogginlessdom";
 import { TimePicker } from "../src/index";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
 import * as hooks from "specifyjs/hooks";
 
+const containers: HTMLElement[] = [];
+
 function render(vnode: unknown): HTMLElement {
   const container = document.createElement("div");
+  document.body.appendChild(container);
+  containers.push(container);
   const root = createRoot(container);
   root.render(vnode as any);
   return container;
 }
+
+afterEach(() => {
+  while (containers.length) {
+    const c = containers.pop()!;
+    if (c.parentNode) c.parentNode.removeChild(c);
+  }
+});
 
 describe("TimePicker", () => {
   describe("happy paths", () => {
@@ -446,8 +457,8 @@ describe("TimePicker", () => {
         createElement(TimePicker, { value: "10:30", onChange: vi.fn() }),
       );
       const btn = el.querySelector("button") as HTMLElement;
-      expect(btn.style.minWidth).toBe("24px");
-      expect(btn.style.minHeight).toBe("24px");
+      expect(window.getComputedStyle(btn).minWidth).toBe("24px");
+      expect(window.getComputedStyle(btn).minHeight).toBe("24px");
     });
   });
 });

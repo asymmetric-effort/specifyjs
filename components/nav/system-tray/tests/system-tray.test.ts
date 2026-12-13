@@ -106,7 +106,7 @@ describe("SystemTray", () => {
     it("renders with default height of 28px", () => {
       const container = renderToContainer(createElement(SystemTray, {}));
       const panel = container.querySelector('[role="menubar"]') as HTMLElement;
-      expect(panel.style.height).toBe("28px");
+      expect(window.getComputedStyle(panel).height).toBe("28px");
       cleanup(container);
     });
 
@@ -115,7 +115,7 @@ describe("SystemTray", () => {
         createElement(SystemTray, { height: 36 }),
       );
       const panel = container.querySelector('[role="menubar"]') as HTMLElement;
-      expect(panel.style.height).toBe("36px");
+      expect(window.getComputedStyle(panel).height).toBe("36px");
       cleanup(container);
     });
 

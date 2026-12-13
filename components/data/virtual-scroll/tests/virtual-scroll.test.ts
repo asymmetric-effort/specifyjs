@@ -67,7 +67,7 @@ describe("VirtualScroll — happy path", () => {
     // The outer container has the scroll, inner div is the spacer with total height
     const scrollContainer = container.firstElementChild as HTMLElement;
     const spacer = scrollContainer.firstElementChild as HTMLElement;
-    expect(spacer.style.height).toBe("5000px");
+    expect(window.getComputedStyle(spacer).height).toBe("5000px");
   });
 
   it("positions items absolutely at correct offsets", () => {
@@ -86,8 +86,8 @@ describe("VirtualScroll — happy path", () => {
     const renderedItems = container.querySelectorAll("[data-index]");
     // First item at top: 0px
     const firstParent = renderedItems[0]!.parentElement!;
-    expect(firstParent.style.top).toBe("0px");
-    expect(firstParent.style.height).toBe("30px");
+    expect(window.getComputedStyle(firstParent).top).toBe("0px");
+    expect(window.getComputedStyle(firstParent).height).toBe("30px");
   });
 
   it("renders items with correct content", () => {
@@ -120,8 +120,8 @@ describe("VirtualScroll — happy path", () => {
     );
 
     const scrollContainer = container.firstElementChild as HTMLElement;
-    expect(scrollContainer.style.overflow).toBe("auto");
-    expect(scrollContainer.style.height).toBe("200px");
+    expect(window.getComputedStyle(scrollContainer).overflow).toBe("auto");
+    expect(window.getComputedStyle(scrollContainer).height).toBe("200px");
   });
 });
 
@@ -145,7 +145,7 @@ describe("VirtualScroll — sad path", () => {
     // Spacer should be 0 height
     const scrollContainer = container.firstElementChild as HTMLElement;
     const spacer = scrollContainer.firstElementChild as HTMLElement;
-    expect(spacer.style.height).toBe("0px");
+    expect(window.getComputedStyle(spacer).height).toBe("0px");
   });
 
   it("handles single item list", () => {
@@ -205,7 +205,7 @@ describe("VirtualScroll — interaction", () => {
 
     // Container should have overflow: auto for scrolling
     const scrollContainer = container.firstElementChild as HTMLElement;
-    expect(scrollContainer.style.overflow).toBe("auto");
+    expect(window.getComputedStyle(scrollContainer).overflow).toBe("auto");
   });
 
   it("re-renders with different items updates the view", () => {

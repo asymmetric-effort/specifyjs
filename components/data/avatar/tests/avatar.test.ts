@@ -57,8 +57,8 @@ describe("Avatar — happy path", () => {
     root.render(createElement(Avatar, { name: "Test", size: "lg" }));
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.width).toBe("56px");
-    expect(avatar.style.height).toBe("56px");
+    expect(window.getComputedStyle(avatar).width).toBe("56px");
+    expect(window.getComputedStyle(avatar).height).toBe("56px");
   });
 
   it("applies numeric size in pixels", () => {
@@ -66,8 +66,8 @@ describe("Avatar — happy path", () => {
     root.render(createElement(Avatar, { name: "Test", size: 100 }));
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.width).toBe("100px");
-    expect(avatar.style.height).toBe("100px");
+    expect(window.getComputedStyle(avatar).width).toBe("100px");
+    expect(window.getComputedStyle(avatar).height).toBe("100px");
   });
 
   it("renders status indicator dot", () => {
@@ -83,7 +83,7 @@ describe("Avatar — happy path", () => {
     root.render(createElement(Avatar, { name: "Test" }));
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.borderRadius).toBe("50%");
+    expect(window.getComputedStyle(avatar).borderRadius).toBe("50%");
   });
 
   it("renders square shape when specified", () => {
@@ -91,7 +91,7 @@ describe("Avatar — happy path", () => {
     root.render(createElement(Avatar, { name: "Test", shape: "square" }));
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.borderRadius).not.toBe("50%");
+    expect(window.getComputedStyle(avatar).borderRadius).not.toBe("50%");
   });
 
   it("applies custom fallback color", () => {
@@ -101,7 +101,7 @@ describe("Avatar — happy path", () => {
     );
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.backgroundColor).toBeTruthy();
+    expect(window.getComputedStyle(avatar).backgroundColor).toBeTruthy();
   });
 });
 
@@ -120,7 +120,7 @@ describe("Avatar — sad path", () => {
     root.render(createElement(Avatar, { name: "Test" }));
 
     const avatar = container.querySelector('[role="img"]') as HTMLElement;
-    expect(avatar.style.width).toBe("40px");
+    expect(window.getComputedStyle(avatar).width).toBe("40px");
   });
 
   it("handles empty string name", () => {
@@ -209,7 +209,7 @@ describe("Avatar — interaction", () => {
 
     const dot = container.querySelector('[aria-label="online"]') as HTMLElement;
     expect(dot).toBeTruthy();
-    expect(dot.style.top).toBeTruthy();
-    expect(dot.style.left).toBeTruthy();
+    expect(window.getComputedStyle(dot).top).toBeTruthy();
+    expect(window.getComputedStyle(dot).left).toBeTruthy();
   });
 });

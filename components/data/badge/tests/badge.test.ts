@@ -51,7 +51,7 @@ describe("Badge — happy path", () => {
 
     const badge = container.firstElementChild as HTMLElement;
     expect(badge.textContent).toBe("");
-    expect(badge.style.borderRadius).toBe("50%");
+    expect(window.getComputedStyle(badge).borderRadius).toBe("50%");
   });
 
   it("renders with overlay mode when children provided", () => {
@@ -65,7 +65,7 @@ describe("Badge — happy path", () => {
 
     // Container should be relative positioned for overlay
     const wrapper = container.firstElementChild as HTMLElement;
-    expect(wrapper.style.position).toBe("relative");
+    expect(window.getComputedStyle(wrapper).position).toBe("relative");
   });
 
   it("applies correct size styles", () => {
@@ -73,7 +73,7 @@ describe("Badge — happy path", () => {
     root.render(createElement(Badge, { count: 1, size: "lg" }));
 
     const badge = container.firstElementChild as HTMLElement;
-    expect(badge.style.fontSize).toBe("14px");
+    expect(window.getComputedStyle(badge).fontSize).toBe("14px");
   });
 
   it("applies outline variant style", () => {
@@ -81,8 +81,8 @@ describe("Badge — happy path", () => {
     root.render(createElement(Badge, { count: 7, variant: "outline" }));
 
     const badge = container.firstElementChild as HTMLElement;
-    expect(badge.style.border).toContain("solid");
-    expect(badge.style.backgroundColor).toBe("transparent");
+    expect(window.getComputedStyle(badge).border).toContain("solid");
+    expect(window.getComputedStyle(badge).backgroundColor).toBe("transparent");
   });
 
   it("uses custom color", () => {
@@ -91,7 +91,7 @@ describe("Badge — happy path", () => {
 
     const badge = container.firstElementChild as HTMLElement;
     // Solid variant: backgroundColor should be the custom color
-    expect(badge.style.backgroundColor).toBeTruthy();
+    expect(window.getComputedStyle(badge).backgroundColor).toBeTruthy();
   });
 });
 
@@ -121,7 +121,7 @@ describe("Badge — sad path", () => {
     root.render(createElement(Badge, { dot: true, count: 0 }));
 
     const badge = container.firstElementChild as HTMLElement;
-    expect(badge.style.borderRadius).toBe("50%");
+    expect(window.getComputedStyle(badge).borderRadius).toBe("50%");
   });
 
   it("renders with negative count", () => {
@@ -162,8 +162,8 @@ describe("Badge — interaction", () => {
     );
 
     const badgeSpan = container.querySelector("[aria-label]") as HTMLElement;
-    expect(badgeSpan.style.position).toBe("absolute");
-    expect(badgeSpan.style.transform).toContain("translate");
+    expect(window.getComputedStyle(badgeSpan).position).toBe("absolute");
+    expect(window.getComputedStyle(badgeSpan).transform).toContain("translate");
   });
 
   it("re-renders correctly when count changes", () => {
@@ -183,6 +183,6 @@ describe("Badge — interaction", () => {
     root.render(createElement(Badge, { dot: true }));
     const badge = container.firstElementChild as HTMLElement;
     expect(badge.textContent).toBe("");
-    expect(badge.style.borderRadius).toBe("50%");
+    expect(window.getComputedStyle(badge).borderRadius).toBe("50%");
   });
 });

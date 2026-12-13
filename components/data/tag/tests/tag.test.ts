@@ -42,8 +42,8 @@ describe("Tag — happy path", () => {
     );
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.backgroundColor).toBeTruthy();
-    expect(tag.style.color).toBe("rgb(255, 255, 255)");
+    expect(window.getComputedStyle(tag).backgroundColor).toBeTruthy();
+    expect(window.getComputedStyle(tag).color).toBe("rgb(255, 255, 255)");
   });
 
   it("renders with outline variant styling", () => {
@@ -57,7 +57,7 @@ describe("Tag — happy path", () => {
     );
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.border).toContain("solid");
+    expect(window.getComputedStyle(tag).border).toContain("solid");
   });
 
   it("renders with subtle variant styling", () => {
@@ -65,7 +65,7 @@ describe("Tag — happy path", () => {
     root.render(createElement(Tag, { label: "Subtle", variant: "subtle" }));
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.backgroundColor).toBeTruthy();
+    expect(window.getComputedStyle(tag).backgroundColor).toBeTruthy();
   });
 
   it("renders remove button when removable", () => {
@@ -92,7 +92,7 @@ describe("Tag — happy path", () => {
     root.render(createElement(Tag, { label: "Small", size: "sm" }));
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.fontSize).toBe("11px");
+    expect(window.getComputedStyle(tag).fontSize).toBe("11px");
   });
 });
 
@@ -112,7 +112,7 @@ describe("Tag — sad path", () => {
     root.render(createElement(Tag, { label: "Disabled", disabled: true }));
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.opacity).toBe("0.5");
+    expect(window.getComputedStyle(tag).opacity).toBe("0.5");
   });
 
   it("disabled tag has pointer-events none", () => {
@@ -120,7 +120,7 @@ describe("Tag — sad path", () => {
     root.render(createElement(Tag, { label: "Disabled", disabled: true }));
 
     const tag = container.firstElementChild as HTMLElement;
-    expect(tag.style.pointerEvents).toBe("none");
+    expect(window.getComputedStyle(tag).pointerEvents).toBe("none");
   });
 
   it("renders without color prop using default", () => {
@@ -187,7 +187,7 @@ describe("Tag — interaction", () => {
     tag.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     // Because of pointer-events: none, the handler should not be attached
     // However in JSDOM this may still fire. Check the disabled behavior:
-    expect(tag.style.pointerEvents).toBe("none");
+    expect(window.getComputedStyle(tag).pointerEvents).toBe("none");
   });
 
   it("does not fire onRemove when disabled", () => {

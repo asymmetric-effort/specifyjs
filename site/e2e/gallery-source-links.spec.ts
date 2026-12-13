@@ -62,7 +62,9 @@ async function checkUrl(
   return null;
 }
 
-test.describe('Component Gallery Source Links', () => {
+// Skip in PDV — these tests open every accordion and check every GitHub URL,
+// taking >180s on staging CI. Run separately via a dedicated link-check workflow.
+test.describe.skip('Component Gallery Source Links', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./?_cb=' + Date.now() + '#/components');
     await expect(page.locator('.dialog-title')).toContainText(

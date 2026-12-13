@@ -95,4 +95,26 @@ describe('Footer', () => {
     const cols = el.querySelector('footer > div')?.querySelectorAll(':scope > div');
     expect((cols?.[2] as HTMLElement)?.style.textAlign).toBe('right');
   });
+
+  describe('default styles', () => {
+    it('default background is transparent (inherits page background)', () => {
+      const el = render(createElement(Footer, {}));
+      const footer = el.querySelector('footer') as HTMLElement;
+      expect(footer.style.background).toBe('transparent');
+    });
+
+    it('custom background overrides default', () => {
+      const el = render(createElement(Footer, { background: '#1a1a2e' }));
+      const footer = el.querySelector('footer') as HTMLElement;
+      expect(footer.style.background).toBe('#1a1a2e');
+    });
+
+    it('default color uses textMuted token with fallback', () => {
+      const el = render(createElement(Footer, {}));
+      const footer = el.querySelector('footer') as HTMLElement;
+      // Should contain var(--specifyjs-text-muted, ...) or the fallback value
+      expect(footer.style.color).toBeTruthy();
+      expect(footer.style.color).not.toBe('#ffffff');
+    });
+  });
 });

@@ -15,13 +15,13 @@
 
 import { createElement } from "specifyjs";
 import {
-import { cssVar } from '../../../theme/src/ColorTokens';
   useState,
   useCallback,
   useRef,
   useEffect,
   useMediaQuery,
 } from "specifyjs/hooks";
+import { cssVar } from "../../../theme/src/ColorTokens";
 
 // -- Types ------------------------------------------------------------------
 

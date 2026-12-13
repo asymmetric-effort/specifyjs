@@ -124,6 +124,142 @@ export function tokensToCSSProperties(
   return result;
 }
 
+/** Canonical dark palette — WCAG AA compliant dark mode. */
+export const darkPalette: ColorTokens = {
+  surface: "#0f172a",
+  surfaceRaised: "#1e293b",
+  surfaceSunken: "#020617",
+  surfaceSubtle: "#1e293b",
+
+  text: "#f1f5f9",
+  textMuted: "#94a3b8",
+  textOnPrimary: "#ffffff",
+  textDisabled: "#475569",
+
+  border: "#334155",
+  borderFocus: "#60a5fa",
+  borderError: "#f87171",
+
+  primary: "#3b82f6",
+  primaryHover: "#60a5fa",
+  accent: "#a78bfa",
+
+  danger: "#ef4444",
+  dangerText: "#ffffff",
+  success: "#4ade80",
+  warning: "#fbbf24",
+
+  selection: "#1e3a5f",
+  hover: "#1e293b",
+  active: "#334155",
+  focusRing: "rgba(96, 165, 250, 0.2)",
+
+  overlay: "rgba(0, 0, 0, 0.7)",
+  shadow: "rgba(0, 0, 0, 0.4)",
+};
+
+/** Champlain College palette — purple and gold. */
+export const champlainPalette: ColorTokens = {
+  surface: "#ffffff",
+  surfaceRaised: "#ffffff",
+  surfaceSunken: "#f5f3f7",
+  surfaceSubtle: "#faf8fc",
+
+  text: "#1a1025",
+  textMuted: "#6b5b7b",
+  textOnPrimary: "#ffffff",
+  textDisabled: "#a098ab",
+
+  border: "#d4cade",
+  borderFocus: "#5c2d91",
+  borderError: "#c0392b",
+
+  primary: "#5c2d91",
+  primaryHover: "#4a2275",
+  accent: "#c5a02e",
+
+  danger: "#c0392b",
+  dangerText: "#ffffff",
+  success: "#27ae60",
+  warning: "#c5a02e",
+
+  selection: "#ede7f6",
+  hover: "#f3eff7",
+  active: "#e1d5ed",
+  focusRing: "rgba(92, 45, 145, 0.15)",
+
+  overlay: "rgba(0, 0, 0, 0.5)",
+  shadow: "rgba(0, 0, 0, 0.1)",
+};
+
+/** Angelo State University palette — blue and gold (San Angelo, Texas). */
+export const asuPalette: ColorTokens = {
+  surface: "#ffffff",
+  surfaceRaised: "#ffffff",
+  surfaceSunken: "#f0f4f8",
+  surfaceSubtle: "#f7f9fc",
+
+  text: "#0a1929",
+  textMuted: "#4a6785",
+  textOnPrimary: "#ffffff",
+  textDisabled: "#90a4b8",
+
+  border: "#b0c4d8",
+  borderFocus: "#003366",
+  borderError: "#cc3333",
+
+  primary: "#003366",
+  primaryHover: "#002244",
+  accent: "#c8a415",
+
+  danger: "#cc3333",
+  dangerText: "#ffffff",
+  success: "#1b7a3d",
+  warning: "#c8a415",
+
+  selection: "#e6eef6",
+  hover: "#edf2f7",
+  active: "#d4e0ed",
+  focusRing: "rgba(0, 51, 102, 0.15)",
+
+  overlay: "rgba(0, 0, 0, 0.5)",
+  shadow: "rgba(0, 0, 0, 0.1)",
+};
+
+/** Phaseshift Data palette — cyan on dark (industrial operations). */
+export const phaseshiftPalette: ColorTokens = {
+  surface: "#0a0a1a",
+  surfaceRaised: "#12122a",
+  surfaceSunken: "#050510",
+  surfaceSubtle: "#16163a",
+
+  text: "#e0f0ff",
+  textMuted: "#7aa0c0",
+  textOnPrimary: "#0a0a1a",
+  textDisabled: "#3a5570",
+
+  border: "#1a3a5a",
+  borderFocus: "#00e5ff",
+  borderError: "#ff4c6a",
+
+  primary: "#00e5ff",
+  primaryHover: "#00b8d4",
+  accent: "#7c4dff",
+
+  danger: "#ff4c6a",
+  dangerText: "#ffffff",
+  success: "#00e676",
+  warning: "#ffab00",
+
+  selection: "#0a2a4a",
+  hover: "#16163a",
+  active: "#1a3a5a",
+  focusRing: "rgba(0, 229, 255, 0.2)",
+
+  overlay: "rgba(0, 0, 0, 0.8)",
+  shadow: "rgba(0, 0, 0, 0.5)",
+};
+
 /**
  * CSS variable reference with fallback for a given token.
  * Usage: `color: cssVar('text')` → `var(--specifyjs-text, #1f2937)`

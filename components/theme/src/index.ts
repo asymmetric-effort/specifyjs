@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 export type { ColorTokens } from "./ColorTokens";
-export { lightPalette, tokensToCSSProperties, cssVar } from "./ColorTokens";
+export {
+  lightPalette,
+  darkPalette,
+  champlainPalette,
+  asuPalette,
+  phaseshiftPalette,
+  tokensToCSSProperties,
+  cssVar,
+} from "./ColorTokens";
 export { ColorThemeProvider } from "./ColorThemeProvider";
 export type { ColorThemeProviderProps } from "./ColorThemeProvider";

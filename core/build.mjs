@@ -129,43 +129,34 @@ async function buildAll() {
     }
   }
 
-  // ── CJS: separate builds (no code-splitting support in CJS) ──────────
-  const cjsPromises = [];
+  // ── CJS: sequential builds (steamroller does not support concurrent builds) ──
   for (const { input, name } of entries) {
-    cjsPromises.push(
-      build({
-        ...sharedOptions,
-        entryPoints: [input],
-        outfile: `dist/${name}.cjs.js`,
-        format: 'cjs',
-        external: [],
-      }),
-    );
+    await build({
+      ...sharedOptions,
+      entryPoints: [input],
+      outfile: `dist/${name}.cjs.js`,
+      format: 'cjs',
+      external: [],
+    });
   }
 
   // Build the build-tools entry (Node.js only, external deps)
-  cjsPromises.push(
-    build({
-      ...sharedOptions,
-      entryPoints: [buildEntry.input],
-      outfile: `dist/${buildEntry.name}.cjs.js`,
-      format: 'cjs',
-      external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
-    }),
-  );
+  await build({
+    ...sharedOptions,
+    entryPoints: [buildEntry.input],
+    outfile: `dist/${buildEntry.name}.cjs.js`,
+    format: 'cjs',
+    external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
+  });
 
   // ESM build-tools (separate, not part of splitting since it has externals)
-  cjsPromises.push(
-    build({
-      ...sharedOptions,
-      entryPoints: [buildEntry.input],
-      outfile: `dist/${buildEntry.name}.esm.js`,
-      format: 'esm',
-      external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
-    }),
-  );
-
-  await Promise.all(cjsPromises);
+  await build({
+    ...sharedOptions,
+    entryPoints: [buildEntry.input],
+    outfile: `dist/${buildEntry.name}.esm.js`,
+    format: 'esm',
+    external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
+  });
   console.log(`Built ${entries.length + 1} entry points (ESM with shared chunks + CJS)`);
 
   // Generate declaration files using tsc

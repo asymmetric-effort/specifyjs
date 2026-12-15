@@ -1,7 +1,7 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { build } from 'esbuild';
+import { build } from '@asymmetric-effort/steamroller';
 import { execSync } from 'child_process';
 import { writeFileSync, readFileSync, readdirSync, renameSync, existsSync } from 'fs';
 import { join } from 'path';
@@ -23,7 +23,7 @@ const buildEntry = { input: 'src/build/index.ts', name: 'specifyjs-build' };
 
 // Alias specifyjs package imports back to local source during bundling.
 // Components use `from 'specifyjs'` / `from 'specifyjs/hooks'` etc.,
-// which esbuild resolves via these aliases so the singleton is shared.
+// which steamroller resolves via these aliases so the singleton is shared.
 const specifyAlias = {
   'specifyjs': './src/index.ts',
   'specifyjs/hooks': './src/hooks/index.ts',
@@ -38,6 +38,10 @@ const sharedOptions = {
   target: 'es2020',
   banner: { js: banner },
   alias: specifyAlias,
+  write: true,
+  define: {
+    'process.env.NODE_ENV': '"production"',
+  },
 };
 
 /**
@@ -91,11 +95,11 @@ async function buildAll() {
   });
 
   // Rename ESM outputs to match the expected filenames in package.json exports.
-  // esbuild with splitting uses the input filename as the output name:
-  //   dist/esm/index.js → dist/specifyjs.esm.js
+  // Steamroller preserves relative path structure from entry points:
+  //   dist/esm/src/index.js → dist/specifyjs.esm.js
   //   dist/esm/dom/index.js → dist/specifyjs-dom.esm.js
   const esmRenames = [
-    { from: 'dist/esm/index.js', to: 'dist/specifyjs.esm.js' },
+    { from: 'dist/esm/src/index.js', to: 'dist/specifyjs.esm.js' },
     { from: 'dist/esm/dom/index.js', to: 'dist/specifyjs-dom.esm.js' },
     { from: 'dist/esm/server/index.js', to: 'dist/specifyjs-server.esm.js' },
     { from: 'dist/esm/jsx-runtime.js', to: 'dist/specifyjs-jsx-runtime.esm.js' },
@@ -107,12 +111,9 @@ async function buildAll() {
 
   for (const { from, to } of esmRenames) {
     if (existsSync(from)) {
-      // Read the file and rewrite relative chunk imports to point to ./esm/chunks/
-      const { readFileSync } = await import('fs');
       let content = readFileSync(from, 'utf-8');
       // Fix chunk import paths to be relative to dist/ instead of dist/esm/
       // Handles both: from"../chunks/..." and import"../chunks/..." (side-effect imports)
-      // Minified output may have no space between keyword and quote
       content = content.replace(/((?:from|import)\s*)"\.\.?\/(?:\.\.\/)*chunks\//g, '$1"./esm/chunks/');
       content = content.replace(/((?:from|import)\s*)'\.\.?\/(?:\.\.\/)*chunks\//g, "$1'./esm/chunks/");
       writeFileSync(to, content);

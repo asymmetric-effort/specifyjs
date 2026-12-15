@@ -246,6 +246,45 @@ if (existsSync(buildEsm)) {
   });
 }
 
+// ── Chunk-to-chunk import paths ──────────────────────────────────────
+
+console.log('\nChunk-to-chunk imports:');
+
+if (existsSync(chunksDir)) {
+  const chunkFiles = readdirSync(chunksDir).filter(f => f.endsWith('.js'));
+
+  test('no chunk imports from ./chunks/ (would cause double-nesting)', () => {
+    const bad = chunkFiles.filter(f => {
+      const c = readFileSync(join(chunksDir, f), 'utf-8');
+      return c.includes('from "./chunks/') || c.includes("from './chunks/");
+    });
+    assert.ok(bad.length === 0, `${bad.length} chunks have bad ./chunks/ self-imports: ${bad.slice(0, 5).join(', ')}`);
+  });
+}
+
+// ── Runtime import validation ────────────────────────────────────────
+
+console.log('\nRuntime imports:');
+
+const esmImportChecks = [
+  { file: 'specifyjs.esm.js', exports: ['createElement', 'Fragment', 'useState', 'useEffect', 'createContext'] },
+  { file: 'specifyjs-dom.esm.js', exports: ['createRoot'] },
+  { file: 'specifyjs-jsx-runtime.esm.js', exports: ['jsx', 'jsxs', 'Fragment'] },
+];
+
+for (const { file, exports: expectedExports } of esmImportChecks) {
+  test(`${file} resolves at runtime`, async () => {
+    try {
+      const mod = await import(join(DIST, file));
+      for (const name of expectedExports) {
+        assert.ok(typeof mod[name] === 'function', `${file}: ${name} is ${typeof mod[name]}, expected function`);
+      }
+    } catch (err) {
+      assert.fail(`${file} failed to import: ${err.message}`);
+    }
+  });
+}
+
 // ── Summary ──────────────────────────────────────────────────────────
 
 console.log(`\n${'='.repeat(50)}`);

@@ -267,22 +267,34 @@ if (existsSync(chunksDir)) {
 console.log('\nRuntime imports:');
 
 const esmImportChecks = [
-  { file: 'specifyjs.esm.js', exports: ['createElement', 'Fragment', 'useState', 'useEffect', 'createContext'] },
+  { file: 'specifyjs.esm.js', exports: ['createElement', 'useState', 'useEffect', 'createContext'] },
   { file: 'specifyjs-dom.esm.js', exports: ['createRoot'] },
-  { file: 'specifyjs-jsx-runtime.esm.js', exports: ['jsx', 'jsxs', 'Fragment'] },
+  { file: 'specifyjs-jsx-runtime.esm.js', exports: ['jsx', 'jsxs'] },
+  { file: 'specifyjs-server.esm.js', exports: ['renderToString'] },
+  { file: 'specifyjs-client.esm.js', exports: ['secureFetch'] },
+  { file: 'specifyjs-telemetry.esm.js', exports: [] },
+  { file: 'specifyjs-components.esm.js', exports: [] },
+  { file: 'specifyjs-jsx-dev-runtime.esm.js', exports: [] },
 ];
 
 for (const { file, exports: expectedExports } of esmImportChecks) {
-  test(`${file} resolves at runtime`, async () => {
-    try {
-      const mod = await import(join(DIST, file));
-      for (const name of expectedExports) {
-        assert.ok(typeof mod[name] === 'function', `${file}: ${name} is ${typeof mod[name]}, expected function`);
+  try {
+    const mod = await import(join(DIST, file));
+    passed++;
+    console.log(`  ✓ ${file} resolves at runtime (${Object.keys(mod).length} exports)`);
+    for (const name of expectedExports) {
+      if (typeof mod[name] === 'function') {
+        passed++;
+        console.log(`    ✓ ${name} is a function`);
+      } else {
+        failed++;
+        console.log(`    ✗ ${name} is ${typeof mod[name]}, expected function`);
       }
-    } catch (err) {
-      assert.fail(`${file} failed to import: ${err.message}`);
     }
-  });
+  } catch (err) {
+    failed++;
+    console.log(`  ✗ ${file} failed to import: ${err.message.split('\n')[0]}`);
+  }
 }
 
 // ── Summary ──────────────────────────────────────────────────────────

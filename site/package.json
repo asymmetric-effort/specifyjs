@@ -7,6 +7,7 @@
     "dev": "node dev-server.mjs",
     "dev:vite": "vite",
     "build": "vite build",
+    "build:steamroller": "node build.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },

@@ -66,11 +66,12 @@ async function buildSite() {
   mkdirSync(DIST_DIR, { recursive: true });
   mkdirSync(join(DIST_DIR, 'assets'), { recursive: true });
 
-  // 1. Copy public/ to dist/
+  // 1. Copy public/ to dist/ and regenerate version.txt
   console.log('Copying public assets...');
   if (existsSync(PUBLIC_DIR)) {
     copyDirSync(PUBLIC_DIR, DIST_DIR);
   }
+  writeFileSync(join(DIST_DIR, 'version.txt'), `v${VERSION}\n`);
 
   // 2. Bundle JS
   console.log('Bundling JavaScript...');

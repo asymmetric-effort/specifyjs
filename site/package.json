@@ -6,14 +6,14 @@
   "scripts": {
     "dev": "node dev-server.mjs",
     "dev:vite": "vite",
-    "build": "vite build",
-    "build:steamroller": "node build.mjs",
+    "build": "node build.mjs",
+    "build:vite": "vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@asymmetric-effort/nogginlessdom": "^0.0.28",
-    "@asymmetric-effort/steamroller": "^1.0.37",
+    "@asymmetric-effort/steamroller": "^1.0.38",
     "@playwright/test": "^1.65.1",
     "typescript": "^6.0.3",
     "vite": "^8.0.16"

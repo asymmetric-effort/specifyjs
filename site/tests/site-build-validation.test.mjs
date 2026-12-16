@@ -49,9 +49,9 @@ function test(name, fn) {
 
 // ── Build ────────────────────────────────────────────────────────────
 
-console.log('Running site build...');
+console.log('Running site build (steamroller)...');
 try {
-  execSync('npm run build', { cwd: SITE_DIR, stdio: 'pipe' });
+  execSync('node build.mjs', { cwd: SITE_DIR, stdio: 'pipe' });
   console.log('Build completed.\n');
 } catch (err) {
   console.error('Build failed:');

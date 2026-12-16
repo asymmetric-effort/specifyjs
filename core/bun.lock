@@ -22,7 +22,7 @@
   "packages": {
     "@asymmetric-effort/nogginlessdom": ["@asymmetric-effort/nogginlessdom@0.0.47", "", { "bin": { "nogginlessdom": "build/cli.js" } }, "sha512-9viMQ2ZC86pYrQsCP9TVAibj/mXeZfKT5y/uv0PAhx3TOM7uvQUHX8+jw8h1Itc3pcniSWgSfjiokM8fo1dJQQ=="],
 
-    "@asymmetric-effort/steamroller": ["@asymmetric-effort/steamroller@1.0.27", "", { "bin": { "steamroller": "dist/cli/main.js" } }, "sha512-TjGir7CUW+ONDmTE9dKX2wmHL8S/4LaU6rQjbAFYf1GiXi6REaWjogejoVJcwrCA+/Jdq121pzOhNwAUJrp97g=="],
+    "@asymmetric-effort/steamroller": ["@asymmetric-effort/steamroller@1.0.31", "", { "bin": { "steamroller": "dist/cli/main.js" } }, "sha512-mC8kpW26g8IS8sWLattUaiDfx/PBN1K57pKmfSLii2BNW+5sb0mMtg2jkJSqC5oCyNT9969Roo0CJ6+UFBGLYg=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.25.12", "", { "os": "aix", "cpu": "ppc64" }, "sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA=="],
 

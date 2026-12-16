@@ -271,7 +271,7 @@ const esmImportChecks = [
   { file: 'specifyjs-dom.esm.js', exports: ['createRoot'] },
   { file: 'specifyjs-jsx-runtime.esm.js', exports: ['jsx', 'jsxs'] },
   { file: 'specifyjs-server.esm.js', exports: ['renderToString'] },
-  { file: 'specifyjs-client.esm.js', exports: ['secureFetch'] },
+  { file: 'specifyjs-client.esm.js', exports: ['createRestClient'] },
   { file: 'specifyjs-telemetry.esm.js', exports: [] },
   { file: 'specifyjs-components.esm.js', exports: [] },
   { file: 'specifyjs-jsx-dev-runtime.esm.js', exports: [] },

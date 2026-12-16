@@ -109,13 +109,30 @@ async function buildAll() {
     { from: 'dist/esm/components-barrel.js', to: 'dist/specifyjs-components.esm.js' },
   ];
 
+  // Map of steamroller output paths to final renamed paths (relative to dist/)
+  const entryPathMap = {
+    './src/index.js': './specifyjs.esm.js',
+    './dom/index.js': './specifyjs-dom.esm.js',
+    './server/index.js': './specifyjs-server.esm.js',
+    './jsx-runtime.js': './specifyjs-jsx-runtime.esm.js',
+    './jsx-dev-runtime.js': './specifyjs-jsx-dev-runtime.esm.js',
+    './client/index.js': './specifyjs-client.esm.js',
+    './telemetry/index.js': './specifyjs-telemetry.esm.js',
+    './components-barrel.js': './specifyjs-components.esm.js',
+  };
+
   for (const { from, to } of esmRenames) {
     if (existsSync(from)) {
       let content = readFileSync(from, 'utf-8');
       // Fix chunk import paths to be relative to dist/ instead of dist/esm/
-      // Handles both: from"../chunks/..." and import"../chunks/..." (side-effect imports)
       content = content.replace(/((?:from|import)\s*)"\.\.?\/(?:\.\.\/)*chunks\//g, '$1"./esm/chunks/');
       content = content.replace(/((?:from|import)\s*)'\.\.?\/(?:\.\.\/)*chunks\//g, "$1'./esm/chunks/");
+      // Fix inter-entry import paths to point to renamed files
+      for (const [srcPath, destPath] of Object.entries(entryPathMap)) {
+        const escaped = srcPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        content = content.replaceAll(`"${srcPath}"`, `"${destPath}"`);
+        content = content.replaceAll(`'${srcPath}'`, `'${destPath}'`);
+      }
       writeFileSync(to, content);
     }
   }

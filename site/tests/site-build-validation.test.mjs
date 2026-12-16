@@ -10,7 +10,7 @@
  * - dist/assets/*.js entry + chunk files with banner
  * - dist/assets/*.css bundled stylesheet with banner
  * - dist/sitemap.xml, dist/robots.txt
- * - dist/version.txt, favicon.png, logo.png from public/
+ * - dist/version.txt, favicon.png, favicon.svg, logo.png, logo.webp from public/
  * - __SPECIFYJS_VERSION__ replaced in output
  *
  * Run: node site/tests/site-build-validation.test.mjs
@@ -173,7 +173,7 @@ if (existsSync(join(DIST, 'sitemap.xml'))) {
 
 console.log('\nStatic files:');
 
-const staticFiles = ['version.txt', 'favicon.png', 'logo.png'];
+const staticFiles = ['version.txt', 'favicon.png', 'favicon.svg', 'logo.png', 'logo.webp'];
 for (const file of staticFiles) {
   test(`dist/${file} exists`, () => {
     assert.ok(existsSync(join(DIST, file)), `Missing: ${file}`);

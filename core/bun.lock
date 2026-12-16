@@ -6,7 +6,7 @@
       "name": "@asymmetric-effort/specifyjs",
       "devDependencies": {
         "@asymmetric-effort/nogginlessdom": "^0.0.47",
-        "@asymmetric-effort/steamroller": "^1.0.37",
+        "@asymmetric-effort/steamroller": "^1.0.38",
         "@playwright/test": "^1.65.1",
         "@types/node": "^26.2.0",
         "@typescript-eslint/eslint-plugin": "^8.0.0",
@@ -22,7 +22,7 @@
   "packages": {
     "@asymmetric-effort/nogginlessdom": ["@asymmetric-effort/nogginlessdom@0.0.47", "", { "bin": { "nogginlessdom": "build/cli.js" } }, "sha512-9viMQ2ZC86pYrQsCP9TVAibj/mXeZfKT5y/uv0PAhx3TOM7uvQUHX8+jw8h1Itc3pcniSWgSfjiokM8fo1dJQQ=="],
 
-    "@asymmetric-effort/steamroller": ["@asymmetric-effort/steamroller@1.0.37", "", { "peerDependencies": { "typescript": ">=5.0.0 <7.0.0" }, "bin": { "steamroller": "dist/cli/main.js" } }, "sha512-jAmH5M3z5AD3zhlsi+UzWIZcZdQHzUGB71ymXkZp+Yr9o13khqj0n4wik5lHPtAnqIOoGEIFqsbMGEFwwHYIvQ=="],
+    "@asymmetric-effort/steamroller": ["@asymmetric-effort/steamroller@1.0.38", "", { "peerDependencies": { "typescript": ">=5.0.0 <7.0.0" }, "bin": { "steamroller": "dist/cli/main.js" } }, "sha512-n+vjerdXSySUpoisSldbaTfpWtkqL3Od06ECSk9lxziCYyfYnk10gUjwLgZITuFr+C+Td/GBzC+UDnDvIHSOTg=="],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.25.12", "", { "os": "aix", "cpu": "ppc64" }, "sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA=="],
 

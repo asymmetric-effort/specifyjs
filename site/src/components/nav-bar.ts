@@ -7,12 +7,14 @@ import { useState, useCallback } from 'specifyjs/hooks';
 
 function SpecifyLogo() {
   return createElement(
-    'img',
-    {
+    'picture',
+    { style: { flexShrink: '0', display: 'inline-flex', alignItems: 'center' } },
+    createElement('source', { srcset: './logo.webp', type: 'image/webp' }),
+    createElement('img', {
       src: './logo.png',
       alt: 'SpecifyJS',
-      style: { flexShrink: '0', height: '1.4em', width: 'auto' },
-    },
+      style: { height: '1.4em', width: 'auto' },
+    }),
   );
 }
 

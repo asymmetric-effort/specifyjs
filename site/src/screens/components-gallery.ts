@@ -28,6 +28,7 @@ import { NumberSpinner } from "../../../components/form/number-spinner/src/index
 import { ColorPicker } from "../../../components/form/color-picker/src/index";
 import { DatePicker } from "../../../components/form/datepicker/src/index";
 import { TimePicker } from "../../../components/form/timepicker/src/index";
+import { TimeSelector } from "../../../components/form/time-selector/src/index";
 import { FileUpload } from "../../../components/form/file-upload/src/index";
 import { MultilineField } from "../../../components/form/multiline/src/index";
 import { TextEditor } from "../../../components/form/texteditor/src/index";
@@ -410,7 +411,8 @@ export function ComponentsGallery() {
       preview("Search Suggestions", SearchSuggestionsDemo),
       preview("Multi-Step Wizard", MultiStepWizardDemo),
     ]),
-    accordionSection("Data Display", "8 components", openSection, toggle, [
+    accordionSection("Data Display", "9 components", openSection, toggle, [
+      preview("Time Selector", TimeSelectorDemo, "components/form/time-selector"),
       preview("Badge", BadgeDemo, "components/data/badge"),
       preview("Tag", TagDemo, "components/data/tag"),
       preview("Data Table", DataTableDemo, "components/data/data-grid"),
@@ -720,6 +722,30 @@ function NumberSpinnerDemo() {
 }
 
 // ─── Data Display ─────────────────────────────────────────────────────
+
+function TimeSelectorDemo() {
+  const [selected, setSelected] = useState<string>("");
+  const availability = {
+    "2026-12-20": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30", "14:00"],
+    "2026-12-21": [],
+    "2026-12-22": ["14:00", "14:15", "14:30", "14:45", "15:00"],
+    "2026-12-23": ["08:00", "08:30", "09:00", "09:30", "10:00"],
+  };
+  return createElement(
+    "div",
+    { style: { minHeight: "200px" } },
+    createElement(TimeSelector, {
+      availability,
+      value: selected,
+      onChange: (v: string | string[]) => setSelected(v as string),
+      label: "Select Appointment Time",
+      helpText: selected ? `Selected: ${selected}` : "Choose an available time slot",
+      format: "12h",
+      maxHeight: "250px",
+    }),
+  );
+}
+
 function BadgeDemo() {
   const [count, setCount] = useState(3);
   return createElement(

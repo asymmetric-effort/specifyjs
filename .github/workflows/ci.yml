@@ -38,6 +38,8 @@ jobs:
       - run: bun run format:check
       - name: Reject shell/Python scripts
         run: bun run ../scripts/lint-no-scripts.ts
+      - name: Detect unstable hook dependencies
+        run: bun run ../scripts/lint-unstable-deps.ts
       - name: Import analysis (unused imports & depth)
         run: bun run ../scripts/lint-imports.ts
 

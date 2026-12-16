@@ -242,4 +242,25 @@ describe("Panel", () => {
       expect(window.getComputedStyle(el).boxShadow).toBe("none");
     });
   });
+
+  describe("stability", () => {
+    it("collapsible panel does not infinite loop on render", () => {
+      // Regression test: Panel.useEffect previously depended on
+      // props.children (unstable reference), causing infinite re-renders.
+      let renderCount = 0;
+      function CountingChild() {
+        renderCount++;
+        return createElement("span", null, "child");
+      }
+      render(
+        createElement(
+          Panel,
+          { title: "Test", collapsible: true },
+          createElement(CountingChild, null),
+        ),
+      );
+      // Should render a small number of times, not infinitely
+      expect(renderCount).toBeLessThan(10);
+    });
+  });
 });

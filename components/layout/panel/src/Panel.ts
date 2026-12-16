@@ -66,14 +66,17 @@ export function Panel(props: PanelProps) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const [bodyHeight, setBodyHeight] = useState<string>("auto");
 
-  // Measure body height for animated collapse
+  // Measure body height for animated collapse.
+  // Note: we intentionally omit props.children from deps — it's an unstable
+  // reference (new object every render) that causes infinite re-render loops.
+  // The height is re-measured when collapsible state changes.
   useEffect(() => {
     if (!props.collapsible) return;
     const el = bodyRef.current;
     if (el) {
       setBodyHeight(`${el.scrollHeight}px`);
     }
-  }, [props.children, props.collapsible]);
+  }, [props.collapsible]);
 
   const toggle = useCallback(() => {
     if (!props.collapsible) return;

@@ -1,6 +1,6 @@
 # Component Library Reference
 
-66 components across 9 families. All zero-dependency, pure SpecifyJS, ARIA accessible, keyboard navigable.
+69 components across 9 families. All zero-dependency, pure SpecifyJS, ARIA accessible, keyboard navigable.
 
 ## Layout (10)
 
@@ -17,7 +17,7 @@
 | WindowManager | Context provider for multi-window state management | [layout/window-manager.md](layout/window-manager.md) |
 | DesktopBackground | Full-area workspace background with color/gradient/image | [layout/desktop-background.md](layout/desktop-background.md) |
 
-## Form (14)
+## Form (16)
 
 | Component | Description | Docs |
 |-----------|-------------|------|
@@ -35,6 +35,8 @@
 | ColorPicker | Swatch grid with hex input | [form/color-picker.md](form/color-picker.md) |
 | FileUpload | Drag-and-drop zone with file list | [form/file-upload.md](form/file-upload.md) |
 | NumberSpinner | Numeric input with +/- buttons | [form/number-spinner.md](form/number-spinner.md) |
+| BuildableList | Ordered string-list builder with add, edit, delete | [form/buildable-list.md](form/buildable-list.md) |
+| TimeSelector | Multi-day appointment time slot selector | [form/time-selector.md](form/time-selector.md) |
 
 ## Navigation (12)
 
@@ -102,7 +104,7 @@
 | IDE | VS Code-style IDE with file explorer, editor, terminal, and status bar | [page/ide.md](page/ide.md) |
 | TradingDashboard | Stock trading terminal with chart, order book, and watchlist grid | [page/trading-dashboard.md](page/trading-dashboard.md) |
 
-## Visualization (6)
+## Visualization (7)
 
 | Component | Description | Docs |
 |-----------|-------------|------|
@@ -112,3 +114,4 @@
 | BarGraph | Vertical/horizontal bar chart | [viz/2D-bar-graph.md](viz/2D-bar-graph.md) |
 | PieGraph | Pie and donut chart | [viz/2D-pie-graph.md](viz/2D-pie-graph.md) |
 | Space3D | Composable 3D scene with camera, lighting, and CPU/WebGL pipelines | [viz/3d-space.md](viz/3d-space.md) |
+| VizTheme | Visualization theme provider for casual/crisp styles | [viz/theme.md](viz/theme.md) |

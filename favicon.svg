@@ -1,17 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="#3b82f6"/>
-  <!-- T-square -->
-  <line x1="14" y1="14" x2="50" y2="50" stroke="white" stroke-width="5" stroke-linecap="round"/>
-  <line x1="10" y1="18" x2="22" y2="10" stroke="white" stroke-width="5" stroke-linecap="round"/>
-  <!-- Ruler ticks -->
-  <line x1="22" y1="20" x2="24" y2="22" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="26" y1="24" x2="28" y2="26" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="30" y1="28" x2="32" y2="30" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="34" y1="32" x2="36" y2="34" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="38" y1="36" x2="40" y2="38" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Compass -->
-  <circle cx="42" cy="16" r="2" fill="white"/>
-  <line x1="42" y1="16" x2="50" y2="36" stroke="white" stroke-width="3" stroke-linecap="round"/>
-  <line x1="42" y1="16" x2="36" y2="38" stroke="white" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="43" cy="30" r="6" fill="none" stroke="white" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="64" height="64">
+  <!-- Blue rounded rectangle background -->
+  <rect x="101" y="101" width="822" height="822" rx="198" fill="#0f3a99"/>
+  <!-- Left curly brace { -->
+  <path d="M325 300 C290 300, 278 315, 278 340 L278 420 C278 445, 265 455, 240 465 C225 470, 215 470, 213 471 C215 472, 225 473, 240 478 C265 488, 278 498, 278 523 L278 603 C278 628, 290 642, 325 642" fill="none" stroke="white" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right curly brace } -->
+  <path d="M697 300 C732 300, 744 315, 744 340 L744 420 C744 445, 757 455, 782 465 C797 470, 807 470, 809 471 C807 472, 797 473, 782 478 C757 488, 744 498, 744 523 L744 603 C744 628, 732 642, 697 642" fill="none" stroke="white" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left bracket [ -->
+  <path d="M452 487 L390 487 L390 783 L452 783" fill="none" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right bracket ] -->
+  <path d="M570 487 L632 487 L632 783 L570 783" fill="none" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Colon : (two dots) -->
+  <circle cx="511" cy="583" r="25" fill="white"/>
+  <circle cx="511" cy="715" r="25" fill="white"/>
 </svg>

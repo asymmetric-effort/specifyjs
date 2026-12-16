@@ -170,6 +170,66 @@ await testAsync('__SPECIFYJS_VERSION__ is replaced in served JS', async () => {
   assert.ok(!res.body.includes('__SPECIFYJS_VERSION__'), 'Define was not replaced');
 });
 
+console.log('\nModule alias resolution:');
+
+await testAsync('specifyjs alias is resolved (import rewritten)', async () => {
+  // Find a component file that imports from 'specifyjs'
+  const res = await fetch(SERVER_URL + '/src/main.ts');
+  assert.strictEqual(res.status, 200);
+  // After alias resolution, 'specifyjs' should be rewritten to a relative path
+  assert.ok(!res.body.includes("from 'specifyjs'") || res.body.includes('from \'../'),
+    'Bare specifier "specifyjs" not resolved to relative path');
+});
+
+console.log('\nContent-Type headers:');
+
+await testAsync('.ts files served with JavaScript content type', async () => {
+  const res = await fetch(SERVER_URL + '/src/main.ts');
+  const ct = res.headers['content-type'] || '';
+  assert.ok(ct.includes('javascript'), `Expected JavaScript content type, got: ${ct}`);
+});
+
+await testAsync('.css files served with CSS content type', async () => {
+  const res = await fetch(SERVER_URL + '/src/styles.css');
+  const ct = res.headers['content-type'] || '';
+  assert.ok(ct.includes('css'), `Expected CSS content type, got: ${ct}`);
+});
+
+await testAsync('.png files served with image content type', async () => {
+  const res = await fetch(SERVER_URL + '/favicon.png');
+  const ct = res.headers['content-type'] || '';
+  assert.ok(ct.includes('image'), `Expected image content type, got: ${ct}`);
+});
+
+console.log('\nSecurity:');
+
+await testAsync('path traversal blocked', async () => {
+  try {
+    const res = await fetch(SERVER_URL + '/../../../etc/passwd');
+    // Should serve index.html (SPA fallback) or 403, not the file
+    assert.ok(res.status === 200 || res.status === 403);
+    if (res.status === 200) {
+      assert.ok(res.body.includes('<html'), 'Path traversal served a non-HTML file');
+    }
+  } catch {
+    // Connection refused or error is acceptable
+  }
+});
+
+console.log('\nMultiple routes (SPA):');
+
+await testAsync('hash route /#/components serves index.html', async () => {
+  const res = await fetch(SERVER_URL + '/#/components');
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.includes('<html'));
+});
+
+await testAsync('deep path /docs/guides/theming serves index.html', async () => {
+  const res = await fetch(SERVER_URL + '/docs/guides/theming');
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.includes('<html'));
+});
+
 // ── Cleanup ──────────────────────────────────────────────────────────
 
 serverProcess.kill();

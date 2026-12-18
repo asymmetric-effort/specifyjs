@@ -273,7 +273,7 @@ const esmImportChecks = [
   { file: 'specifyjs-server.esm.js', exports: ['renderToString'] },
   { file: 'specifyjs-client.esm.js', exports: ['createRestClient'] },
   { file: 'specifyjs-telemetry.esm.js', exports: [] },
-  { file: 'specifyjs-components.esm.js', exports: [] },
+  { file: 'specifyjs-components.esm.js', exports: ['Button', 'Checkbox', 'Select', 'Tabs', 'Modal', 'Toggle'] },
   { file: 'specifyjs-jsx-dev-runtime.esm.js', exports: [] },
 ];
 

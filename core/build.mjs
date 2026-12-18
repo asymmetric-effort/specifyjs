@@ -3,7 +3,7 @@
 
 import { build } from '@asymmetric-effort/steamroller';
 import { execSync } from 'child_process';
-import { writeFileSync, readFileSync, readdirSync, renameSync, existsSync } from 'fs';
+import { writeFileSync, readFileSync, readdirSync, renameSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 
 const banner = '/* (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE */';
@@ -16,8 +16,11 @@ const entries = [
   { input: 'src/jsx-dev-runtime.ts', name: 'specifyjs-jsx-dev-runtime' },
   { input: 'src/client/index.ts', name: 'specifyjs-client' },
   { input: 'src/telemetry/index.ts', name: 'specifyjs-telemetry' },
-  { input: 'src/components-barrel.ts', name: 'specifyjs-components' },
 ];
+
+// Components barrel built separately — steamroller strips `export *`
+// re-exports from barrel files. See #225.
+const componentsEntry = { input: 'src/components-barrel.ts', name: 'specifyjs-components' };
 
 const buildEntry = { input: 'src/build/index.ts', name: 'specifyjs-build' };
 
@@ -79,7 +82,11 @@ async function buildAll() {
   // reconciler) into common chunks, guaranteeing a single singleton
   // instance when a consumer imports from multiple subpaths.
   // See: https://github.com/asymmetric-effort/specifyjs/issues/58
-  const esmEntryPoints = entries.map((e) => e.input);
+  // Include the components barrel in the splitting build so shared code
+  // (Router, Link, etc.) still gets extracted into chunks for other entries.
+  // The barrel output itself will have stripped exports (steamroller bug),
+  // but we replace it with a separately-built version below.
+  const esmEntryPoints = [...entries.map((e) => e.input), componentsEntry.input];
   await build({
     ...sharedOptions,
     entryPoints: esmEntryPoints,
@@ -106,7 +113,6 @@ async function buildAll() {
     { from: 'dist/esm/jsx-dev-runtime.js', to: 'dist/specifyjs-jsx-dev-runtime.esm.js' },
     { from: 'dist/esm/client/index.js', to: 'dist/specifyjs-client.esm.js' },
     { from: 'dist/esm/telemetry/index.js', to: 'dist/specifyjs-telemetry.esm.js' },
-    { from: 'dist/esm/components-barrel.js', to: 'dist/specifyjs-components.esm.js' },
   ];
 
   // Map of steamroller output paths to final renamed paths (relative to dist/)
@@ -118,7 +124,6 @@ async function buildAll() {
     './jsx-dev-runtime.js': './specifyjs-jsx-dev-runtime.esm.js',
     './client/index.js': './specifyjs-client.esm.js',
     './telemetry/index.js': './specifyjs-telemetry.esm.js',
-    './components-barrel.js': './specifyjs-components.esm.js',
   };
 
   for (const { from, to } of esmRenames) {
@@ -144,6 +149,97 @@ async function buildAll() {
     if (existsSync(mapFrom)) {
       renameSync(mapFrom, mapTo);
     }
+  }
+
+  // ── Components barrel (#225) ──────────────────────────────────────────
+  // Steamroller strips exports from barrel files with `export *`. Fix:
+  // build each component source individually (preserving export names),
+  // then generate a thin barrel that re-exports from each output file.
+  const barrelSrc = readFileSync(componentsEntry.input, 'utf-8');
+  const reExportPaths = [...barrelSrc.matchAll(/export \* from ['"]([^'"]+)['"]/g)]
+    .map(m => m[1]);
+  const componentSources = [];
+  for (const p of reExportPaths) {
+    const resolved = p.startsWith('../../') ? join('..', p.slice(6)) : join('src', p);
+    const tsPath = resolved + '.ts';
+    const indexPath = join(resolved, 'index.ts');
+    const srcFile = existsSync(tsPath) ? tsPath : existsSync(indexPath) ? indexPath : null;
+    if (srcFile) componentSources.push(srcFile);
+  }
+
+  // ESM: build all component sources with splitting (separate from main chunks)
+  console.log(`  Components: building ${componentSources.length} entries...`);
+  await build({
+    ...sharedOptions,
+    entryPoints: componentSources,
+    outdir: 'dist/components',
+    format: 'esm',
+    splitting: true,
+    chunkNames: 'shared/[name]-[hash]',
+    external: [],
+    minify: false,
+  });
+
+  // Scan outputs for exports and generate the ESM barrel
+  {
+    const barrelLines = [banner];
+    const seen = new Set();
+    const outFiles = [];
+    function collectJs(dir) {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, e.name);
+        if (e.isDirectory() && e.name !== 'shared') collectJs(full);
+        else if (e.name.endsWith('.js')) outFiles.push(full);
+      }
+    }
+    collectJs('dist/components');
+    for (const outFile of outFiles) {
+      const content = readFileSync(outFile, 'utf-8');
+      const exportNames = [];
+      for (const m of content.matchAll(/export\s*\{\s*([^}]+)\s*\}/g)) {
+        for (const n of m[1].split(',')) {
+          const name = n.trim().split(/\s+as\s+/).pop().trim();
+          if (name && !seen.has(name)) { seen.add(name); exportNames.push(name); }
+        }
+      }
+      if (exportNames.length > 0) {
+        barrelLines.push(`export { ${exportNames.join(', ')} } from './${outFile.replace('dist/', '')}';`);
+      }
+    }
+    writeFileSync(`dist/${componentsEntry.name}.esm.js`, barrelLines.join('\n') + '\n');
+    console.log(`  Components ESM: ${seen.size} exports`);
+  }
+
+  // CJS: build each component individually and generate barrel
+  {
+    console.log('  Components CJS: building...');
+    mkdirSync('dist/components-cjs', { recursive: true });
+    for (let i = 0; i < componentSources.length; i++) {
+      await build({
+        ...sharedOptions,
+        entryPoints: [componentSources[i]],
+        outfile: `dist/components-cjs/comp-${i}.js`,
+        format: 'cjs',
+        external: [],
+      });
+    }
+    const cjsBarrelLines = [banner];
+    const seenCjs = new Set();
+    for (let i = 0; i < componentSources.length; i++) {
+      const cjsFile = `dist/components-cjs/comp-${i}.js`;
+      if (!existsSync(cjsFile)) continue;
+      const content = readFileSync(cjsFile, 'utf-8');
+      const names = [...content.matchAll(/exports\.(\w+)\s*=/g)]
+        .map(m => m[1]).filter(n => !seenCjs.has(n));
+      const unique = [...new Set(names)];
+      for (const n of unique) seenCjs.add(n);
+      if (unique.length > 0) {
+        cjsBarrelLines.push(`const __m${i} = require('./components-cjs/comp-${i}.js');`);
+        for (const n of unique) cjsBarrelLines.push(`exports.${n} = __m${i}.${n};`);
+      }
+    }
+    writeFileSync(`dist/${componentsEntry.name}.cjs.js`, cjsBarrelLines.join('\n') + '\n');
+    console.log(`  Components CJS: ${seenCjs.size} exports`);
   }
 
   // ── CJS: sequential builds (steamroller does not support concurrent builds) ──

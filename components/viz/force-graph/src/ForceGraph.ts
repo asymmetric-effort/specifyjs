@@ -16,7 +16,7 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import { useVizTheme } from "../../theme/src/index";
 import {
   createPatternDefs,
@@ -28,7 +28,7 @@ import {
   useMemo,
   useCallback,
   useRef,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 
 // -- Data types ---------------------------------------------------------------
 

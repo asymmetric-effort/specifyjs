@@ -7,9 +7,9 @@ import {
   expect,
   beforeEach,
 } from "@asymmetric-effort/nogginlessdom";
-import { createElement } from "../../../../core/src/index";
-import { createRoot } from "../../../../core/src/dom/index";
-import { __setDispatcher } from "../../../../core/src/hooks/index";
+import { createElement } from "specifyjs";
+import { createRoot } from "specifyjs/dom";
+import { __setDispatcher } from "specifyjs/hooks";
 import { CardLinkOverlay } from "../src/CardLink";
 import type { Card, CardLink } from "../src/types";
 

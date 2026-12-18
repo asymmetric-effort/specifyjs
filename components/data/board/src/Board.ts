@@ -5,13 +5,13 @@
  * Board.ts -- Reusable canvas component with pan/zoom for rendering BoardItems.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import {
   useState,
   useCallback,
   useRef,
   useEffect,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 import type {
   BoardState,
   BoardItem,

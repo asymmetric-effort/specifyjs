@@ -9,10 +9,10 @@
  * present, useVizTheme() returns the casual theme (backward compatible).
  */
 
-import { createElement } from "../../../../core/src/index";
-import { createContext } from "../../../../core/src/context/create-context";
-import { useMemo, useContext } from "../../../../core/src/hooks/index";
-import type { SpecNode } from "../../../../core/src/shared/types";
+import { createElement } from "specifyjs";
+import { createContext } from "specifyjs";
+import { useMemo, useContext } from "specifyjs/hooks";
+import type { SpecNode } from "specifyjs";
 import type { VizTheme } from "./VizTheme.types";
 import { casual } from "./casual";
 import { getVizTheme } from "./getVizTheme";

@@ -6,12 +6,12 @@
  * Supports text, json, task, and project card types.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import {
   useState,
   useCallback,
   useRef,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 import type { Card, TextContent, ProjectContent, CardType } from "./types";
 import type { BoardAction } from "./BoardReducer";
 import { cssVar } from "../../../theme/src/ColorTokens";

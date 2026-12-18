@@ -14,7 +14,7 @@
  */
 
 import { createElement } from "specifyjs";
-import type { SpecNode } from "../../../core/src/shared/types";
+import type { SpecNode } from "specifyjs";
 import {
   type ColorTokens,
   lightPalette,

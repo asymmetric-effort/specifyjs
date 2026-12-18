@@ -8,8 +8,8 @@
  * title, description, and optional action buttons.
  */
 
-import { createElement } from "../../../../core/src/index";
-import { useCallback, useMemo } from "../../../../core/src/hooks/index";
+import { createElement } from "specifyjs";
+import { useCallback, useMemo } from "specifyjs/hooks";
 
 // ---------------------------------------------------------------------------
 // Types

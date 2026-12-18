@@ -6,8 +6,8 @@
  * Uses quadratic bezier curves with arrow heads and midpoint labels.
  */
 
-import { createElement } from "../../../../core/src/index";
-import { useCallback } from "../../../../core/src/hooks/index";
+import { createElement } from "specifyjs";
+import { useCallback } from "specifyjs/hooks";
 import type { Card, CardLink } from "./types";
 import { cssVar } from "../../../theme/src/ColorTokens";
 

@@ -8,9 +8,9 @@ import {
   beforeEach,
   afterEach,
 } from "@asymmetric-effort/nogginlessdom";
-import { createElement } from "../../../../core/src/index";
-import { createRoot } from "../../../../core/src/dom/index";
-import { __setDispatcher } from "../../../../core/src/hooks/index";
+import { createElement } from "specifyjs";
+import { createRoot } from "specifyjs/dom";
+import { __setDispatcher } from "specifyjs/hooks";
 import { ContainerComponent } from "../src/Container";
 import type { Container } from "../src/types";
 

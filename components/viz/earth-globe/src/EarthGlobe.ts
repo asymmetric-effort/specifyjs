@@ -16,13 +16,13 @@
  * Zero runtime dependencies — pure SpecifyJS + SVG.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import {
   useState,
   useRef,
   useMemo,
   useCallback,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 import { useVizTheme } from "../../theme/src/index";
 import { COUNTRIES } from "./globe-data";
 import type { CountryData } from "./globe-data";

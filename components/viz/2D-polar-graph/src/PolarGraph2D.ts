@@ -5,21 +5,21 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import {
   useState,
   useEffect,
   useCallback,
   useMemo,
   useRef,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 import { useVizTheme } from "../../theme/src/index";
 import {
   generateInputs,
   computeSync,
   computeAsync,
   type ComputedPoint,
-} from "../../../../core/src/shared/async-compute";
+} from "specifyjs";
 
 // ---------------------------------------------------------------------------
 // Types

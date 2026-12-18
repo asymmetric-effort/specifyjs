@@ -6,7 +6,7 @@
  * given its SVG path data, viewBox, and default name.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import type { StateMapProps } from "./types";
 
 export interface StatePathConfig {

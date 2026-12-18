@@ -7,7 +7,7 @@
  * Thin wrapper around HttpErrorPage with 405-specific defaults.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import { HttpErrorPage } from "../../_shared/src/index";
 
 // ---------------------------------------------------------------------------

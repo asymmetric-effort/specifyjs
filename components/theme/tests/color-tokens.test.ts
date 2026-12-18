@@ -19,7 +19,7 @@ import type { ColorTokens } from "../src/ColorTokens";
 import { meetsWCAG, contrastRatio } from "@asymmetric-effort/nogginlessdom";
 import { ColorThemeProvider } from "../src/ColorThemeProvider";
 import { createElement } from "specifyjs";
-import { createRoot } from "../../../core/src/dom/create-root";
+import { createRoot } from "specifyjs/dom";
 
 describe("ColorTokens", () => {
   describe("lightPalette", () => {

@@ -6,7 +6,7 @@
  * Uses useReducer with undo/redo via a history stack (last 50 states).
  */
 
-import { useCallback, useReducer } from "../../../../core/src/hooks/index";
+import { useCallback, useReducer } from "specifyjs/hooks";
 import type {
   BoardState,
   BoardItem,

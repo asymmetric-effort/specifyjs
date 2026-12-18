@@ -7,12 +7,12 @@
  * and a scrollable content area for child items.
  */
 
-import { createElement } from "../../../../core/src/index";
+import { createElement } from "specifyjs";
 import {
   useState,
   useCallback,
   useRef,
-} from "../../../../core/src/hooks/index";
+} from "specifyjs/hooks";
 import type { Container } from "./types";
 import { cssVar } from "../../../theme/src/ColorTokens";
 

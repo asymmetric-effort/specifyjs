@@ -172,7 +172,7 @@ async function buildAll() {
   await build({
     ...sharedOptions,
     entryPoints: componentSources,
-    outdir: 'dist/components',
+    outdir: 'dist/comp-esm',
     format: 'esm',
     splitting: true,
     chunkNames: 'shared/[name]-[hash]',
@@ -192,7 +192,7 @@ async function buildAll() {
         else if (e.name.endsWith('.js')) outFiles.push(full);
       }
     }
-    collectJs('dist/components');
+    collectJs('dist/comp-esm');
     for (const outFile of outFiles) {
       const content = readFileSync(outFile, 'utf-8');
       const exportNames = [];
@@ -213,12 +213,12 @@ async function buildAll() {
   // CJS: build each component individually and generate barrel
   {
     console.log('  Components CJS: building...');
-    mkdirSync('dist/components-cjs', { recursive: true });
+    mkdirSync('dist/comp-esm-cjs', { recursive: true });
     for (let i = 0; i < componentSources.length; i++) {
       await build({
         ...sharedOptions,
         entryPoints: [componentSources[i]],
-        outfile: `dist/components-cjs/comp-${i}.js`,
+        outfile: `dist/comp-esm-cjs/comp-${i}.js`,
         format: 'cjs',
         external: [],
       });
@@ -226,7 +226,7 @@ async function buildAll() {
     const cjsBarrelLines = [banner];
     const seenCjs = new Set();
     for (let i = 0; i < componentSources.length; i++) {
-      const cjsFile = `dist/components-cjs/comp-${i}.js`;
+      const cjsFile = `dist/comp-esm-cjs/comp-${i}.js`;
       if (!existsSync(cjsFile)) continue;
       const content = readFileSync(cjsFile, 'utf-8');
       const names = [...content.matchAll(/exports\.(\w+)\s*=/g)]

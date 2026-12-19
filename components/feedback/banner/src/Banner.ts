@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Banner -- A dismissible banner that displays at the top of the page,
- * shifting all DOM content down. Three-column layout with configurable
- * severity icon, message text, and optional dismiss button.
+ * Banner -- Full-width announcement bar for site-wide notifications.
+ *
+ * Takes its place in the document flow (not fixed/absolute — does not
+ * cover content). Three-column layout: severity icon, title+message,
+ * and optional dismiss button. All colors from cssVar() tokens.
  */
 
 import { createElement } from "specifyjs";
@@ -15,173 +17,79 @@ import { cssVar } from "../../../theme/src/ColorTokens";
 // Types
 // ---------------------------------------------------------------------------
 
-export type BannerSeverity = "info" | "warning" | "alert";
+export type BannerVariant = "info" | "success" | "warning" | "danger";
 
 export interface BannerProps {
-  /** The severity determines the icon and color scheme */
-  severity: BannerSeverity;
-  /** Plain text message to display */
+  /** Announcement title (rendered bold) */
+  title?: string;
+  /** Announcement message body */
   message: string;
-  /** Called when the dismiss button is clicked. If not provided, dismiss button is hidden. */
+  /** Visual variant (default: "info") */
+  variant?: BannerVariant;
+  /** Whether the banner can be dismissed */
+  dismissible?: boolean;
+  /** Called when the dismiss button is clicked */
   onDismiss?: () => void;
-  /** Custom icon element to override the default severity icon */
-  icon?: unknown;
-  /** Whether the banner is visible. Default: true */
-  visible?: boolean;
+  /** Accessible name for the region landmark (default: "Announcement") */
+  ariaLabel?: string;
+  /** Custom inline styles */
+  style?: Record<string, string>;
 }
 
 // ---------------------------------------------------------------------------
-// Constants
+// Theme mapping — all values from cssVar() tokens
 // ---------------------------------------------------------------------------
 
-interface SeverityTheme {
-  background: string;
-  borderColor: string;
-  iconColor: string;
-  textColor: string;
+interface VariantTheme {
+  bg: string;
+  border: string;
+  text: string;
+  icon: string;
 }
 
-const SEVERITY_THEMES: Record<BannerSeverity, SeverityTheme> = {
+const VARIANT_THEMES: Record<BannerVariant, VariantTheme> = {
   info: {
-    background: cssVar("selection"),
-    borderColor: cssVar("primary"),
-    iconColor: cssVar("primary"),
-    textColor: "#1e40af",
+    bg: cssVar("infoBg"),
+    border: cssVar("primary"),
+    text: cssVar("infoText"),
+    icon: "\u2139\uFE0F",
+  },
+  success: {
+    bg: cssVar("successBg"),
+    border: cssVar("success"),
+    text: cssVar("successText"),
+    icon: "\u2705",
   },
   warning: {
-    background: "#fffbeb",
-    borderColor: cssVar("warning"),
-    iconColor: cssVar("warning"),
-    textColor: "#92400e",
+    bg: cssVar("warningBg"),
+    border: cssVar("warning"),
+    text: cssVar("warningText"),
+    icon: "\u26A0\uFE0F",
   },
-  alert: {
-    background: "#fef2f2",
-    borderColor: cssVar("danger"),
-    iconColor: cssVar("danger"),
-    textColor: "#991b1b",
+  danger: {
+    bg: cssVar("dangerBg"),
+    border: cssVar("danger"),
+    text: cssVar("dangerTextAlt"),
+    icon: "\u274C",
   },
 };
-
-// ---------------------------------------------------------------------------
-// Default SVG Icons
-// ---------------------------------------------------------------------------
-
-function infoIcon(color: string) {
-  return createElement(
-    "svg",
-    {
-      width: "24",
-      height: "24",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      xmlns: "http://www.w3.org/2000/svg",
-      "aria-hidden": "true",
-    },
-    createElement("circle", {
-      cx: "12",
-      cy: "12",
-      r: "10",
-      stroke: color,
-      "stroke-width": "2",
-      fill: "none",
-    }),
-    createElement("line", {
-      x1: "12",
-      y1: "11",
-      x2: "12",
-      y2: "17",
-      stroke: color,
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-    }),
-    createElement("circle", { cx: "12", cy: "8", r: "1", fill: color }),
-  );
-}
-
-function warningIcon(color: string) {
-  return createElement(
-    "svg",
-    {
-      width: "24",
-      height: "24",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      xmlns: "http://www.w3.org/2000/svg",
-      "aria-hidden": "true",
-    },
-    createElement("path", {
-      d: "M12 2L1 21h22L12 2z",
-      stroke: color,
-      "stroke-width": "2",
-      "stroke-linejoin": "round",
-      fill: "none",
-    }),
-    createElement("line", {
-      x1: "12",
-      y1: "10",
-      x2: "12",
-      y2: "15",
-      stroke: color,
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-    }),
-    createElement("circle", { cx: "12", cy: "18", r: "1", fill: color }),
-  );
-}
-
-function alertIcon(color: string) {
-  return createElement(
-    "svg",
-    {
-      width: "24",
-      height: "24",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      xmlns: "http://www.w3.org/2000/svg",
-      "aria-hidden": "true",
-    },
-    createElement("circle", {
-      cx: "12",
-      cy: "12",
-      r: "10",
-      stroke: color,
-      "stroke-width": "2",
-      fill: "none",
-    }),
-    createElement("line", {
-      x1: "12",
-      y1: "8",
-      x2: "12",
-      y2: "13",
-      stroke: color,
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-    }),
-    createElement("circle", { cx: "12", cy: "16", r: "1", fill: color }),
-  );
-}
-
-function getDefaultIcon(severity: BannerSeverity, color: string) {
-  switch (severity) {
-    case "info":
-      return infoIcon(color);
-    case "warning":
-      return warningIcon(color);
-    case "alert":
-      return alertIcon(color);
-    default:
-      return infoIcon(color);
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function Banner(props: BannerProps) {
-  const { severity, message, onDismiss, icon, visible = true } = props;
+  const {
+    title,
+    message,
+    variant = "info",
+    dismissible = false,
+    onDismiss,
+    ariaLabel = "Announcement",
+    style: customStyle,
+  } = props;
 
-  const theme = SEVERITY_THEMES[severity] ?? SEVERITY_THEMES.info;
+  const theme = VARIANT_THEMES[variant] ?? VARIANT_THEMES.info;
 
   const handleDismiss = useCallback(() => {
     if (onDismiss) onDismiss();
@@ -195,82 +103,81 @@ export function Banner(props: BannerProps) {
       width: "100%",
       boxSizing: "border-box",
       padding: "12px 16px",
-      backgroundColor: theme.background,
-      borderBottom: `1px solid ${theme.borderColor}`,
+      backgroundColor: theme.bg,
+      borderBottom: `1px solid ${theme.border}`,
       fontFamily: "inherit",
+      ...(customStyle ?? {}),
     }),
-    [theme],
+    [theme, customStyle],
   );
 
-  const iconPaneStyle = useMemo<Record<string, string>>(
-    () => ({
-      width: "50px",
-      height: "50px",
-      flexShrink: "0",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }),
-    [],
-  );
+  const iconStyle: Record<string, string> = {
+    flexShrink: "0",
+    fontSize: "20px",
+    lineHeight: "1",
+    marginRight: "12px",
+  };
 
-  const messagePaneStyle = useMemo<Record<string, string>>(
-    () => ({
-      flex: "1",
-      padding: "0 16px",
-      fontSize: "14px",
-      color: theme.textColor,
-      lineHeight: "1.5",
-    }),
-    [theme],
-  );
+  const contentStyle: Record<string, string> = {
+    flex: "1",
+    minWidth: "0",
+    fontSize: "14px",
+    color: theme.text,
+    lineHeight: "1.5",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  };
 
-  const dismissButtonStyle = useMemo<Record<string, string>>(
-    () => ({
-      width: "28px",
-      height: "28px",
-      borderRadius: "50%",
-      backgroundColor: "#f1f5f9",
-      border: "none",
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      fontSize: "16px",
-      lineHeight: "1",
-      color: cssVar("textMuted"),
-      flexShrink: "0",
-      padding: "0",
-    }),
-    [],
-  );
+  const titleStyle: Record<string, string> = {
+    fontWeight: "600",
+    marginRight: "6px",
+  };
 
-  if (!visible) return null;
+  const dismissStyle: Record<string, string> = {
+    flexShrink: "0",
+    marginLeft: "12px",
+    padding: "4px 8px",
+    border: "none",
+    borderRadius: "4px",
+    backgroundColor: "transparent",
+    cursor: "pointer",
+    fontSize: "18px",
+    lineHeight: "1",
+    color: theme.text,
+  };
 
-  const role = severity === "alert" ? "alert" : "status";
-
-  const iconElement =
-    icon !== undefined ? icon : getDefaultIcon(severity, theme.iconColor);
+  const contentChildren: unknown[] = [];
+  if (title) {
+    contentChildren.push(
+      createElement("strong", { style: titleStyle }, title),
+    );
+  }
+  contentChildren.push(message);
 
   return createElement(
     "div",
     {
-      role,
-      "aria-live": "polite",
+      role: "region",
+      "aria-label": ariaLabel,
       style: containerStyle,
     },
-    // Left pane: icon
-    createElement("div", { style: iconPaneStyle }, iconElement),
-    // Center pane: message
-    createElement("div", { style: messagePaneStyle }, message),
-    // Right pane: dismiss button (only when onDismiss provided)
-    onDismiss
+    // Icon
+    createElement("span", { style: iconStyle, "aria-hidden": "true" }, theme.icon),
+    // Content (title + message) with status live region
+    createElement(
+      "div",
+      { role: "status", style: contentStyle, title: message },
+      ...contentChildren,
+    ),
+    // Dismiss button
+    dismissible
       ? createElement(
           "button",
           {
-            "aria-label": "Dismiss banner",
+            "aria-label": "Dismiss announcement",
             onClick: handleDismiss,
-            style: dismissButtonStyle,
+            style: dismissStyle,
           },
           "\u00D7",
         )

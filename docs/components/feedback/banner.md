@@ -1,86 +1,86 @@
 # Banner
 
-A dismissible banner that displays at the top of the page with a three-column layout: severity icon, message text, and an optional dismiss button. Supports three severity levels with distinct color themes.
+Full-width announcement bar for site-wide notifications. Takes its place in the document flow — does not cover content.
 
 ## Import
 
-```ts
-import { Banner } from '@aspect/feedback/banner';
-import type { BannerProps, BannerSeverity } from '@aspect/feedback/banner';
+```typescript
+import { Banner } from '@specifyjs/banner';
 ```
 
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `severity` | `'info' \| 'warning' \| 'alert'` | required | Determines the icon and color scheme |
-| `message` | `string` | required | Plain text message to display |
-| `onDismiss` | `() => void` | `undefined` | Called when the dismiss button is clicked. If omitted, the dismiss button is hidden |
-| `icon` | `unknown` | `undefined` | Custom icon element to override the default severity icon |
-| `visible` | `boolean` | `true` | Whether the banner is visible. When false, renders nothing |
-
-### Severity themes
-
-| Severity | Background | Border | Icon Color | Text Color |
-|----------|-----------|--------|------------|------------|
-| `info` | #eff6ff | #3b82f6 | #3b82f6 | #1e40af |
-| `warning` | #fffbeb | #f59e0b | #f59e0b | #92400e |
-| `alert` | #fef2f2 | #ef4444 | #ef4444 | #991b1b |
+| `message` | `string` | — | Announcement message body |
+| `title` | `string` | — | Announcement title (rendered bold) |
+| `variant` | `"info" \| "success" \| "warning" \| "danger"` | `"info"` | Visual variant |
+| `dismissible` | `boolean` | `false` | Show dismiss button |
+| `onDismiss` | `() => void` | — | Called when dismiss button is clicked |
+| `ariaLabel` | `string` | `"Announcement"` | Accessible name for the region landmark |
+| `style` | `Record<string, string>` | — | Custom inline styles |
 
 ## Usage
 
-```ts
-import { createElement } from 'specifyjs';
-import { Banner } from '@aspect/feedback/banner';
+### Basic info banner
 
-// Info banner (non-dismissible)
-const info = createElement(Banner, {
-  severity: 'info',
-  message: 'A new version is available.',
-});
-
-// Warning banner with dismiss
-const warning = createElement(Banner, {
-  severity: 'warning',
-  message: 'Your session will expire in 5 minutes.',
-  onDismiss: () => setShowWarning(false),
-});
-
-// Alert banner
-const alert = createElement(Banner, {
-  severity: 'alert',
-  message: 'Failed to save changes. Please try again.',
-  onDismiss: () => dismissAlert(),
-});
-
-// Banner with custom icon
-const custom = createElement(Banner, {
-  severity: 'info',
-  message: 'Maintenance scheduled for tonight.',
-  icon: myCustomIcon,
-  onDismiss: handleDismiss,
-});
-
-// Conditionally visible banner
-const conditional = createElement(Banner, {
-  severity: 'warning',
-  message: 'Unsaved changes detected.',
-  visible: hasUnsavedChanges,
+```typescript
+createElement(Banner, {
+  message: "System maintenance scheduled for tonight at 11 PM.",
 });
 ```
 
-## Features
+### With title
 
-- Three severity levels, each with a distinct SVG icon (info circle, warning triangle, alert circle).
-- Three-column layout: 50x50px icon pane, flexible message pane, and a dismiss button pane.
-- Dismiss button renders as a circular button with a multiplication sign, only when `onDismiss` is provided.
-- Custom icon support overrides the default severity icon.
-- `visible` prop allows declarative show/hide without unmounting logic.
-- Full-width layout with a colored bottom border matching the severity theme.
+```typescript
+createElement(Banner, {
+  title: "Maintenance Notice",
+  message: "The platform will be unavailable from 11 PM to 2 AM.",
+  variant: "warning",
+});
+```
+
+### Dismissible
+
+```typescript
+createElement(Banner, {
+  message: "Welcome to the new dashboard!",
+  variant: "success",
+  dismissible: true,
+  onDismiss: () => setShowBanner(false),
+});
+```
+
+### Danger variant
+
+```typescript
+createElement(Banner, {
+  title: "Service Disruption",
+  message: "API responses may be delayed. We are investigating.",
+  variant: "danger",
+});
+```
+
+### Custom region label
+
+```typescript
+createElement(Banner, {
+  message: "Internal announcement for staff only.",
+  ariaLabel: "Internal announcements",
+});
+```
+
+## Behavior
+
+- **Document flow:** The banner is `position: relative` — it pushes content below it, never covers it.
+- **Text overflow:** Long messages are clipped with ellipsis. The full message is available via the `title` attribute (tooltip on hover).
+- **Dismiss:** When `dismissible` is true, an × button appears. Clicking it calls `onDismiss`. The parent controls visibility by mounting/unmounting the banner.
+- **Colors:** All colors come from `cssVar()` tokens. Dark themes get contrast-safe colors automatically.
 
 ## Accessibility
 
-- Uses `role="alert"` for the `alert` severity and `role="status"` for `info` and `warning`.
-- `aria-live="polite"` is set on the container for assistive technology announcements.
-- The dismiss button has `aria-label="Dismiss banner"` for screen reader identification.
-- Default SVG icons include `aria-hidden="true"` to prevent redundant announcement.
+- `role="region"` with `aria-label` from props (default: "Announcement")
+- Message content in a `role="status"` live region — screen readers announce new content
+- Icon has `aria-hidden="true"`
+- Dismiss button has `aria-label="Dismiss announcement"`
+- Meets WCAG 2.2 AA contrast in all shipped palettes

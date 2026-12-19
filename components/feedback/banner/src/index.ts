@@ -2,4 +2,4 @@
 // SPDX-License-Identifier: MIT
 
 export { Banner } from "./Banner";
-export type { BannerProps, BannerSeverity } from "./Banner";
+export type { BannerProps, BannerVariant } from "./Banner";

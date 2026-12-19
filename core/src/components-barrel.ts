@@ -15,6 +15,7 @@ export * from '../../components/data/list-view/src/index';
 export * from '../../components/data/tag/src/index';
 export * from '../../components/data/virtual-scroll/src/index';
 export * from '../../components/feedback/alert/src/index';
+export * from '../../components/feedback/banner/src/index';
 export * from '../../components/feedback/empty-state/src/index';
 export * from '../../components/feedback/progress-bar/src/index';
 export * from '../../components/feedback/skeleton/src/index';

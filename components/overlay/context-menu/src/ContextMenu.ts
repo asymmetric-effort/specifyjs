@@ -39,13 +39,16 @@ interface MenuPosition {
 /**
  * Submenu renderer — handles a single level of the context menu.
  */
+let menuIdCounter = 0;
+
 function MenuList(props: {
   items: ContextMenuItem[];
   position: MenuPosition;
   onClose: () => void;
   depth: number;
+  menuId: string;
 }) {
-  const { items, position, onClose, depth } = props;
+  const { items, position, onClose, depth, menuId } = props;
   const [activeIndex, setActiveIndex] = useState(-1);
   const [submenuOpen, setSubmenuOpen] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -203,11 +206,15 @@ function MenuList(props: {
         "div",
         {
           key: `item-${index}`,
+          id: `${menuId}-item-${index}`,
           style: itemStyle,
           onMouseEnter: handleMouseEnter,
           onClick: handleClick,
           role: "menuitem",
+          tabIndex: -1,
           "aria-disabled": isDisabled ? "true" : undefined,
+          "aria-haspopup": hasChildren ? "menu" : undefined,
+          "aria-expanded": hasChildren ? (submenuOpen === index ? "true" : "false") : undefined,
         },
         ...itemChildren,
       ),
@@ -222,6 +229,7 @@ function MenuList(props: {
           position: { x: position.x + 178, y: position.y + index * 36 },
           onClose: () => setSubmenuOpen(null),
           depth: depth + 1,
+          menuId: `${menuId}-sub-${index}`,
         }),
       );
     }
@@ -233,6 +241,8 @@ function MenuList(props: {
     );
   });
 
+  const activeItemId = activeIndex >= 0 ? `${menuId}-item-${activeIndex}` : undefined;
+
   return createElement(
     "div",
     {
@@ -240,6 +250,7 @@ function MenuList(props: {
       style: menuStyle,
       tabIndex: -1,
       role: "menu",
+      "aria-activedescendant": activeItemId,
     },
     ...menuElements,
   );
@@ -249,23 +260,43 @@ export function ContextMenu(props: ContextMenuProps) {
   const { items, children } = props;
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
 
+  const triggerRef = useRef<HTMLDivElement | null>(null);
+  const instanceId = useRef(`ctx-menu-${++menuIdCounter}`);
+
   const handleContextMenu = useCallback((e: Event) => {
     e.preventDefault();
     const me = e as MouseEvent;
     setMenuPos({ x: me.clientX, y: me.clientY });
   }, []);
 
+  // Keyboard open: Shift+F10 or ContextMenu key (#224)
+  const handleKeyDown = useCallback((e: Event) => {
+    const ke = e as KeyboardEvent;
+    if (ke.key === "ContextMenu" || (ke.key === "F10" && ke.shiftKey)) {
+      ke.preventDefault();
+      const el = triggerRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        setMenuPos({ x: rect.left, y: rect.bottom });
+      }
+    }
+  }, []);
+
   const closeMenu = useCallback(() => {
     setMenuPos(null);
   }, []);
 
-  // Click outside to close
+  // Click outside to close — mousedown inside the menu is ignored (#224)
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!menuPos) return;
     const handler = (e: Event) => {
+      // Don't close if the mousedown is inside any menu (including submenus)
+      const target = e.target as Node | null;
+      if (target && menuContainerRef.current?.contains(target)) return;
       closeMenu();
     };
-    // Delay to avoid closing immediately
+    // Delay to avoid closing immediately from the contextmenu event
     const timer = setTimeout(() => {
       document.addEventListener("mousedown", handler);
     }, 0);
@@ -292,19 +323,30 @@ export function ContextMenu(props: ContextMenuProps) {
   const elements: unknown[] = [
     createElement(
       "div",
-      { onContextMenu: handleContextMenu, style: triggerStyle },
+      {
+        ref: triggerRef,
+        onContextMenu: handleContextMenu,
+        onKeyDown: handleKeyDown,
+        style: triggerStyle,
+        tabIndex: 0,
+      },
       children,
     ),
   ];
 
   if (menuPos) {
     elements.push(
-      createElement(MenuList, {
-        items,
-        position: menuPos,
-        onClose: closeMenu,
-        depth: 0,
-      }),
+      createElement(
+        "div",
+        { ref: menuContainerRef },
+        createElement(MenuList, {
+          items,
+          position: menuPos,
+          onClose: closeMenu,
+          depth: 0,
+          menuId: instanceId.current,
+        }),
+      ),
     );
   }
 

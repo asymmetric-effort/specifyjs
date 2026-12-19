@@ -24,6 +24,8 @@ export {
   GrpcError,
   type MessageType,
   type GrpcWebClient,
+  type StreamHandlers,
+  type StreamHandle,
 } from './protobuf';
 
 export {

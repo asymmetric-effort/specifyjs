@@ -60,6 +60,18 @@ export interface GrpcWebClientConfig {
   headers?: Record<string, string>;
 }
 
+/** Handlers for a server-streaming gRPC call (#232). */
+export interface StreamHandlers<Res> {
+  onMessage: (message: Res) => void;
+  onEnd: (status: number, metadata: Record<string, string>) => void;
+  onError: (error: GrpcError) => void;
+}
+
+/** Handle returned by serverStream — call cancel() to abort. */
+export interface StreamHandle {
+  cancel: () => void;
+}
+
 export interface GrpcWebClient {
   unary<Req, Res>(
     service: string,
@@ -68,6 +80,16 @@ export interface GrpcWebClient {
     resType: MessageType<Res>,
     request: Req,
   ): Promise<Res>;
+
+  /** Server-streaming call (#232). */
+  serverStream<Req, Res>(
+    service: string,
+    method: string,
+    reqType: MessageType<Req>,
+    resType: MessageType<Res>,
+    request: Req,
+    handlers: StreamHandlers<Res>,
+  ): StreamHandle;
 }
 
 export interface UseProtoResult<T> {
@@ -700,7 +722,122 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
     throw new GrpcError(2, 'No data frame found in gRPC-Web response', trailerMeta ?? {});
   }
 
-  return { unary };
+  function serverStream<Req, Res>(
+    service: string,
+    method: string,
+    reqType: MessageType<Req>,
+    resType: MessageType<Res>,
+    request: Req,
+    handlers: StreamHandlers<Res>,
+  ): StreamHandle {
+    const reqBytes = reqType.encode(request);
+    const frame = encodeGrpcWebFrame(reqBytes);
+    const url = `${baseURL.replace(/\/+$/, '')}/${service}/${method}`;
+
+    const hdrs: Record<string, string> = {
+      'Content-Type': 'application/grpc-web+proto',
+      Accept: 'application/grpc-web+proto',
+      'X-Grpc-Web': '1',
+      ...extraHeaders,
+    };
+
+    assertSecureUrl(url);
+
+    const controller = new AbortController();
+    let cancelled = false;
+    let ended = false;
+
+    const run = async () => {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: hdrs,
+          body: frame.buffer as ArrayBuffer,
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          if (!cancelled && !ended) {
+            ended = true;
+            handlers.onError(new GrpcError(2, `HTTP ${response.status} ${response.statusText}`));
+          }
+          return;
+        }
+
+        // Check trailers-only response
+        const headerStatus = response.headers.get('grpc-status');
+        if (headerStatus !== null && headerStatus !== '0') {
+          if (!cancelled && !ended) {
+            ended = true;
+            const rawMsg = response.headers.get('grpc-message') ?? '';
+            let msg: string;
+            try {
+              msg = decodeURIComponent(rawMsg);
+            } catch {
+              msg = rawMsg;
+            }
+            const code = parseInt(headerStatus, 10);
+            handlers.onError(new GrpcError(isNaN(code) ? 2 : code, msg));
+          }
+          return;
+        }
+
+        const responseBytes = new Uint8Array(await response.arrayBuffer());
+        let offset = 0;
+
+        while (offset < responseBytes.length && !cancelled) {
+          const [flags, data, consumed] = decodeGrpcWebFrame(responseBytes.subarray(offset));
+          offset += consumed;
+
+          if ((flags & 0x80) !== 0) {
+            // Trailers frame
+            const meta = parseGrpcTrailers(data);
+            const status = parseInt(meta['grpc-status'] ?? '0', 10);
+            if (!cancelled && !ended) {
+              ended = true;
+              if (status !== 0) {
+                handlers.onError(new GrpcError(status, meta['grpc-message'] ?? '', meta));
+              } else {
+                handlers.onEnd(status, meta);
+              }
+            }
+          } else {
+            // Data frame
+            if (!cancelled && !ended) {
+              handlers.onMessage(resType.decode(data));
+            }
+          }
+        }
+
+        // If we consumed all bytes without trailers, treat as UNKNOWN
+        if (!ended && !cancelled) {
+          ended = true;
+          handlers.onError(new GrpcError(2, 'stream ended without trailers'));
+        }
+      } catch (err: unknown) {
+        if (cancelled) return; // Aborted — no further callbacks
+        if (!ended) {
+          ended = true;
+          handlers.onError(
+            err instanceof GrpcError
+              ? err
+              : new GrpcError(2, err instanceof Error ? err.message : String(err)),
+          );
+        }
+      }
+    };
+
+    run();
+
+    return {
+      cancel: () => {
+        cancelled = true;
+        controller.abort();
+      },
+    };
+  }
+
+  return { unary, serverStream };
 }
 
 // ---------------------------------------------------------------------------

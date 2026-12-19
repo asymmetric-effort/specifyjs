@@ -68,6 +68,24 @@ export interface ColorTokens {
   /** Focus ring color (box-shadow / outline) */
   focusRing: string;
 
+  // ── Alert / status backgrounds ──────────────────────────────────────
+  /** Info alert background (subtle variant) */
+  infoBg: string;
+  /** Info alert text */
+  infoText: string;
+  /** Success alert background (subtle variant) */
+  successBg: string;
+  /** Success alert text */
+  successText: string;
+  /** Warning alert background (subtle variant) */
+  warningBg: string;
+  /** Warning alert text */
+  warningText: string;
+  /** Danger/error alert background (subtle variant) */
+  dangerBg: string;
+  /** Danger/error alert text */
+  dangerTextAlt: string;
+
   // ── Overlay ─────────────────────────────────────────────────────────
   /** Modal/drawer backdrop */
   overlay: string;
@@ -104,6 +122,15 @@ export const lightPalette: ColorTokens = {
   hover: "#f3f4f6",
   active: "#e5e7eb",
   focusRing: "rgba(59, 130, 246, 0.13)",
+
+  infoBg: "#eff6ff",
+  infoText: "#1e40af",
+  successBg: "#f0fdf4",
+  successText: "#166534",
+  warningBg: "#fffbeb",
+  warningText: "#92400e",
+  dangerBg: "#fef2f2",
+  dangerTextAlt: "#991b1b",
 
   overlay: "rgba(0, 0, 0, 0.5)",
   shadow: "rgba(0, 0, 0, 0.1)",
@@ -154,6 +181,15 @@ export const darkPalette: ColorTokens = {
   active: "#334155",
   focusRing: "rgba(96, 165, 250, 0.2)",
 
+  infoBg: "#1e3a5f",
+  infoText: "#93c5fd",
+  successBg: "#14532d",
+  successText: "#86efac",
+  warningBg: "#451a03",
+  warningText: "#fcd34d",
+  dangerBg: "#450a0a",
+  dangerTextAlt: "#fca5a5",
+
   overlay: "rgba(0, 0, 0, 0.7)",
   shadow: "rgba(0, 0, 0, 0.4)",
 };
@@ -187,6 +223,15 @@ export const champlainPalette: ColorTokens = {
   hover: "#f3eff7",
   active: "#e1d5ed",
   focusRing: "rgba(92, 45, 145, 0.15)",
+
+  infoBg: "#ede7f6",
+  infoText: "#4a2275",
+  successBg: "#e8f5e9",
+  successText: "#1b5e20",
+  warningBg: "#fff8e1",
+  warningText: "#8d6e14",
+  dangerBg: "#fce4ec",
+  dangerTextAlt: "#8e1c1c",
 
   overlay: "rgba(0, 0, 0, 0.5)",
   shadow: "rgba(0, 0, 0, 0.1)",
@@ -222,6 +267,15 @@ export const asuPalette: ColorTokens = {
   active: "#d4e0ed",
   focusRing: "rgba(0, 51, 102, 0.15)",
 
+  infoBg: "#e6eef6",
+  infoText: "#002244",
+  successBg: "#e8f5e9",
+  successText: "#145a2a",
+  warningBg: "#fff8e1",
+  warningText: "#8a7012",
+  dangerBg: "#fce4ec",
+  dangerTextAlt: "#8e1c1c",
+
   overlay: "rgba(0, 0, 0, 0.5)",
   shadow: "rgba(0, 0, 0, 0.1)",
 };
@@ -255,6 +309,15 @@ export const phaseshiftPalette: ColorTokens = {
   hover: "#16163a",
   active: "#1a3a5a",
   focusRing: "rgba(0, 229, 255, 0.2)",
+
+  infoBg: "#0a2a4a",
+  infoText: "#80d8ff",
+  successBg: "#003d1a",
+  successText: "#69f0ae",
+  warningBg: "#3e2800",
+  warningText: "#ffd54f",
+  dangerBg: "#3d0a14",
+  dangerTextAlt: "#ff8a80",
 
   overlay: "rgba(0, 0, 0, 0.8)",
   shadow: "rgba(0, 0, 0, 0.5)",

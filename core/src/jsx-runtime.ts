@@ -31,7 +31,15 @@ export { jsx as jsxs };
 
 export namespace JSX {
   export type Element = SpecElement;
-  export type ElementType = ComponentType | keyof _IntrinsicElements;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ElementType
+  // must accept any component regardless of its props signature. Props are
+  // validated at the call site by IntrinsicElements / component signatures,
+  // not by ElementType. Using `any` avoids strictFunctionTypes contravariance
+  // rejecting components with required props (TS2786). See #226.
+  export type ElementType =
+    | string
+    | ((props: any) => SpecNode)
+    | (new (props: any) => { render(): SpecNode });
   export interface ElementChildrenAttribute {
     children: object;
   }

@@ -127,6 +127,8 @@ export function DatePicker(props: DatePickerProps) {
     selectedDate ? selectedDate.getMonth() : new Date().getMonth(),
   );
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const [focusedDay, setFocusedDay] = useState<number | null>(null);
 
   const today = useMemo(() => new Date(), []);
 
@@ -143,6 +145,28 @@ export function DatePicker(props: DatePickerProps) {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+  // Escape closes calendar and returns focus to trigger (#236)
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: Event) => {
+      if ((e as KeyboardEvent).key === "Escape") {
+        e.preventDefault();
+        setIsOpen(false);
+        setFocusedDay(null);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [isOpen]);
+
+  // Initialize focused day when calendar opens
+  useEffect(() => {
+    if (isOpen) {
+      setFocusedDay(selectedDate ? selectedDate.getDate() : 1);
+    }
+  }, [isOpen]);
 
   const prevMonth = useCallback(() => {
     setViewMonth((m) => {
@@ -173,6 +197,38 @@ export function DatePicker(props: DatePickerProps) {
       setIsOpen(false);
     },
     [viewYear, viewMonth, onChange, minD, maxD],
+  );
+
+  // Arrow key navigation between days (#236)
+  const handleCalendarKeyDown = useCallback(
+    (e: Event) => {
+      const ke = e as KeyboardEvent;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      if (ke.key === "ArrowRight") {
+        ke.preventDefault();
+        setFocusedDay((d) => (d && d < daysInMonth ? d + 1 : 1));
+      } else if (ke.key === "ArrowLeft") {
+        ke.preventDefault();
+        setFocusedDay((d) => (d && d > 1 ? d - 1 : daysInMonth));
+      } else if (ke.key === "ArrowDown") {
+        ke.preventDefault();
+        setFocusedDay((d) => {
+          const next = (d ?? 1) + 7;
+          return next <= daysInMonth ? next : next - daysInMonth;
+        });
+      } else if (ke.key === "ArrowUp") {
+        ke.preventDefault();
+        setFocusedDay((d) => {
+          const prev = (d ?? 1) - 7;
+          return prev >= 1 ? prev : prev + daysInMonth;
+        });
+      } else if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        if (focusedDay) handleDayClick(focusedDay);
+      }
+    },
+    [viewYear, viewMonth, focusedDay, handleDayClick],
   );
 
   const displayText = selectedDate ? formatDate(selectedDate, format) : "";
@@ -265,6 +321,7 @@ export function DatePicker(props: DatePickerProps) {
       const isToday = isSameDay(date, today);
       const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
       const isOutOfRange = (minD && date < minD) || (maxD && date > maxD);
+      const isFocused = focusedDay === day;
 
       const cellStyle: Record<string, string> = {
         padding: "4px",
@@ -274,6 +331,8 @@ export function DatePicker(props: DatePickerProps) {
         fontSize: "13px",
         fontWeight: isToday ? "700" : "400",
         backgroundColor: isSelected ? cssVar("primary") : "transparent",
+        outline: isFocused ? `2px solid ${cssVar("focusRing")}` : "none",
+        outlineOffset: "1px",
         color: isSelected
           ? cssVar("surface")
           : isOutOfRange
@@ -325,14 +384,14 @@ export function DatePicker(props: DatePickerProps) {
   const calendar = isOpen
     ? createElement(
         "div",
-        { style: dropdownStyle },
+        { style: dropdownStyle, onKeyDown: handleCalendarKeyDown, tabIndex: -1, role: "dialog", "aria-label": `${MONTH_NAMES[viewMonth]} ${viewYear}` },
         // Nav
         createElement(
           "div",
           { style: navStyle },
           createElement(
             "button",
-            { type: "button", style: navBtnStyle, onClick: prevMonth },
+            { type: "button", style: navBtnStyle, onClick: prevMonth, "aria-label": "Previous month" },
             "\u25C0",
           ),
           createElement(
@@ -348,7 +407,7 @@ export function DatePicker(props: DatePickerProps) {
           ),
           createElement(
             "button",
-            { type: "button", style: navBtnStyle, onClick: nextMonth },
+            { type: "button", style: navBtnStyle, onClick: nextMonth, "aria-label": "Next month" },
             "\u25B6",
           ),
         ),
@@ -373,6 +432,7 @@ export function DatePicker(props: DatePickerProps) {
       createElement(
         "div",
         {
+          ref: triggerRef,
           id: inputId,
           style: triggerStyle,
           onClick: disabled ? undefined : () => setIsOpen(!isOpen),
@@ -387,7 +447,7 @@ export function DatePicker(props: DatePickerProps) {
               },
           tabIndex: disabled ? -1 : 0,
           role: "button",
-          "aria-label": "Pick a date",
+          "aria-label": `${label ? label + ": " : ""}${displayText || placeholder}`,
           "aria-expanded": isOpen ? "true" : "false",
         },
         createElement(

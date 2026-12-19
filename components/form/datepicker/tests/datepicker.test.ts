@@ -153,6 +153,64 @@ describe("DatePicker", () => {
       expect(el.textContent).toContain("15/06/2024");
     });
 
+    it("prev month button has aria-label (#236)", async () => {
+      const el = render(
+        createElement(DatePicker, { value: "2024-06-15", onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const prevBtn = el.querySelector('[aria-label="Previous month"]');
+      expect(prevBtn).toBeTruthy();
+    });
+
+    it("next month button has aria-label (#236)", async () => {
+      const el = render(
+        createElement(DatePicker, { value: "2024-06-15", onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const nextBtn = el.querySelector('[aria-label="Next month"]');
+      expect(nextBtn).toBeTruthy();
+    });
+
+    it("trigger aria-label includes label and value (#236)", () => {
+      const el = render(
+        createElement(DatePicker, {
+          value: "2024-06-15",
+          onChange: vi.fn(),
+          label: "Start date",
+        }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      expect(trigger.getAttribute("aria-label")).toContain("Start date");
+      expect(trigger.getAttribute("aria-label")).toContain("2024-06-15");
+    });
+
+    it("trigger aria-label shows placeholder when no value (#236)", () => {
+      const el = render(
+        createElement(DatePicker, {
+          value: null,
+          onChange: vi.fn(),
+          placeholder: "Pick date...",
+        }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      expect(trigger.getAttribute("aria-label")).toContain("Pick date...");
+    });
+
+    it("calendar has role=dialog (#236)", async () => {
+      const el = render(
+        createElement(DatePicker, { value: "2024-06-15", onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const dialog = el.querySelector('[role="dialog"]');
+      expect(dialog).toBeTruthy();
+    });
+
     it("YYYY-MM-DD string is parsed as local date, not UTC (#235)", () => {
       // "2026-12-21" must display as Dec 21, never Dec 20 (UTC offset issue)
       const el = render(

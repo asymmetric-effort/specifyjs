@@ -19,7 +19,7 @@ import {
   computeSync,
   computeAsync,
   type ComputedPoint,
-} from "specifyjs";
+} from "../../../../core/src/shared/async-compute";
 
 // ---------------------------------------------------------------------------
 // Types

@@ -3,6 +3,7 @@
 
 import { describe, it, expect, vi } from "@asymmetric-effort/nogginlessdom";
 import { DatePicker } from "../src/index";
+import { toDate } from "../src/DatePicker";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
 import * as hooks from "specifyjs/hooks";
@@ -162,6 +163,55 @@ describe("DatePicker", () => {
       );
       expect(el.textContent).toContain("2026-12-21");
       expect(el.textContent).not.toContain("2026-12-20");
+    });
+  });
+
+  // ── toDate unit tests (#235) ───────────────────────────────────────
+  describe("toDate (#235)", () => {
+    it("returns null for null", () => {
+      expect(toDate(null)).toBeNull();
+    });
+
+    it("returns null for undefined", () => {
+      expect(toDate(undefined)).toBeNull();
+    });
+
+    it("returns null for empty string", () => {
+      expect(toDate("")).toBeNull();
+    });
+
+    it("returns null for invalid date string", () => {
+      expect(toDate("not-a-date")).toBeNull();
+    });
+
+    it("passes through Date objects unchanged", () => {
+      const d = new Date(2026, 11, 21);
+      expect(toDate(d)).toBe(d);
+    });
+
+    it("YYYY-MM-DD local date parts match the input string", () => {
+      // This is the core #235 fix: the parsed date's LOCAL year/month/day
+      // must match the input, regardless of the runtime timezone.
+      const d = toDate("2026-12-21")!;
+      expect(d).not.toBeNull();
+      expect(d.getFullYear()).toBe(2026);
+      expect(d.getMonth()).toBe(11); // 0-indexed: December = 11
+      expect(d.getDate()).toBe(21);
+    });
+
+    it("YYYY-MM-DD on Jan 1 does not become Dec 31 (#235)", () => {
+      // new Date("2027-01-01") in UTC-5 would be Dec 31 23:00 local
+      const d = toDate("2027-01-01")!;
+      expect(d.getFullYear()).toBe(2027);
+      expect(d.getMonth()).toBe(0); // January
+      expect(d.getDate()).toBe(1);
+    });
+
+    it("YYYY-MM-DD round-trips through toISODateString pattern", () => {
+      const input = "2026-06-15";
+      const d = toDate(input)!;
+      const output = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      expect(output).toBe(input);
     });
   });
 });

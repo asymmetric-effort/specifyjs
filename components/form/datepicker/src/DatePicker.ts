@@ -63,7 +63,8 @@ const MONTH_NAMES = [
 
 const DAY_NAMES = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-function toDate(v: Date | string | null | undefined): Date | null {
+/** @internal Exported for testing — parse value to local Date. */
+export function toDate(v: Date | string | null | undefined): Date | null {
   if (!v) return null;
   if (v instanceof Date) return v;
   // Parse YYYY-MM-DD as local date, not UTC (#235).

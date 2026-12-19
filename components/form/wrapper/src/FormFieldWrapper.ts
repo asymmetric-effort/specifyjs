@@ -157,7 +157,7 @@ export interface InputBaseStyle {
 
 export function buildInputStyle(
   s: InputBaseStyle,
-  state: { focused: boolean; error: boolean },
+  state: { focused: boolean; error: boolean; disabled?: boolean },
 ): Record<string, string> {
   const borderColor = state.error
     ? (s.errorBorderColor ?? cssVar("borderError"))
@@ -182,6 +182,7 @@ export function buildInputStyle(
     ...(state.focused && borderColor
       ? { boxShadow: `0 0 0 3px ${cssVar("focusRing")}` }
       : {}),
+    ...(state.disabled ? { opacity: "0.6", cursor: "not-allowed" } : {}),
     ...(s.custom ?? {}),
   };
 }

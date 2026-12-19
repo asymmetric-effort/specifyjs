@@ -234,7 +234,7 @@ async function buildAll() {
       const unique = [...new Set(names)];
       for (const n of unique) seenCjs.add(n);
       if (unique.length > 0) {
-        cjsBarrelLines.push(`const __m${i} = require('./components-cjs/comp-${i}.js');`);
+        cjsBarrelLines.push(`const __m${i} = require('./comp-esm-cjs/comp-${i}.js');`);
         for (const n of unique) cjsBarrelLines.push(`exports.${n} = __m${i}.${n};`);
       }
     }

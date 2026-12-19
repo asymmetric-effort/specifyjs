@@ -442,9 +442,22 @@ export function defineMessage<T>(name: string, fields: FieldMap): MessageType<T>
 
       if (descriptor.repeated) {
         const arr = value as unknown[];
-        for (const item of arr) {
-          out.push(...encodeFieldKey(descriptor.tag, wt));
-          out.push(...encodeFieldValue(descriptor.type, item, descriptor));
+        // Packed encoding for repeated numeric scalars (#233)
+        const isPackable = wt === WIRE_VARINT || wt === WIRE_64BIT || wt === WIRE_32BIT;
+        if (isPackable && arr.length > 0) {
+          const packed: number[] = [];
+          for (const item of arr) {
+            packed.push(...encodeFieldValue(descriptor.type, item, descriptor));
+          }
+          out.push(...encodeFieldKey(descriptor.tag, WIRE_LENGTH_DELIMITED));
+          out.push(...encodeVarint(packed.length));
+          out.push(...packed);
+        } else {
+          // Non-packable (string, bytes, message) or empty: one tag per element
+          for (const item of arr) {
+            out.push(...encodeFieldKey(descriptor.tag, wt));
+            out.push(...encodeFieldValue(descriptor.type, item, descriptor));
+          }
         }
       } else {
         out.push(...encodeFieldKey(descriptor.tag, wt));
@@ -513,19 +526,45 @@ export function defineMessage<T>(name: string, fields: FieldMap): MessageType<T>
         continue;
       }
 
-      const [value, nextOffset] = decodeFieldValue(
-        entry.descriptor.type,
-        wireType,
-        bytes,
-        offset,
-        entry.descriptor,
-      );
-      offset = nextOffset;
+      // Handle packed repeated fields (#233): a repeated numeric field may
+      // arrive as length-delimited (packed) even though its natural wire type
+      // is varint/64bit/32bit.
+      const naturalWt = wireTypeFor(entry.descriptor.type);
+      const isPacked =
+        entry.descriptor.repeated &&
+        wireType === WIRE_LENGTH_DELIMITED &&
+        (naturalWt === WIRE_VARINT || naturalWt === WIRE_64BIT || naturalWt === WIRE_32BIT);
 
-      if (entry.descriptor.repeated) {
-        (result[entry.fieldName] as unknown[]).push(value);
+      if (isPacked) {
+        const [len, dataStart] = decodeVarint(bytes, offset);
+        const end = dataStart + len;
+        offset = dataStart;
+        while (offset < end) {
+          const [value, nextOffset] = decodeFieldValue(
+            entry.descriptor.type,
+            naturalWt,
+            bytes,
+            offset,
+            entry.descriptor,
+          );
+          offset = nextOffset;
+          (result[entry.fieldName] as unknown[]).push(value);
+        }
       } else {
-        result[entry.fieldName] = value;
+        const [value, nextOffset] = decodeFieldValue(
+          entry.descriptor.type,
+          wireType,
+          bytes,
+          offset,
+          entry.descriptor,
+        );
+        offset = nextOffset;
+
+        if (entry.descriptor.repeated) {
+          (result[entry.fieldName] as unknown[]).push(value);
+        } else {
+          result[entry.fieldName] = value;
+        }
       }
     }
 
@@ -708,11 +747,9 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
       throw new GrpcError(isNaN(code) ? 2 : code, msg, trailerMeta ?? {});
     }
 
-    // Missing grpc-status is treated as error (code 2, UNKNOWN)
+    // Missing grpc-status is treated as error (code 2, UNKNOWN) (#234)
     if (status === null || status === undefined) {
-      if (trailerMeta === null && headerStatus === null) {
-        throw new GrpcError(2, 'missing grpc-status', {});
-      }
+      throw new GrpcError(2, 'missing grpc-status', trailerMeta ?? {});
     }
 
     if (dataResult !== null) {
@@ -782,34 +819,58 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
           return;
         }
 
-        const responseBytes = new Uint8Array(await response.arrayBuffer());
-        let offset = 0;
+        // Stream the response body progressively (#232 criterion 1).
+        // Buffer collects partial frames across chunks.
+        const reader = response.body?.getReader();
+        if (!reader) {
+          // Fallback for environments without ReadableStream
+          const responseBytes = new Uint8Array(await response.arrayBuffer());
+          processFrames(
+            responseBytes,
+            resType,
+            handlers,
+            () => cancelled,
+            (v) => {
+              ended = v;
+            },
+          );
+          return;
+        }
 
-        while (offset < responseBytes.length && !cancelled) {
-          const [flags, data, consumed] = decodeGrpcWebFrame(responseBytes.subarray(offset));
-          offset += consumed;
+        let buffer = new Uint8Array(0);
+        while (!cancelled) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          // Append chunk to buffer
+          const newBuf = new Uint8Array(buffer.length + value.length);
+          newBuf.set(buffer);
+          newBuf.set(value, buffer.length);
+          buffer = newBuf;
 
-          if ((flags & 0x80) !== 0) {
-            // Trailers frame
-            const meta = parseGrpcTrailers(data);
-            const status = parseInt(meta['grpc-status'] ?? '0', 10);
-            if (!cancelled && !ended) {
+          // Process complete frames from buffer
+          while (buffer.length >= 5 && !cancelled && !ended) {
+            const dv = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+            const frameLen = dv.getUint32(1, false);
+            if (buffer.length < 5 + frameLen) break; // Incomplete frame
+
+            const [flags, data, consumed] = decodeGrpcWebFrame(buffer);
+            buffer = buffer.subarray(consumed);
+
+            if ((flags & 0x80) !== 0) {
+              const meta = parseGrpcTrailers(data);
+              const status = parseInt(meta['grpc-status'] ?? '0', 10);
               ended = true;
               if (status !== 0) {
                 handlers.onError(new GrpcError(status, meta['grpc-message'] ?? '', meta));
               } else {
                 handlers.onEnd(status, meta);
               }
-            }
-          } else {
-            // Data frame
-            if (!cancelled && !ended) {
+            } else if (!cancelled && !ended) {
               handlers.onMessage(resType.decode(data));
             }
           }
         }
 
-        // If we consumed all bytes without trailers, treat as UNKNOWN
         if (!ended && !cancelled) {
           ended = true;
           handlers.onError(new GrpcError(2, 'stream ended without trailers'));
@@ -838,6 +899,39 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
   }
 
   return { unary, serverStream };
+}
+
+/** Process buffered gRPC frames (fallback when ReadableStream unavailable). */
+function processFrames<Res>(
+  bytes: Uint8Array,
+  resType: MessageType<Res>,
+  handlers: StreamHandlers<Res>,
+  isCancelled: () => boolean,
+  setEnded: (v: boolean) => void,
+): void {
+  let offset = 0;
+  while (offset < bytes.length && !isCancelled()) {
+    const [flags, data, consumed] = decodeGrpcWebFrame(bytes.subarray(offset));
+    offset += consumed;
+
+    if ((flags & 0x80) !== 0) {
+      const meta = parseGrpcTrailers(data);
+      const status = parseInt(meta['grpc-status'] ?? '0', 10);
+      setEnded(true);
+      if (status !== 0) {
+        handlers.onError(new GrpcError(status, meta['grpc-message'] ?? '', meta));
+      } else {
+        handlers.onEnd(status, meta);
+      }
+      return;
+    } else {
+      handlers.onMessage(resType.decode(data));
+    }
+  }
+  if (!isCancelled()) {
+    setEnded(true);
+    handlers.onError(new GrpcError(2, 'stream ended without trailers'));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -878,6 +972,7 @@ export function useProto<Req, Res>(
       })
       .catch((err: unknown) => {
         if (mountedRef.current) {
+          setData(null);
           setError(err instanceof Error ? err : new Error(String(err)));
           setLoading(false);
         }
@@ -893,4 +988,65 @@ export function useProto<Req, Res>(
   }, [refetch]);
 
   return { data, loading, error, refetch };
+}
+
+// ---------------------------------------------------------------------------
+// useProtoStream hook (#232)
+// ---------------------------------------------------------------------------
+
+export interface UseProtoStreamResult<Res> {
+  messages: Res[];
+  error: GrpcError | null;
+  ended: boolean;
+  cancel: () => void;
+}
+
+/**
+ * Hook for server-streaming gRPC calls. Subscribes on mount,
+ * cancels on unmount. Messages accumulate in an array.
+ */
+export function useProtoStream<Req, Res>(
+  client: GrpcWebClient,
+  service: string,
+  method: string,
+  reqType: MessageType<Req>,
+  resType: MessageType<Res>,
+  request: Req,
+  opts?: { enabled?: boolean },
+): UseProtoStreamResult<Res> {
+  const [messages, setMessages] = useState<Res[]>([]);
+  const [error, setError] = useState<GrpcError | null>(null);
+  const [ended, setEnded] = useState(false);
+  const handleRef = useRef<StreamHandle | null>(null);
+  const requestRef = useRef(request);
+  requestRef.current = request;
+
+  const enabled = opts?.enabled !== false;
+
+  const cancel = useCallback(() => {
+    handleRef.current?.cancel();
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    setMessages([]);
+    setError(null);
+    setEnded(false);
+
+    handleRef.current = client.serverStream(service, method, reqType, resType, requestRef.current, {
+      onMessage: (msg) => setMessages((prev) => [...prev, msg]),
+      onEnd: () => setEnded(true),
+      onError: (err) => {
+        setError(err);
+        setEnded(true);
+      },
+    });
+
+    return () => {
+      handleRef.current?.cancel();
+    };
+  }, [client, service, method, reqType, resType, enabled]);
+
+  return { messages, error, ended, cancel };
 }

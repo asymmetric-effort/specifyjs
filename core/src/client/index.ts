@@ -20,12 +20,14 @@ export {
   defineMessage,
   createGrpcWebClient,
   useProto,
+  useProtoStream,
   parseGrpcTrailers,
   GrpcError,
   type MessageType,
   type GrpcWebClient,
   type StreamHandlers,
   type StreamHandle,
+  type UseProtoStreamResult,
 } from './protobuf';
 
 export {

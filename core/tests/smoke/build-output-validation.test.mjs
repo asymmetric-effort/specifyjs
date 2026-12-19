@@ -103,7 +103,9 @@ for (const file of ESM_ENTRIES) {
   });
 
   test(`${file} has no source-path imports`, () => {
-    const sourceImports = content.match(/from ['"]\.\.\/(?:core|shared|hooks|context|components)\//g);
+    const sourceImports = content.match(
+      /from ['"]\.\.\/(?:core|shared|hooks|context|components)\//g,
+    );
     assert.ok(!sourceImports, `Source-path imports found in ${file}: ${sourceImports?.join(', ')}`);
   });
 
@@ -122,11 +124,17 @@ if (existsSync(mainEsm)) {
   const chunkImports = content.match(/from ['"]\.\/esm\/chunks\//g) || [];
 
   test('specifyjs.esm.js imports from shared chunks', () => {
-    assert.ok(chunkImports.length > 0, `No chunk imports found — expected re-exports from ./esm/chunks/`);
+    assert.ok(
+      chunkImports.length > 0,
+      `No chunk imports found — expected re-exports from ./esm/chunks/`,
+    );
   });
 
   test('specifyjs.esm.js has >10 chunk imports (barrel re-exports)', () => {
-    assert.ok(chunkImports.length > 10, `Only ${chunkImports.length} chunk imports — expected >10 for barrel`);
+    assert.ok(
+      chunkImports.length > 10,
+      `Only ${chunkImports.length} chunk imports — expected >10 for barrel`,
+    );
   });
 }
 
@@ -141,14 +149,14 @@ test('dist/esm/chunks/ directory exists', () => {
 });
 
 if (existsSync(chunksDir)) {
-  const chunks = readdirSync(chunksDir).filter(f => f.endsWith('.js'));
+  const chunks = readdirSync(chunksDir).filter((f) => f.endsWith('.js'));
 
   test('at least 5 shared chunks exist', () => {
     assert.ok(chunks.length >= 5, `Only ${chunks.length} chunks — expected >=5`);
   });
 
   test('all chunks have banner', () => {
-    const missing = chunks.filter(f => {
+    const missing = chunks.filter((f) => {
       const c = readFileSync(join(chunksDir, f), 'utf-8');
       return !c.startsWith(BANNER);
     });
@@ -156,7 +164,7 @@ if (existsSync(chunksDir)) {
   });
 
   test('all chunks have exports', () => {
-    const noExports = chunks.filter(f => {
+    const noExports = chunks.filter((f) => {
       const c = readFileSync(join(chunksDir, f), 'utf-8');
       return !c.includes('export ');
     });
@@ -183,13 +191,22 @@ for (const file of CJS_ENTRIES) {
   });
 
   test(`${file} has exports or module code`, () => {
-    const hasExports = content.includes('exports.') || content.includes('module.exports') ||
-      content.includes('Object.defineProperty') || content.length > 5000;
-    assert.ok(hasExports, `No exports or substantial code found in ${file} (${content.length} chars)`);
+    const hasExports =
+      content.includes('exports.') ||
+      content.includes('module.exports') ||
+      content.includes('Object.defineProperty') ||
+      content.length > 5000;
+    assert.ok(
+      hasExports,
+      `No exports or substantial code found in ${file} (${content.length} chars)`,
+    );
   });
 
   test(`${file} has no process.env.NODE_ENV`, () => {
-    assert.ok(!content.includes('process.env.NODE_ENV'), `process.env.NODE_ENV not stripped in ${file}`);
+    assert.ok(
+      !content.includes('process.env.NODE_ENV'),
+      `process.env.NODE_ENV not stripped in ${file}`,
+    );
   });
 
   test(`${file} is non-trivial (>500 chars)`, () => {
@@ -240,8 +257,11 @@ const buildEsm = join(DIST, 'specifyjs-build.esm.js');
 if (existsSync(buildEsm)) {
   const content = readFileSync(buildEsm, 'utf-8');
   test('build-tools ESM preserves fs/path externals', () => {
-    const hasExternal = content.includes("from 'fs'") || content.includes('from "fs"') ||
-                        content.includes("from 'node:fs'") || content.includes('from "node:fs"');
+    const hasExternal =
+      content.includes("from 'fs'") ||
+      content.includes('from "fs"') ||
+      content.includes("from 'node:fs'") ||
+      content.includes('from "node:fs"');
     assert.ok(hasExternal, 'External fs import not preserved in build-tools ESM');
   });
 }
@@ -251,14 +271,17 @@ if (existsSync(buildEsm)) {
 console.log('\nChunk-to-chunk imports:');
 
 if (existsSync(chunksDir)) {
-  const chunkFiles = readdirSync(chunksDir).filter(f => f.endsWith('.js'));
+  const chunkFiles = readdirSync(chunksDir).filter((f) => f.endsWith('.js'));
 
   test('no chunk imports from ./chunks/ (would cause double-nesting)', () => {
-    const bad = chunkFiles.filter(f => {
+    const bad = chunkFiles.filter((f) => {
       const c = readFileSync(join(chunksDir, f), 'utf-8');
       return c.includes('from "./chunks/') || c.includes("from './chunks/");
     });
-    assert.ok(bad.length === 0, `${bad.length} chunks have bad ./chunks/ self-imports: ${bad.slice(0, 5).join(', ')}`);
+    assert.ok(
+      bad.length === 0,
+      `${bad.length} chunks have bad ./chunks/ self-imports: ${bad.slice(0, 5).join(', ')}`,
+    );
   });
 }
 
@@ -267,13 +290,30 @@ if (existsSync(chunksDir)) {
 console.log('\nRuntime imports:');
 
 const esmImportChecks = [
-  { file: 'specifyjs.esm.js', exports: ['createElement', 'useState', 'useEffect', 'createContext'] },
+  {
+    file: 'specifyjs.esm.js',
+    exports: ['createElement', 'useState', 'useEffect', 'createContext'],
+  },
   { file: 'specifyjs-dom.esm.js', exports: ['createRoot'] },
   { file: 'specifyjs-jsx-runtime.esm.js', exports: ['jsx', 'jsxs'] },
   { file: 'specifyjs-server.esm.js', exports: ['renderToString'] },
   { file: 'specifyjs-client.esm.js', exports: ['createRestClient'] },
   { file: 'specifyjs-telemetry.esm.js', exports: [] },
-  { file: 'specifyjs-components.esm.js', exports: ['Button', 'Checkbox', 'Select', 'Tabs', 'Modal', 'Toggle'] },
+  {
+    file: 'specifyjs-components.esm.js',
+    exports: [
+      'Button',
+      'Checkbox',
+      'Select',
+      'Tabs',
+      'Modal',
+      'Toggle',
+      'ColorThemeProvider',
+      'cssVar',
+      'lightPalette',
+    ],
+    minExports: 185,
+  },
   { file: 'specifyjs-jsx-dev-runtime.esm.js', exports: [] },
 ];
 
@@ -281,7 +321,17 @@ for (const { file, exports: expectedExports } of esmImportChecks) {
   try {
     const mod = await import(join(DIST, file));
     passed++;
-    console.log(`  ✓ ${file} resolves at runtime (${Object.keys(mod).length} exports)`);
+    const exportCount = Object.keys(mod).length;
+    console.log(`  ✓ ${file} resolves at runtime (${exportCount} exports)`);
+    // Check minimum export count if specified (#225)
+    const minExports = esmImportChecks.find((c) => c.file === file)?.minExports;
+    if (minExports && exportCount >= minExports) {
+      passed++;
+      console.log(`    ✓ export count ${exportCount} >= ${minExports}`);
+    } else if (minExports) {
+      failed++;
+      console.log(`    ✗ export count ${exportCount} < ${minExports}`);
+    }
     for (const name of expectedExports) {
       if (typeof mod[name] === 'function') {
         passed++;

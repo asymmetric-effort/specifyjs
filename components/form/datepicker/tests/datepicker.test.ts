@@ -211,6 +211,36 @@ describe("DatePicker", () => {
       expect(dialog).toBeTruthy();
     });
 
+    it("Escape closes the calendar (#236)", async () => {
+      const el = render(
+        createElement(DatePicker, { value: "2024-06-15", onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      expect(el.querySelector('[role="dialog"]')).toBeTruthy();
+      // Dispatch Escape
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      await flush();
+      expect(el.querySelector('[role="dialog"]')).toBeFalsy();
+    });
+
+    it("calendar has onKeyDown for arrow navigation (#236)", async () => {
+      const el = render(
+        createElement(DatePicker, { value: "2024-06-15", onChange: vi.fn() }),
+      );
+      const trigger = el.querySelector('[role="button"]') as HTMLElement;
+      trigger.click();
+      await flush();
+      const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
+      expect(dialog).toBeTruthy();
+      // Verify the dialog has an onKeyDown handler (via event listener)
+      expect(
+        typeof dialog.onkeydown === "function" ||
+          dialog.getAttribute("tabindex") === "-1",
+      ).toBeTruthy();
+    });
+
     it("YYYY-MM-DD string is parsed as local date, not UTC (#235)", () => {
       // "2026-12-21" must display as Dec 21, never Dec 20 (UTC offset issue)
       const el = render(

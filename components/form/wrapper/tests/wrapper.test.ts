@@ -1,7 +1,13 @@
 // (c) 2025-2026 Asymmetric Effort, LLC. MIT LICENSE
 // SPDX-License-Identifier: MIT
 
-import { describe, it, expect, vi, afterEach } from "@asymmetric-effort/nogginlessdom";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  afterEach,
+} from "@asymmetric-effort/nogginlessdom";
 import { FormFieldWrapper, buildInputStyle } from "../src/index";
 import { createElement } from "specifyjs";
 import { createRoot } from "specifyjs/dom";
@@ -179,6 +185,23 @@ describe("FormFieldWrapper", () => {
     it("applies error border color", () => {
       const style = buildInputStyle({}, { focused: false, error: true });
       expect(style.border).toContain("#ef4444");
+    });
+
+    it("applies opacity 0.6 when disabled (#230)", () => {
+      const style = buildInputStyle(
+        {},
+        { focused: false, error: false, disabled: true },
+      );
+      expect(style.opacity).toBe("0.6");
+      expect(style.cursor).toBe("not-allowed");
+    });
+
+    it("does not apply opacity when not disabled (#230)", () => {
+      const style = buildInputStyle(
+        {},
+        { focused: false, error: false, disabled: false },
+      );
+      expect(style.opacity).toBeUndefined();
     });
 
     it("accepts custom style overrides", () => {

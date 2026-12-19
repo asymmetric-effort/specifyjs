@@ -248,3 +248,173 @@ describe('generatePalette', () => {
     expect(new Set(hues).size).toBe(4);
   });
 });
+
+describe('generateVertices — edge cases', () => {
+  it('generates 1 vertex for dimension 0 (single point)', () => {
+    const verts = generateVertices(0);
+    expect(verts).toHaveLength(1);
+    expect(verts[0]!.coords).toHaveLength(0);
+  });
+
+  it('generates 32 vertices for dimension 5', () => {
+    expect(generateVertices(5)).toHaveLength(32);
+  });
+
+  it('each vertex coordinate is exactly +1 or -1', () => {
+    const verts = generateVertices(3);
+    for (const v of verts) {
+      for (const c of v.coords) {
+        expect(c === 1 || c === -1).toBe(true);
+      }
+    }
+  });
+});
+
+describe('generateEdges — edge cases', () => {
+  it('generates 0 edges for dimension 0', () => {
+    expect(generateEdges(0)).toHaveLength(0);
+  });
+
+  it('generates 1 edge for dimension 1 (line segment)', () => {
+    const edges = generateEdges(1);
+    expect(edges).toHaveLength(1);
+    expect(edges[0]!.source).toBe(0);
+    expect(edges[0]!.target).toBe(1);
+  });
+});
+
+describe('numRotationAngles — edge cases', () => {
+  it('returns 0 for dimension 0', () => {
+    expect(numRotationAngles(0)).toBeCloseTo(0);
+  });
+
+  it('returns 0 for dimension 1', () => {
+    expect(numRotationAngles(1)).toBeCloseTo(0);
+  });
+});
+
+describe('generatePalette — edge cases', () => {
+  it('generates empty array for count 0', () => {
+    expect(generatePalette(0)).toHaveLength(0);
+  });
+
+  it('respects custom saturation and lightness', () => {
+    const colors = generatePalette(3, 50, 40);
+    for (const c of colors) {
+      expect(c).toContain('50%');
+      expect(c).toContain('40%');
+    }
+  });
+
+  it('single color has hue 0', () => {
+    const colors = generatePalette(1);
+    expect(colors[0]).toMatch(/^hsl\(0,/);
+  });
+});
+
+describe('buildRotationMatrix — edge cases', () => {
+  it('returns 1x1 identity for dimension 1', () => {
+    const mat = buildRotationMatrix(1, []);
+    expect(mat).toHaveLength(1);
+    expect(mat[0]![0]).toBeCloseTo(1);
+  });
+
+  it('ignores extra angles beyond the number of plane pairs', () => {
+    // 2D has only 1 plane pair; extra angles should be ignored
+    const mat = buildRotationMatrix(2, [0, 99, 99]);
+    // Should still be a valid 2x2 rotation (angle=0 → identity)
+    expect(mat[0]![0]).toBeCloseTo(1);
+    expect(mat[1]![1]).toBeCloseTo(1);
+    expect(mat[0]![1]).toBeCloseTo(0);
+    expect(mat[1]![0]).toBeCloseTo(0);
+  });
+
+  it('3D rotation matrix has determinant 1 (is a proper rotation)', () => {
+    const mat = buildRotationMatrix(3, [0.5, 1.0, 1.5]);
+    // det of 3x3 rotation: a(ei-fh) - b(di-fg) + c(dh-eg)
+    const a = mat[0]![0]!,
+      b = mat[0]![1]!,
+      c = mat[0]![2]!;
+    const d = mat[1]![0]!,
+      e = mat[1]![1]!,
+      f = mat[1]![2]!;
+    const g = mat[2]![0]!,
+      h = mat[2]![1]!,
+      ii = mat[2]![2]!;
+    const det = a * (e * ii - f * h) - b * (d * ii - f * g) + c * (d * h - e * g);
+    expect(det).toBeCloseTo(1);
+  });
+});
+
+describe('transformVec — edge cases', () => {
+  it('transforms zero vector to zero', () => {
+    const mat = buildRotationMatrix(3, [0.5, 1.0, 1.5]);
+    const result = transformVec(mat, { coords: [0, 0, 0] });
+    expect(result[0]).toBeCloseTo(0);
+    expect(result[1]).toBeCloseTo(0);
+    expect(result[2]).toBeCloseTo(0);
+  });
+
+  it('transforms 1D vector', () => {
+    const mat = buildRotationMatrix(1, []);
+    const result = transformVec(mat, { coords: [5] });
+    expect(result[0]).toBeCloseTo(5);
+  });
+});
+
+describe('projectTo2D — edge cases', () => {
+  it('handles 1D input (no y or depth dims)', () => {
+    const result = projectTo2D([7]);
+    expect(result.x).toBe(7);
+    expect(result.y).toBe(0);
+    expect(result.depth).toBe(0);
+  });
+
+  it('handles 3D input (single depth dim)', () => {
+    const result = projectTo2D([2, 3, 4], 0);
+    expect(result.x).toBe(2);
+    expect(result.y).toBe(3);
+    expect(result.depth).toBe(4);
+  });
+
+  it('perspective with zero depth produces unscaled output', () => {
+    // depth=0 → scale = 1/(1 + perspective * 2)
+    const result = projectTo2D([1, 1, 0], 0.5);
+    const expectedScale = 1 / (1 + 0.5 * (0 + 2));
+    expect(result.x).toBeCloseTo(expectedScale);
+    expect(result.y).toBeCloseTo(expectedScale);
+  });
+});
+
+describe('generateHypercube — edge cases', () => {
+  it('returns correct counts for dim 1 (line segment)', () => {
+    const data = generateHypercube(1);
+    expect(data.vertices).toHaveLength(2);
+    expect(data.edges).toHaveLength(1);
+    expect(data.dimension).toBe(1);
+  });
+
+  it('returns correct counts for dim 2 (square)', () => {
+    const data = generateHypercube(2);
+    expect(data.vertices).toHaveLength(4);
+    expect(data.edges).toHaveLength(4);
+    expect(data.dimension).toBe(2);
+  });
+
+  it('vertices store original position', () => {
+    const data = generateHypercube(2, [], 0, 1);
+    for (const v of data.vertices) {
+      expect(v.position.coords).toHaveLength(2);
+      for (const c of v.position.coords) {
+        expect(c === 1 || c === -1).toBe(true);
+      }
+    }
+  });
+
+  it('vertex ids are sequential starting from 0', () => {
+    const data = generateHypercube(3);
+    data.vertices.forEach((v, i) => {
+      expect(v.id).toBe(i);
+    });
+  });
+});

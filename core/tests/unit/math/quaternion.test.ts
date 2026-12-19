@@ -397,6 +397,147 @@ describe('quatToEuler', () => {
   });
 });
 
+describe('quatSlerp — additional cases', () => {
+  it('slerp(a, a, 0.5) = a for identical quaternions (uses lerp fallback)', () => {
+    const a = quatFromAxisAngle(vec3(1, 0, 0), Math.PI / 3);
+    const result = quatSlerp(a, a, 0.5);
+    expect(result.x).toBeCloseTo(a.x);
+    expect(result.y).toBeCloseTo(a.y);
+    expect(result.z).toBeCloseTo(a.z);
+    expect(result.w).toBeCloseTo(a.w);
+  });
+
+  it('slerp midpoint angle is half the total angle', () => {
+    const a = quatFromAxisAngle(vec3(0, 0, 1), 0);
+    const b = quatFromAxisAngle(vec3(0, 0, 1), Math.PI / 2);
+    const mid = quatSlerp(a, b, 0.5);
+    // Should be a rotation of PI/4 around Z
+    const expected = quatFromAxisAngle(vec3(0, 0, 1), Math.PI / 4);
+    expect(mid.x).toBeCloseTo(expected.x);
+    expect(mid.y).toBeCloseTo(expected.y);
+    expect(mid.z).toBeCloseTo(expected.z);
+    expect(mid.w).toBeCloseTo(expected.w);
+  });
+
+  it('slerp with negated b quaternion still interpolates along short arc', () => {
+    // Negating a quaternion represents the same rotation
+    const a = quatFromAxisAngle(vec3(1, 0, 0), Math.PI / 4);
+    const bPos = quatFromAxisAngle(vec3(1, 0, 0), Math.PI / 2);
+    const bNeg = { x: -bPos.x, y: -bPos.y, z: -bPos.z, w: -bPos.w };
+    const r1 = quatSlerp(a, bPos, 0.5);
+    const r2 = quatSlerp(a, bNeg, 0.5);
+    // Both should produce the same rotation (or its negative, same rotation)
+    const dot = Math.abs(quatDot(r1, r2));
+    expect(dot).toBeCloseTo(1, 1e-6);
+  });
+});
+
+describe('quatFromEuler — additional cases', () => {
+  it('pure pitch PI/2 gives expected quaternion', () => {
+    const q = quatFromEuler(Math.PI / 2, 0, 0);
+    // quatFromEuler(pitch, yaw=0, roll=0):
+    // cy=1, sy=0, cp=cos(PI/4), sp=sin(PI/4), cr=1, sr=0
+    // x = sr*cp*cy - cr*sp*sy = 0 - sin(PI/4)*0 = 0
+    // y = cr*sp*cy + sr*cp*sy = sin(PI/4)*1 + 0 = sin(PI/4)
+    // z = cr*cp*sy - sr*sp*cy = 0
+    // w = cr*cp*cy + sr*sp*sy = cos(PI/4)
+    expect(q.x).toBeCloseTo(0);
+    expect(q.y).toBeCloseTo(Math.sin(Math.PI / 4));
+    expect(q.z).toBeCloseTo(0);
+    expect(q.w).toBeCloseTo(Math.cos(Math.PI / 4));
+  });
+
+  it('pure roll PI/2 gives expected quaternion', () => {
+    const q = quatFromEuler(0, 0, Math.PI / 2);
+    // cr=cos(PI/4), sr=sin(PI/4), cp=1, sp=0, cy=1, sy=0
+    // x = sr*1*1 - cr*0*0 = sin(PI/4)
+    // y = cr*0*1 + sr*1*0 = 0
+    // z = cr*1*0 - sr*0*1 = 0
+    // w = cr*1*1 + sr*0*0 = cos(PI/4)
+    expect(q.x).toBeCloseTo(Math.sin(Math.PI / 4));
+    expect(q.y).toBeCloseTo(0);
+    expect(q.z).toBeCloseTo(0);
+    expect(q.w).toBeCloseTo(Math.cos(Math.PI / 4));
+  });
+});
+
+describe('quatRotateVec3 — additional cases', () => {
+  it('90-degree rotation around X maps Y to Z (right-hand rule)', () => {
+    const q = quatFromAxisAngle(vec3(1, 0, 0), Math.PI / 2);
+    const result = quatRotateVec3(q, vec3(0, 1, 0));
+    expect(result.x).toBeCloseTo(0, 1e-10);
+    expect(result.y).toBeCloseTo(0, 1e-10);
+    expect(result.z).toBeCloseTo(1);
+  });
+
+  it('90-degree rotation around Y maps Z to X', () => {
+    const q = quatFromAxisAngle(vec3(0, 1, 0), Math.PI / 2);
+    const result = quatRotateVec3(q, vec3(0, 0, 1));
+    expect(result.x).toBeCloseTo(1);
+    expect(result.y).toBeCloseTo(0, 1e-10);
+    expect(result.z).toBeCloseTo(0, 1e-10);
+  });
+
+  it('two 90-degree Z rotations sum to 180 degrees', () => {
+    const q = quatFromAxisAngle(vec3(0, 0, 1), Math.PI / 2);
+    const q2 = quatMultiply(q, q);
+    const result = quatRotateVec3(q2, vec3(1, 0, 0));
+    expect(result.x).toBeCloseTo(-1, 1e-10);
+    expect(result.y).toBeCloseTo(0, 1e-10);
+    expect(result.z).toBeCloseTo(0, 1e-10);
+  });
+});
+
+describe('quatInverse — additional cases', () => {
+  it('q * inverse(q) = identity for a rotation quaternion', () => {
+    const q = quatFromAxisAngle(vec3(1, 2, 3), Math.PI / 5);
+    const inv = quatInverse(q);
+    const result = quatMultiply(q, inv);
+    expect(result.x).toBeCloseTo(0, 1e-10);
+    expect(result.y).toBeCloseTo(0, 1e-10);
+    expect(result.z).toBeCloseTo(0, 1e-10);
+    expect(result.w).toBeCloseTo(1, 1e-10);
+  });
+
+  it('inverse of inverse returns original quaternion', () => {
+    const q = quatFromAxisAngle(vec3(0, 1, 0), Math.PI / 3);
+    const inv = quatInverse(q);
+    const invInv = quatInverse(inv);
+    expect(invInv.x).toBeCloseTo(q.x);
+    expect(invInv.y).toBeCloseTo(q.y);
+    expect(invInv.z).toBeCloseTo(q.z);
+    expect(invInv.w).toBeCloseTo(q.w);
+  });
+});
+
+describe('quatLength — additional cases', () => {
+  it('length of axis-angle quaternion is 1', () => {
+    const angles = [0, Math.PI / 6, Math.PI / 4, Math.PI / 2, Math.PI, 2 * Math.PI];
+    for (const angle of angles) {
+      const q = quatFromAxisAngle(vec3(1, 0, 0), angle);
+      expect(quatLength(q)).toBeCloseTo(1);
+    }
+  });
+
+  it('length scales linearly', () => {
+    const q = { x: 3, y: 0, z: 0, w: 4 };
+    expect(quatLength(q)).toBeCloseTo(5);
+  });
+});
+
+describe('quatDot — additional cases', () => {
+  it('identity dot itself equals 1', () => {
+    const I = quatIdentity();
+    expect(quatDot(I, I)).toBeCloseTo(1);
+  });
+
+  it('dot product of a quaternion and its negative is -1 for unit quats', () => {
+    const q = quatFromAxisAngle(vec3(1, 0, 0), Math.PI / 4);
+    const neg = { x: -q.x, y: -q.y, z: -q.z, w: -q.w };
+    expect(quatDot(q, neg)).toBeCloseTo(-1);
+  });
+});
+
 describe('quatLookAt', () => {
   it('looking along +Z with Y up', () => {
     const q = quatLookAt(vec3(0, 0, 1), vec3(0, 1, 0));

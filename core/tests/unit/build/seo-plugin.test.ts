@@ -537,4 +537,121 @@ describe('specifyJsSeoPlugin', () => {
     expect(robots).toBeDefined();
     expect(llms).toBeDefined();
   });
+
+  describe('generateSitemap — pure output validation', () => {
+    it('generates sitemap with a single route', () => {
+      const config: SeoPluginConfig = {
+        siteUrl: 'https://example.com',
+        routes: ['/'],
+      };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const sitemap = readDistFile(distDir, 'sitemap.xml');
+      expect(sitemap).toBeDefined();
+      const lines = sitemap!.split('\n');
+      expect(lines[0]).toBe('<?xml version="1.0" encoding="UTF-8"?>');
+      expect(lines[1]).toBe('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+      expect(lines[lines.length - 1]).toBe('</urlset>');
+    });
+
+    it('generates sitemap with multiple routes — one url entry per route', () => {
+      const routes = ['/', '/#/about', '/#/contact', '/#/pricing'];
+      const config: SeoPluginConfig = { siteUrl: 'https://example.com', routes };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const sitemap = readDistFile(distDir, 'sitemap.xml')!;
+      const urlMatches = sitemap.match(/<url>/g);
+      expect(urlMatches).toHaveLength(routes.length);
+    });
+
+    it('includes lastmod date in ISO format (YYYY-MM-DD)', () => {
+      const config: SeoPluginConfig = { siteUrl: 'https://example.com', routes: ['/'] };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const sitemap = readDistFile(distDir, 'sitemap.xml')!;
+      // lastmod should match YYYY-MM-DD pattern
+      expect(sitemap).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+    });
+  });
+
+  describe('generateRobots — pure output validation', () => {
+    it('robots.txt ends with Sitemap line', () => {
+      const config: SeoPluginConfig = { siteUrl: 'https://example.com' };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const robots = readDistFile(distDir, 'robots.txt')!;
+      const lines = robots.split('\n').filter((l) => l.trim() !== '');
+      expect(lines[lines.length - 1]).toBe('Sitemap: https://example.com/sitemap.xml');
+    });
+
+    it('robots.txt with extra rules places them between Allow and Sitemap', () => {
+      const config: SeoPluginConfig = {
+        siteUrl: 'https://example.com',
+        robotsRules: ['Disallow: /secret'],
+      };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const robots = readDistFile(distDir, 'robots.txt')!;
+      const lines = robots.split('\n');
+      const allowIdx = lines.findIndex((l) => l === 'Allow: /');
+      const sitemapIdx = lines.findIndex((l) => l.startsWith('Sitemap:'));
+      const disallowIdx = lines.findIndex((l) => l === 'Disallow: /secret');
+      expect(disallowIdx).toBeGreaterThan(allowIdx);
+      expect(disallowIdx).toBeLessThan(sitemapIdx);
+    });
+  });
+
+  describe('generateLlmsTxt — pure output validation', () => {
+    it('llms.txt starts with # <title>', () => {
+      const config: SeoPluginConfig = { siteUrl: 'https://example.com', title: 'MyApp' };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const llms = readDistFile(distDir, 'llms.txt')!;
+      expect(llms.startsWith('# MyApp')).toBe(true);
+    });
+
+    it('llms.txt Install section uses code fence with npm install', () => {
+      const config: SeoPluginConfig = {
+        siteUrl: 'https://example.com',
+        npmPackage: '@my/lib',
+      };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const llms = readDistFile(distDir, 'llms.txt')!;
+      expect(llms).toContain('```');
+      expect(llms).toContain('npm install @my/lib');
+    });
+
+    it('llms.txt with all optional fields contains all sections', () => {
+      const config: SeoPluginConfig = {
+        siteUrl: 'https://full.com',
+        title: 'Full',
+        description: 'A full config',
+        npmPackage: '@full/pkg',
+        author: 'Full Author',
+        license: 'Apache-2.0',
+        repository: 'https://github.com/full/repo',
+      };
+      const plugin = specifyJsSeoPlugin(config);
+      invokeCloseBundle(plugin);
+
+      const llms = readDistFile(distDir, 'llms.txt')!;
+      expect(llms).toContain('# Full');
+      expect(llms).toContain('> A full config');
+      expect(llms).toContain('## Website: https://full.com');
+      expect(llms).toContain('## Repository: https://github.com/full/repo');
+      expect(llms).toContain('## npm: https://www.npmjs.com/package/@full/pkg');
+      expect(llms).toContain('## Install');
+      expect(llms).toContain('npm install @full/pkg');
+      expect(llms).toContain('## License: Apache-2.0');
+      expect(llms).toContain('## Author: Full Author');
+    });
+  });
 });

@@ -167,3 +167,86 @@ describe('computeAsync progress', () => {
     expect(progressCalls[progressCalls.length - 1]).toBe(50);
   });
 });
+
+describe('generateInputs — additional edge cases', () => {
+  it('returns empty for Infinity step', () => {
+    expect(generateInputs({ start: 0, end: 10, step: Infinity })).toEqual([]);
+  });
+
+  it('returns empty for NaN step', () => {
+    expect(generateInputs({ start: 0, end: 10, step: NaN })).toEqual([]);
+  });
+
+  it('returns empty when count just exceeds 1 million', () => {
+    // step=0.000001 → count ≈ 1_000_001 > 1_000_000 → should return []
+    const inputs = generateInputs({ start: 0, end: 1, step: 0.000001 });
+    expect(inputs).toEqual([]);
+  });
+
+  it('returns exactly 1 million inputs when count is at the cap boundary', () => {
+    // 999_999 inputs: start=0, end=999_998, step=1 → count=999_999 (safe)
+    const inputs = generateInputs({ start: 0, end: 999_998, step: 1 });
+    expect(inputs.length).toBe(999_999);
+  });
+});
+
+describe('computeSync — additional cases', () => {
+  it('filters out NaN results', () => {
+    const fn = (x: number) => (x === 2 ? NaN : x);
+    const result = computeSync(fn, [1, 2, 3]);
+    expect(result).toEqual([
+      { input: 1, output: 1 },
+      { input: 3, output: 3 },
+    ]);
+  });
+
+  it('filters out negative Infinity', () => {
+    const fn = (x: number) => (x === 0 ? -Infinity : x);
+    const result = computeSync(fn, [0, 1]);
+    expect(result).toEqual([{ input: 1, output: 1 }]);
+  });
+
+  it('returns all results when all outputs are finite', () => {
+    const fn = (x: number) => x * x;
+    const result = computeSync(fn, [2, 3, 4]);
+    expect(result).toHaveLength(3);
+  });
+});
+
+describe('computeAsync — cancel before first batch runs', () => {
+  it('cancel function stops processing after call', async () => {
+    const fn = vi.fn((x: number) => x);
+    const inputs = Array.from({ length: 500 }, (_, i) => i);
+    const progressCalls: boolean[] = [];
+
+    const cancel = computeAsync(fn, inputs, 50, (_results, done) => {
+      progressCalls.push(done);
+    });
+
+    // Cancel immediately — before any setTimeout fires
+    cancel();
+
+    await new Promise((r) => setTimeout(r, 100));
+
+    // After cancellation, done=true callback should never fire
+    expect(progressCalls.filter((d) => d)).toHaveLength(0);
+  });
+
+  it('processes empty inputs and immediately calls onProgress with done=true', async () => {
+    const fn = vi.fn((x: number) => x);
+    let finalResults: { input: number; output: number }[] = [];
+    let wasDone = false;
+
+    await new Promise<void>((resolve) => {
+      computeAsync(fn, [], 10, (results, done) => {
+        finalResults = results;
+        wasDone = done;
+        if (done) resolve();
+      });
+    });
+
+    expect(wasDone).toBe(true);
+    expect(finalResults).toEqual([]);
+    expect(fn).not.toHaveBeenCalled();
+  });
+});

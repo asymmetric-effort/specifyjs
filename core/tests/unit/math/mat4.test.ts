@@ -588,4 +588,131 @@ describe('mat4TransformDirection', () => {
     expect(result.y).toBeCloseTo(3);
     expect(result.z).toBeCloseTo(4);
   });
+
+  it('perspective matrix: direction ignores w row (w=0 semantics)', () => {
+    const m = mat4Perspective(Math.PI / 4, 1, 0.1, 100);
+    // Direction (0,0,-1) through a perspective matrix — translation is ignored
+    const result = mat4TransformDirection(m, vec3(0, 0, -1));
+    // m[0]*0 + m[4]*0 + m[8]*(-1) = -m[8], etc.
+    expect(isFinite(result.x)).toBe(true);
+    expect(isFinite(result.y)).toBe(true);
+    expect(isFinite(result.z)).toBe(true);
+  });
+
+  it('zero direction gives zero result', () => {
+    const m = mat4RotateY(mat4Identity(), Math.PI / 3);
+    const result = mat4TransformDirection(m, vec3(0, 0, 0));
+    expect(result.x).toBeCloseTo(0);
+    expect(result.y).toBeCloseTo(0);
+    expect(result.z).toBeCloseTo(0);
+  });
+});
+
+describe('mat4Inverse — additional cases', () => {
+  it('returns null for a row-of-zeros singular matrix', () => {
+    // Row 1 all zeros → singular
+    const m = new Float64Array([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    expect(mat4Inverse(m)).toBeNull();
+  });
+
+  it('A * A^-1 = I for a combined rotation + translation', () => {
+    let m = mat4RotateY(mat4Identity(), Math.PI / 6);
+    m = mat4Translate(m, vec3(5, -3, 7));
+    const inv = mat4Inverse(m);
+    expect(inv).not.toBeNull();
+    const product = mat4Multiply(m, inv!);
+    const I = mat4Identity();
+    for (let i = 0; i < 16; i++) {
+      expect(product[i]).toBeCloseTo(I[i]!, 1e-8);
+    }
+  });
+
+  it('A * A^-1 = I for a rotation-Z matrix', () => {
+    const m = mat4RotateZ(mat4Identity(), Math.PI / 4);
+    const inv = mat4Inverse(m);
+    expect(inv).not.toBeNull();
+    const product = mat4Multiply(m, inv!);
+    const I = mat4Identity();
+    for (let i = 0; i < 16; i++) {
+      expect(product[i]).toBeCloseTo(I[i]!, 1e-8);
+    }
+  });
+});
+
+describe('mat4RotateY — additional cases', () => {
+  it('preserves Z column under Y rotation', () => {
+    const result = mat4RotateY(mat4Identity(), Math.PI / 4);
+    // Z basis column (col 2) should be (sin, 0, cos)
+    expect(result[8]).toBeCloseTo(Math.sin(Math.PI / 4));
+    expect(result[9]).toBeCloseTo(0);
+    expect(result[10]).toBeCloseTo(Math.cos(Math.PI / 4));
+    expect(result[11]).toBeCloseTo(0);
+  });
+
+  it('180 degrees flips X axis', () => {
+    const result = mat4RotateY(mat4Identity(), Math.PI);
+    // After 180 around Y: X→-X, Z→-Z, Y→Y
+    const transformed = mat4TransformVec3(result, vec3(1, 0, 0));
+    expect(transformed.x).toBeCloseTo(-1, 1e-10);
+    expect(transformed.y).toBeCloseTo(0, 1e-10);
+  });
+});
+
+describe('mat4RotateZ — additional cases', () => {
+  it('preserves the Z column (Z axis unchanged by Z rotation)', () => {
+    const result = mat4RotateZ(mat4Identity(), Math.PI / 3);
+    expect(result[8]).toBeCloseTo(0);
+    expect(result[9]).toBeCloseTo(0);
+    expect(result[10]).toBeCloseTo(1);
+    expect(result[11]).toBeCloseTo(0);
+  });
+
+  it('180 degrees flips X and Y axes', () => {
+    const m = mat4RotateZ(mat4Identity(), Math.PI);
+    const v = mat4TransformVec3(m, vec3(1, 0, 0));
+    expect(v.x).toBeCloseTo(-1, 1e-10);
+    expect(v.y).toBeCloseTo(0, 1e-10);
+    expect(v.z).toBeCloseTo(0, 1e-10);
+  });
+});
+
+describe('mat4Perspective — additional cases', () => {
+  it('square aspect ratio (1:1) gives equal x and y scale', () => {
+    const fovY = Math.PI / 2;
+    const m = mat4Perspective(fovY, 1, 1, 100);
+    expect(m[0]).toBeCloseTo(m[5]);
+  });
+
+  it('near-far range is encoded correctly', () => {
+    const near = 1;
+    const far = 1000;
+    const m = mat4Perspective(Math.PI / 3, 1, near, far);
+    const nf = 1 / (near - far);
+    expect(m[10]).toBeCloseTo((far + near) * nf);
+    expect(m[14]).toBeCloseTo(2 * far * near * nf);
+  });
+});
+
+describe('mat4TransformVec3 — additional cases', () => {
+  it('rotation matrix rotates a point', () => {
+    const m = mat4RotateZ(mat4Identity(), Math.PI / 2);
+    const result = mat4TransformVec3(m, vec3(1, 0, 0));
+    expect(result.x).toBeCloseTo(0, 1e-10);
+    expect(result.y).toBeCloseTo(1);
+    expect(result.z).toBeCloseTo(0);
+  });
+
+  it('combined scale + translate transforms point correctly', () => {
+    let m = mat4Scale(mat4Identity(), vec3(2, 2, 2));
+    m = mat4Translate(m, vec3(3, 3, 3));
+    const result = mat4TransformVec3(m, vec3(1, 1, 1));
+    // Translate moves origin by (3,3,3)*scale=6,6,6; then scale (1,1,1) → (2,2,2)
+    // mat4Translate(S, v) computes: out[12] = S[0]*v.x + S[4]*v.y + S[8]*v.z + S[12]
+    // S is a scale matrix so S[0]=2, S[4]=2, S[8]=2, S[12]=0
+    // out[12] = 2*3 + 0 + 0 + 0 = 6, out[13]=6, out[14]=6
+    // m * [1,1,1,1] = (2*1+6, 2*1+6, 2*1+6) = (8,8,8)
+    expect(result.x).toBeCloseTo(8);
+    expect(result.y).toBeCloseTo(8);
+    expect(result.z).toBeCloseTo(8);
+  });
 });

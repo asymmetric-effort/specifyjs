@@ -7,6 +7,8 @@ import {
   defineMessage,
   encodeVarint,
   decodeVarint,
+  encodeVarint64,
+  decodeVarint64,
   encodeGrpcWebFrame,
   decodeGrpcWebFrame,
 } from '../../../src/client/protobuf';
@@ -527,5 +529,209 @@ describe('gRPC-Web framing', () => {
     const decoded = PingMsg.decode(data);
     expect(decoded.seq).toBe(7);
     expect(decoded.payload).toBe('hello');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// encodeVarint64 / decodeVarint64 round-trips
+// ---------------------------------------------------------------------------
+
+describe('encodeVarint64 / decodeVarint64', () => {
+  function roundTrip64(value: bigint): bigint {
+    const bytes = encodeVarint64(value);
+    const [result] = decodeVarint64(new Uint8Array(bytes), 0);
+    return result;
+  }
+
+  it('encodes and decodes 0n', () => {
+    expect(roundTrip64(0n)).toBe(0n);
+  });
+
+  it('encodes 0n to a single byte [0]', () => {
+    expect(encodeVarint64(0n)).toEqual([0]);
+  });
+
+  it('encodes and decodes 1n', () => {
+    expect(roundTrip64(1n)).toBe(1n);
+  });
+
+  it('encodes and decodes 127n (single byte)', () => {
+    expect(encodeVarint64(127n)).toEqual([0x7f]);
+    expect(roundTrip64(127n)).toBe(127n);
+  });
+
+  it('encodes and decodes 128n (two bytes)', () => {
+    expect(encodeVarint64(128n)).toEqual([0x80, 0x01]);
+    expect(roundTrip64(128n)).toBe(128n);
+  });
+
+  it('encodes and decodes 2^32 - 1 (max uint32 as bigint)', () => {
+    const v = BigInt(0xffffffff);
+    expect(roundTrip64(v)).toBe(v);
+  });
+
+  it('encodes and decodes 2^53 - 1 (Number.MAX_SAFE_INTEGER as bigint)', () => {
+    const v = BigInt(Number.MAX_SAFE_INTEGER);
+    expect(roundTrip64(v)).toBe(v);
+  });
+
+  it('encodes and decodes max uint64 (2^64 - 1)', () => {
+    const maxUint64 = (1n << 64n) - 1n;
+    expect(roundTrip64(maxUint64)).toBe(maxUint64);
+  });
+
+  it('encodes max uint64 to exactly 10 bytes', () => {
+    const maxUint64 = (1n << 64n) - 1n;
+    const bytes = encodeVarint64(maxUint64);
+    expect(bytes.length).toBe(10);
+  });
+
+  it('decodes with an offset', () => {
+    const padding = new Uint8Array([0xaa, 0xbb]);
+    const valueBytes = encodeVarint64(300n);
+    const combined = new Uint8Array([...padding, ...valueBytes]);
+    const [val, newOffset] = decodeVarint64(combined, 2);
+    expect(val).toBe(300n);
+    expect(newOffset).toBe(2 + valueBytes.length);
+  });
+
+  it('throws on truncated 64-bit varint', () => {
+    // Byte with MSB set but no continuation
+    expect(() => decodeVarint64(new Uint8Array([0x80]), 0)).toThrow();
+  });
+
+  it('round-trips multiple representative values', () => {
+    const values = [
+      0n,
+      1n,
+      127n,
+      128n,
+      255n,
+      256n,
+      65535n,
+      1_000_000n,
+      BigInt(Number.MAX_SAFE_INTEGER),
+      (1n << 32n) - 1n,
+      (1n << 63n) - 1n,
+    ];
+    for (const v of values) {
+      expect(roundTrip64(v)).toBe(v);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// sint32 zigzag encoding via defineMessage
+// ---------------------------------------------------------------------------
+
+describe('encode/decode sint32 (zigzag)', () => {
+  const Sint32Msg = defineMessage<{ value: number }>('Sint32Msg', {
+    value: { tag: 1, type: 'sint32' },
+  });
+
+  it('round-trips 0', () => {
+    expect(Sint32Msg.decode(Sint32Msg.encode({ value: 0 })).value).toBe(0);
+  });
+
+  it('round-trips positive values', () => {
+    for (const v of [1, 2, 127, 128, 32767, 2147483647]) {
+      expect(Sint32Msg.decode(Sint32Msg.encode({ value: v })).value).toBe(v);
+    }
+  });
+
+  it('round-trips negative values', () => {
+    for (const v of [-1, -2, -128, -32768, -2147483648]) {
+      expect(Sint32Msg.decode(Sint32Msg.encode({ value: v })).value).toBe(v);
+    }
+  });
+
+  it('zigzag-encodes -1 to varint 1 (smaller encoding than int32)', () => {
+    // sint32 zigzag: (-1 << 1) ^ (-1 >> 31) = -2 ^ -1 = 1
+    const bytes = Sint32Msg.encode({ value: -1 });
+    // Field key: (1<<3)|0 = 0x08, then varint for 1 = 0x01
+    expect(bytes[0]).toBe(0x08);
+    expect(bytes[1]).toBe(0x01);
+  });
+
+  it('zigzag-encodes 1 to varint 2', () => {
+    // sint32 zigzag: (1 << 1) ^ (1 >> 31) = 2 ^ 0 = 2
+    const bytes = Sint32Msg.encode({ value: 1 });
+    expect(bytes[0]).toBe(0x08);
+    expect(bytes[1]).toBe(0x02);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// sint64 zigzag encoding via defineMessage
+// ---------------------------------------------------------------------------
+
+describe('encode/decode sint64 (zigzag)', () => {
+  const Sint64Msg = defineMessage<{ value: bigint }>('Sint64Msg', {
+    value: { tag: 1, type: 'sint64' },
+  });
+
+  it('round-trips 0n', () => {
+    expect(Sint64Msg.decode(Sint64Msg.encode({ value: 0n })).value).toBe(0n);
+  });
+
+  it('round-trips 1n', () => {
+    expect(Sint64Msg.decode(Sint64Msg.encode({ value: 1n })).value).toBe(1n);
+  });
+
+  it('round-trips -1n', () => {
+    expect(Sint64Msg.decode(Sint64Msg.encode({ value: -1n })).value).toBe(-1n);
+  });
+
+  it('round-trips large positive sint64', () => {
+    const v = (1n << 62n) - 1n;
+    expect(Sint64Msg.decode(Sint64Msg.encode({ value: v })).value).toBe(v);
+  });
+
+  it('round-trips large negative sint64', () => {
+    const v = -(1n << 62n);
+    expect(Sint64Msg.decode(Sint64Msg.encode({ value: v })).value).toBe(v);
+  });
+
+  it('round-trips multiple representative sint64 values', () => {
+    const values = [-1n, -2n, -128n, -32768n, 0n, 1n, 2n, 127n, 32767n, 1_000_000n];
+    for (const v of values) {
+      expect(Sint64Msg.decode(Sint64Msg.encode({ value: v })).value).toBe(v);
+    }
+  });
+
+  it('zigzag-encodes -1n to 1n (smallest negative = smallest encoded)', () => {
+    // zigzag64(-1n) = (-1n << 1n) ^ (-1n >> 63n) = 1n
+    const bytes = Sint64Msg.encode({ value: -1n });
+    // Field key: (1<<3)|0 = 0x08, varint for 1 = 0x01
+    expect(bytes[0]).toBe(0x08);
+    expect(bytes[1]).toBe(0x01);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// uint64 / int64 via defineMessage
+// ---------------------------------------------------------------------------
+
+describe('encode/decode uint64', () => {
+  const Uint64Msg = defineMessage<{ value: bigint }>('Uint64Msg', {
+    value: { tag: 1, type: 'uint64' },
+  });
+
+  it('round-trips 0n', () => {
+    expect(Uint64Msg.decode(Uint64Msg.encode({ value: 0n })).value).toBe(0n);
+  });
+
+  it('round-trips 1n', () => {
+    expect(Uint64Msg.decode(Uint64Msg.encode({ value: 1n })).value).toBe(1n);
+  });
+
+  it('round-trips max uint64', () => {
+    const maxUint64 = (1n << 64n) - 1n;
+    expect(Uint64Msg.decode(Uint64Msg.encode({ value: maxUint64 })).value).toBe(maxUint64);
+  });
+
+  it('round-trips 2^32', () => {
+    const v = 1n << 32n;
+    expect(Uint64Msg.decode(Uint64Msg.encode({ value: v })).value).toBe(v);
   });
 });

@@ -35,4 +35,46 @@ describe('act', () => {
     });
     expect(sideEffect).toBe(1);
   });
+
+  it('async callback: flushPendingTasks is called after the promise resolves', async () => {
+    // The async path in act() schedules flushPendingTasks via .then()
+    // We verify that side effects inside the async callback complete
+    const order: string[] = [];
+
+    act(async () => {
+      await Promise.resolve();
+      order.push('async-done');
+    });
+
+    order.push('after-act');
+
+    // Allow microtasks and the .then() chain to settle
+    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+
+    // 'after-act' happens synchronously before async callback resolves
+    expect(order[0]).toBe('after-act');
+    // async callback completes after the await
+    expect(order[1]).toBe('async-done');
+  });
+
+  it('async callback returning a promise does not throw', async () => {
+    let threw = false;
+    try {
+      act(() => Promise.resolve());
+    } catch {
+      threw = true;
+    }
+    expect(threw).toBe(false);
+    // Settle the .then chain
+    await new Promise<void>((resolve) => setTimeout(resolve, 10));
+  });
+
+  it('sync callback returning a non-promise-like value is handled gracefully', () => {
+    // Returns a number (no .then) — should not throw
+    expect(() =>
+      act(() => {
+        return;
+      }),
+    ).not.toThrow();
+  });
 });

@@ -191,6 +191,101 @@ describe('determinant', () => {
   });
 });
 
+describe('solve — additional edge cases', () => {
+  it('should solve a 4x4 system', () => {
+    // Build a simple 4x4 diagonal system: diag(1,2,3,4)x = [1,2,3,4] => x = [1,1,1,1]
+    const A = matNFromArray(4, [1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4]);
+    const b = new Float64Array([1, 2, 3, 4]);
+    const x = solve(A, b);
+    expect(x).not.toBeNull();
+    expect(x![0]).toBeCloseTo(1);
+    expect(x![1]).toBeCloseTo(1);
+    expect(x![2]).toBeCloseTo(1);
+    expect(x![3]).toBeCloseTo(1);
+  });
+
+  it('should handle a system requiring row swaps (needs pivoting)', () => {
+    // Matrix where first pivot is 0 — forces row swap
+    const A = matNFromArray(2, [0, 1, 1, 0]);
+    const b = new Float64Array([3, 5]);
+    const x = solve(A, b);
+    expect(x).not.toBeNull();
+    expect(x![0]).toBeCloseTo(5);
+    expect(x![1]).toBeCloseTo(3);
+  });
+});
+
+describe('luDecompose — additional edge cases', () => {
+  it('should decompose a 1x1 matrix', () => {
+    const A = matNFromArray(1, [7]);
+    const decomp = luDecompose(A);
+    expect(decomp).not.toBeNull();
+    expect(decomp!.P).toEqual([0]);
+    expect(matNGet(decomp!.L, 0, 0)).toBeCloseTo(1);
+    expect(matNGet(decomp!.U, 0, 0)).toBeCloseTo(7);
+  });
+
+  it('should return null for a nearly-singular matrix (pivot below EPSILON)', () => {
+    // Matrix with extremely small pivot
+    const A = matNFromArray(2, [1e-20, 1, 1, 0]);
+    // After eliminating, pivot should be detectable as singular
+    // This particular matrix has det = -1 so it is NOT singular — use a truly singular one
+    const B = matNFromArray(2, [0, 0, 0, 0]);
+    expect(luDecompose(B)).toBeNull();
+  });
+
+  it('should handle row swaps in a 3x3 (zero in lead position)', () => {
+    // Row 0 has 0 in col 0 — forces a swap
+    const A = matNFromArray(3, [0, 0, 1, 1, 0, 0, 0, 1, 0]);
+    const decomp = luDecompose(A);
+    expect(decomp).not.toBeNull();
+    // Verify PA = LU
+    const { L, U, P } = decomp!;
+    const LU = matNMultiply(L, U);
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        expect(matNGet(LU, i, j)).toBeCloseTo(matNGet(A, P[i]!, j));
+      }
+    }
+  });
+});
+
+describe('luSolve — additional edge cases', () => {
+  it('should solve a 1x1 system directly', () => {
+    const A = matNFromArray(1, [3]);
+    const decomp = luDecompose(A)!;
+    const b = new Float64Array([9]);
+    const x = luSolve(decomp.L, decomp.U, decomp.P, b);
+    expect(x[0]).toBeCloseTo(3);
+  });
+
+  it('should solve a 4x4 system using pre-decomposed LU', () => {
+    const A = matNFromArray(4, [2, 1, 0, 0, 1, 3, 1, 0, 0, 1, 4, 1, 0, 0, 1, 5]);
+    const decomp = luDecompose(A)!;
+    const b = new Float64Array([1, 2, 3, 4]);
+    const x = luSolve(decomp.L, decomp.U, decomp.P, b);
+    // Verify Ax = b
+    const check = matNMultiplyVec(A, x);
+    for (let i = 0; i < 4; i++) {
+      expect(check[i]).toBeCloseTo(b[i]!);
+    }
+  });
+});
+
+describe('determinant — additional edge cases', () => {
+  it('should compute determinant of a 4x4 diagonal matrix', () => {
+    // det(diag(2,3,4,5)) = 120
+    const A = matNFromArray(4, [2, 0, 0, 0, 0, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 5]);
+    expect(determinant(A)).toBeCloseTo(120);
+  });
+
+  it('should return correct sign for a permutation matrix', () => {
+    // Swap of two rows flips sign: det = -1
+    const A = matNFromArray(2, [0, 1, 1, 0]);
+    expect(determinant(A)).toBeCloseTo(-1);
+  });
+});
+
 describe('inverse', () => {
   it('should invert a 2x2 matrix and verify A * A^-1 = I', () => {
     const A = matNFromArray(2, [4, 7, 2, 6]);

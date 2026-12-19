@@ -133,6 +133,75 @@ describe('gql template tag', () => {
     const query = gql`query { users { ${fragment} } }`;
     expect(query).toBe('query { users { id name } }');
   });
+
+  it('trims leading and trailing whitespace', () => {
+    const query = gql`
+      query {
+        me {
+          id
+        }
+      }
+    `;
+    expect(query).toBe('query { me { id } }');
+  });
+
+  it('collapses internal whitespace and newlines', () => {
+    const query = gql`
+      query {
+        me {
+          id
+        }
+      }
+    `;
+    expect(query).not.toContain('\n');
+    expect(query).not.toContain('  ');
+  });
+
+  it('works with no interpolations', () => {
+    const query = gql`
+      query {
+        health
+      }
+    `;
+    expect(query).toBe('query { health }');
+  });
+
+  it('works with multiple interpolations', () => {
+    const field1 = 'id';
+    const field2 = 'name';
+    const query = gql`query { user { ${field1} ${field2} } }`;
+    expect(query).toBe('query { user { id name } }');
+  });
+
+  it('throws on interpolated value containing {', () => {
+    const dangerous = '{ injected: true }';
+    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+  });
+
+  it('throws on interpolated value containing }', () => {
+    const dangerous = 'value}';
+    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+  });
+
+  it('throws on interpolated value containing (', () => {
+    const dangerous = 'fn(arg';
+    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+  });
+
+  it('throws on interpolated value containing )', () => {
+    const dangerous = 'arg)';
+    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+  });
+
+  it('throws on interpolated value containing :', () => {
+    const dangerous = 'key:value';
+    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+  });
+
+  it('allows safe alphanumeric interpolations', () => {
+    const safeFragment = 'id name email';
+    expect(() => gql`query { user { ${safeFragment} } }`).not.toThrow();
+  });
 });
 
 // ---------------------------------------------------------------------------

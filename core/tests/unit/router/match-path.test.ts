@@ -159,4 +159,88 @@ describe('matchPath', () => {
       expect(result!.path).toBe('/users/:id');
     });
   });
+
+  describe('url field', () => {
+    it('url reflects matched portion for partial named param match', () => {
+      const result = matchPath('/users/:id', '/users/42/settings');
+      expect(result).not.toBeNull();
+      expect(result!.url).toBe('/users/42');
+      expect(result!.isExact).toBe(false);
+    });
+
+    it('url includes all literal segments matched', () => {
+      const result = matchPath('/a/b', '/a/b/c');
+      expect(result).not.toBeNull();
+      expect(result!.url).toBe('/a/b');
+    });
+
+    it('url for wildcard includes full path after prefix', () => {
+      const result = matchPath('/static/*', '/static/img/logo.png');
+      expect(result).not.toBeNull();
+      expect(result!.params['*']).toBe('img/logo.png');
+      expect(result!.url).toBe('/static/img/logo.png');
+    });
+  });
+
+  describe('wildcard edge cases', () => {
+    it('bare wildcard /* matches any path', () => {
+      const result = matchPath('/*', '/anything/goes/here');
+      expect(result).not.toBeNull();
+      expect(result!.params['*']).toBe('anything/goes/here');
+      expect(result!.isExact).toBe(true);
+    });
+
+    it('bare wildcard /* matches root', () => {
+      const result = matchPath('/*', '/');
+      expect(result).not.toBeNull();
+      expect(result!.params['*']).toBe('');
+    });
+
+    it('wildcard with named param before it captures both', () => {
+      const result = matchPath('/users/:id/*', '/users/99/posts/1/comments');
+      expect(result).not.toBeNull();
+      expect(result!.params['id']).toBe('99');
+      expect(result!.params['*']).toBe('posts/1/comments');
+    });
+  });
+
+  describe('trailing slash handling', () => {
+    it('pathname with trailing slash matches pattern without', () => {
+      const result = matchPath('/about', '/about/');
+      expect(result).not.toBeNull();
+      expect(result!.isExact).toBe(true);
+    });
+
+    it('both pattern and pathname with trailing slashes match', () => {
+      const result = matchPath('/users/', '/users/');
+      expect(result).not.toBeNull();
+      expect(result!.isExact).toBe(true);
+    });
+
+    it('multiple trailing slashes are stripped', () => {
+      const result = matchPath('/about///', '/about');
+      expect(result).not.toBeNull();
+      expect(result!.isExact).toBe(true);
+    });
+
+    it('root pattern keeps single slash (not stripped)', () => {
+      const result = matchPath('/', '/');
+      expect(result).not.toBeNull();
+      expect(result!.url).toBe('/');
+    });
+  });
+
+  describe('case insensitivity', () => {
+    it('mixed case pattern matches lowercase path', () => {
+      const result = matchPath('/Users/Profile', '/users/profile');
+      expect(result).not.toBeNull();
+      expect(result!.isExact).toBe(true);
+    });
+
+    it('uppercase path matches lowercase pattern', () => {
+      const result = matchPath('/dashboard', '/DASHBOARD');
+      expect(result).not.toBeNull();
+      expect(result!.isExact).toBe(true);
+    });
+  });
 });

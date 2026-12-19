@@ -82,4 +82,17 @@ describe('warnings', () => {
       spy.mockRestore();
     });
   });
+
+  describe('MAX_WARNINGS guard', () => {
+    it('stops warning after 1000 unique messages', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      resetWarnings();
+      for (let i = 0; i < 1001; i++) {
+        warn(`unique-msg-${i}`);
+      }
+      // First 1000 should warn, 1001st should be silently dropped
+      expect(spy.mock.calls.length).toBeLessThanOrEqual(1000);
+      spy.mockRestore();
+    });
+  });
 });

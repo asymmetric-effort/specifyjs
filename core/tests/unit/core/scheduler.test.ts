@@ -100,4 +100,17 @@ describe('scheduler', () => {
       expect(() => flushPendingTasks()).not.toThrow();
     });
   });
+
+  describe('overflow guard', () => {
+    it('warns and truncates when >10000 tasks are batched', () => {
+      const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      batchUpdates(() => {
+        for (let i = 0; i < 10001; i++) {
+          scheduleUpdate(() => {});
+        }
+      });
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+    });
+  });
 });

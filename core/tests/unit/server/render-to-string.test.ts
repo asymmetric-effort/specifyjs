@@ -477,4 +477,85 @@ describe('GHSA-5m8c-jcpx-h89h: style attribute escaping', () => {
     const html = renderToString(createElement('div', { style: { content: 'a&b' } }));
     expect(html).toContain('&amp;');
   });
+
+  // PROP_TO_ATTR mapping coverage
+  describe('PROP_TO_ATTR mappings', () => {
+    it('maps httpEquiv to http-equiv', () => {
+      expect(renderToString(createElement('meta', { httpEquiv: 'refresh' }))).toContain(
+        'http-equiv="refresh"',
+      );
+    });
+
+    it('maps readOnly to readonly', () => {
+      expect(renderToString(createElement('input', { readOnly: true }))).toContain('readonly');
+    });
+
+    it('maps colSpan to colspan', () => {
+      expect(renderToString(createElement('td', { colSpan: 2 }))).toContain('colspan="2"');
+    });
+
+    it('maps rowSpan to rowspan', () => {
+      expect(renderToString(createElement('td', { rowSpan: 3 }))).toContain('rowspan="3"');
+    });
+
+    it('maps cellPadding to cellpadding', () => {
+      expect(renderToString(createElement('table', { cellPadding: 5 }))).toContain(
+        'cellpadding="5"',
+      );
+    });
+
+    it('maps cellSpacing to cellspacing', () => {
+      expect(renderToString(createElement('table', { cellSpacing: 0 }))).toContain(
+        'cellspacing="0"',
+      );
+    });
+
+    it('maps autoFocus to autofocus', () => {
+      expect(renderToString(createElement('input', { autoFocus: true }))).toContain('autofocus');
+    });
+
+    it('maps autoComplete to autocomplete', () => {
+      expect(renderToString(createElement('input', { autoComplete: 'off' }))).toContain(
+        'autocomplete="off"',
+      );
+    });
+
+    it('maps autoPlay to autoplay', () => {
+      expect(renderToString(createElement('video', { autoPlay: true }))).toContain('autoplay');
+    });
+
+    it('maps noValidate to novalidate', () => {
+      expect(renderToString(createElement('form', { noValidate: true }))).toContain('novalidate');
+    });
+
+    it('maps acceptCharset to accept-charset', () => {
+      expect(renderToString(createElement('form', { acceptCharset: 'UTF-8' }))).toContain(
+        'accept-charset="UTF-8"',
+      );
+    });
+
+    it('maps crossOrigin to crossorigin', () => {
+      expect(renderToString(createElement('img', { crossOrigin: 'anonymous' }))).toContain(
+        'crossorigin="anonymous"',
+      );
+    });
+
+    it('maps frameBorder to frameborder', () => {
+      expect(renderToString(createElement('iframe', { frameBorder: 0 }))).toContain(
+        'frameborder="0"',
+      );
+    });
+
+    it('maps marginHeight to marginheight', () => {
+      expect(renderToString(createElement('iframe', { marginHeight: 10 }))).toContain(
+        'marginheight="10"',
+      );
+    });
+
+    it('maps marginWidth to marginwidth', () => {
+      expect(renderToString(createElement('iframe', { marginWidth: 10 }))).toContain(
+        'marginwidth="10"',
+      );
+    });
+  });
 });

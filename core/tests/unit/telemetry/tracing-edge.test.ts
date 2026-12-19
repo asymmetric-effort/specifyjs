@@ -98,3 +98,11 @@ describe('tracing — ID generation uniqueness', () => {
     }
   });
 });
+
+describe('tracing — flushInterval edge cases', () => {
+  it('flushInterval: 0 creates tracer without error', () => {
+    const tracer = createTracer({ serviceName: 'no-timer', flushInterval: 0 });
+    expect(tracer).toBeTruthy();
+    expect(typeof tracer.startSpan).toBe('function');
+  });
+});

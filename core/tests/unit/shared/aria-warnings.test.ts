@@ -174,6 +174,28 @@ describe('checkAriaCompliance', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
+  // --- aria-labelledby suppression ---
+
+  it('does not warn for input with aria-labelledby', () => {
+    checkAriaCompliance('input', { 'aria-labelledby': 'label-id' });
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not warn for select with aria-labelledby', () => {
+    checkAriaCompliance('select', { 'aria-labelledby': 'label-id' });
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not warn for textarea with aria-labelledby', () => {
+    checkAriaCompliance('textarea', { 'aria-labelledby': 'label-id' });
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not warn for anchor with non-blank target', () => {
+    checkAriaCompliance('a', { href: '/page', target: '_self' });
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
   // --- production mode ---
 
   it('does not warn in production mode', () => {

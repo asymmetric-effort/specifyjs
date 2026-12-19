@@ -207,9 +207,10 @@ export function App() {
     null,
     bannerVisible
       ? createElement(Banner, {
-          severity: "info" as const,
+          variant: "info" as const,
           message:
             "Welcome to the SpecifyJS showcase. This banner demonstrates the Banner component.",
+          dismissible: true,
           onDismiss: () => setBannerVisible(false),
         })
       : null,

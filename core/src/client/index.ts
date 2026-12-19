@@ -20,6 +20,8 @@ export {
   defineMessage,
   createGrpcWebClient,
   useProto,
+  parseGrpcTrailers,
+  GrpcError,
   type MessageType,
   type GrpcWebClient,
 } from './protobuf';

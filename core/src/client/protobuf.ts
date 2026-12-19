@@ -329,6 +329,47 @@ export function decodeGrpcWebFrame(bytes: Uint8Array): [number, Uint8Array, numb
 }
 
 // ---------------------------------------------------------------------------
+// gRPC trailer parsing (#234)
+// ---------------------------------------------------------------------------
+
+/** Parse a gRPC-Web trailers frame (HTTP/1-style header lines) into a map. */
+export function parseGrpcTrailers(bytes: Uint8Array): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (bytes.length === 0) return result;
+  const text = new TextDecoder().decode(bytes);
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    const idx = line.indexOf(':');
+    if (idx < 0) continue;
+    const key = line.slice(0, idx).trim().toLowerCase();
+    let value = line.slice(idx + 1).trim();
+    // Decode percent-encoded grpc-message (per gRPC spec)
+    if (key === 'grpc-message') {
+      try {
+        value = decodeURIComponent(value);
+      } catch {
+        /* keep raw */
+      }
+    }
+    if (key) result[key] = value;
+  }
+  return result;
+}
+
+/** Error thrown when a gRPC call returns a non-zero grpc-status. */
+export class GrpcError extends Error {
+  readonly code: number;
+  readonly metadata: Record<string, string>;
+
+  constructor(code: number, message: string, metadata?: Record<string, string>) {
+    super(message);
+    this.name = 'GrpcError';
+    this.code = code;
+    this.metadata = metadata ?? {};
+  }
+}
+
+// ---------------------------------------------------------------------------
 // gRPC-Web client
 // ---------------------------------------------------------------------------
 
@@ -365,22 +406,63 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
       throw new Error(`gRPC-Web request failed: ${response.status} ${response.statusText}`);
     }
 
+    // Check for trailers-only response (grpc-status in response headers)
+    const headerStatus = response.headers.get('grpc-status');
+    if (headerStatus !== null && headerStatus !== '0') {
+      const rawMsg = response.headers.get('grpc-message') ?? '';
+      let msg: string;
+      try {
+        msg = decodeURIComponent(rawMsg);
+      } catch {
+        msg = rawMsg;
+      }
+      const code = parseInt(headerStatus, 10);
+      throw new GrpcError(isNaN(code) ? 2 : code, msg, {
+        'grpc-status': headerStatus,
+        'grpc-message': msg,
+      });
+    }
+
     const responseBytes = new Uint8Array(await response.arrayBuffer());
 
-    // The response contains one or more gRPC-Web frames.
-    // The first frame with flags === 0 contains the data.
+    // Parse all gRPC-Web frames: data frames (flags 0) and trailers (flags 0x80)
     let offset = 0;
+    let dataResult: Res | null = null;
+    let trailerMeta: Record<string, string> | null = null;
+
     while (offset < responseBytes.length) {
       const [flags, data, consumed] = decodeGrpcWebFrame(responseBytes.subarray(offset));
       offset += consumed;
 
-      // flags === 0 means data frame, flags & 0x80 means trailers
-      if ((flags & 0x80) === 0) {
-        return resType.decode(data);
+      if ((flags & 0x80) !== 0) {
+        // Trailers frame
+        trailerMeta = parseGrpcTrailers(data);
+      } else {
+        // Data frame
+        dataResult = resType.decode(data);
       }
     }
 
-    throw new Error('No data frame found in gRPC-Web response');
+    // Check grpc-status from trailers
+    const status = trailerMeta?.['grpc-status'] ?? headerStatus;
+    if (status !== null && status !== undefined && status !== '0') {
+      const code = parseInt(status, 10);
+      const msg = trailerMeta?.['grpc-message'] ?? '';
+      throw new GrpcError(isNaN(code) ? 2 : code, msg, trailerMeta ?? {});
+    }
+
+    // Missing grpc-status is treated as error (code 2, UNKNOWN)
+    if (status === null || status === undefined) {
+      if (trailerMeta === null && headerStatus === null) {
+        throw new GrpcError(2, 'missing grpc-status', {});
+      }
+    }
+
+    if (dataResult !== null) {
+      return dataResult;
+    }
+
+    throw new GrpcError(2, 'No data frame found in gRPC-Web response', trailerMeta ?? {});
   }
 
   return { unary };

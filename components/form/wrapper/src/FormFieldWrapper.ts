@@ -71,7 +71,7 @@ export function FormFieldWrapper(props: FormFieldWrapperProps) {
     width: typeof s.width === "number" ? `${s.width}px` : (s.width ?? "100%"),
     fontFamily: s.fontFamily ?? "inherit",
     fontSize: s.fontSize ?? "14px",
-    opacity: props.disabled ? "0.6" : "1",
+    cursor: props.disabled ? "not-allowed" : undefined,
     ...(s.custom ?? {}),
   };
 

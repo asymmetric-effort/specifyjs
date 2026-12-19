@@ -109,7 +109,21 @@ describe("FormFieldWrapper", () => {
 
   // Sad paths
   describe("sad paths", () => {
-    it("applies disabled opacity when disabled", () => {
+    it("does not reduce opacity on the container when disabled (#230)", () => {
+      const el = render(
+        createElement(
+          FormFieldWrapper,
+          { disabled: true, label: "Test", helpText: "Help" },
+          createElement("input", null),
+        ),
+      );
+      const wrapper = el.querySelector(".form-field") as HTMLElement;
+      // Container must NOT have reduced opacity — WCAG 1.4.3 requires
+      // label and help text to maintain 4.5:1 contrast even when disabled
+      expect(window.getComputedStyle(wrapper).opacity).not.toBe("0.6");
+    });
+
+    it("sets cursor not-allowed on container when disabled (#230)", () => {
       const el = render(
         createElement(
           FormFieldWrapper,
@@ -118,7 +132,7 @@ describe("FormFieldWrapper", () => {
         ),
       );
       const wrapper = el.querySelector(".form-field") as HTMLElement;
-      expect(window.getComputedStyle(wrapper).opacity).toBe("0.6");
+      expect(window.getComputedStyle(wrapper).cursor).toBe("not-allowed");
     });
 
     it("adds error class when error is present", () => {

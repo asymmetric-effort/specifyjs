@@ -53,6 +53,17 @@ function makeGrpcResponse(msg: Uint8Array, trailerAfter = false): Uint8Array {
   return combined;
 }
 
+/** Build a minimal mock Response with headers for the gRPC-Web client. */
+function mockResponse(body: Uint8Array, grpcStatus: string = '0') {
+  const h = new Headers();
+  h.set('grpc-status', grpcStatus);
+  return {
+    ok: true,
+    headers: h,
+    arrayBuffer: () => Promise.resolve(body.buffer),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // createGrpcWebClient — happy paths
 // ---------------------------------------------------------------------------
@@ -73,10 +84,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 1, message: 'ok' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://api.example.com/' });
     await client.unary('MyService', 'DoPing', PingMsg, PongMsg, { seq: 1 });
@@ -90,10 +98,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 2, message: 'hi' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://api.example.com' });
     await client.unary('Svc', 'Method', PingMsg, PongMsg, { seq: 2 });
@@ -109,10 +114,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 3, message: 'auth' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({
       baseURL: 'https://api.example.com',
@@ -131,10 +133,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 42, message: 'world' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://rpc.example.com' });
     const result = await client.unary('Svc', 'DoIt', PingMsg, PongMsg, { seq: 10 });
@@ -150,10 +149,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 7, message: 'trailer-test' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong), true);
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://rpc.example.com' });
     const result = await client.unary('Svc', 'DoIt', PingMsg, PongMsg, { seq: 7 });
@@ -179,10 +175,7 @@ describe('createGrpcWebClient', () => {
     // Only a trailer frame — no data frame
     const trailerFrame = encodeGrpcWebFrame(new Uint8Array(0), 0x80);
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(trailerFrame.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(trailerFrame));
 
     const client = createGrpcWebClient({ baseURL: 'https://api.example.com' });
     await expect(client.unary('Svc', 'Method', PingMsg, PongMsg, { seq: 1 })).rejects.toThrow(
@@ -194,10 +187,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 1, message: '' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://api.example.com' });
     await client.unary('SvcA', 'MethodB', PingMsg, PongMsg, { seq: 1 });
@@ -210,10 +200,7 @@ describe('createGrpcWebClient', () => {
     const pong: Pong = { ack: 1, message: '' };
     const responseBody = makeGrpcResponse(PongMsg.encode(pong));
 
-    fetchMock.mockResolvedValue({
-      ok: true,
-      arrayBuffer: () => Promise.resolve(responseBody.buffer),
-    });
+    fetchMock.mockResolvedValue(mockResponse(responseBody));
 
     const client = createGrpcWebClient({ baseURL: 'https://api.example.com///' });
     await client.unary('SvcA', 'MethodB', PingMsg, PongMsg, { seq: 1 });

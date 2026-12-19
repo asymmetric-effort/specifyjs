@@ -12,12 +12,38 @@ import { assertSecureUrl } from '../shared/secure-fetch';
 // Types
 // ---------------------------------------------------------------------------
 
-export type FieldType = 'int32' | 'uint32' | 'string' | 'bool' | 'bytes' | 'float64' | 'enum';
+export type FieldType =
+  | 'int32'
+  | 'uint32'
+  | 'sint32'
+  | 'fixed32'
+  | 'sfixed32'
+  | 'int64'
+  | 'uint64'
+  | 'sint64'
+  | 'fixed64'
+  | 'sfixed64'
+  | 'float'
+  | 'float64'
+  | 'string'
+  | 'bool'
+  | 'bytes'
+  | 'enum'
+  | 'message'
+  | 'map';
 
 export interface FieldDescriptor {
   tag: number;
   type: FieldType;
   repeated?: boolean;
+  /** For type: 'message' — the nested MessageType */
+  messageType?: MessageType<any>;
+  /** For type: 'map' — key type (string or integer) */
+  mapKeyType?: FieldType;
+  /** For type: 'map' — value type */
+  mapValueType?: FieldType;
+  /** For type: 'map' with message values */
+  mapValueMessageType?: MessageType<any>;
 }
 
 export type FieldMap = Record<string, FieldDescriptor>;
@@ -89,24 +115,85 @@ export function decodeVarint(bytes: Uint8Array, offset: number): [number, number
 }
 
 // ---------------------------------------------------------------------------
+// 64-bit varint helpers (#233)
+// ---------------------------------------------------------------------------
+
+/** Encode a bigint as a 64-bit varint (up to 10 bytes). */
+export function encodeVarint64(value: bigint): number[] {
+  const bytes: number[] = [];
+  // Convert to unsigned 64-bit representation
+  let v = BigInt.asUintN(64, value);
+  do {
+    let b = Number(v & 0x7fn);
+    v >>= 7n;
+    if (v > 0n) b |= 0x80;
+    bytes.push(b);
+  } while (v > 0n);
+  return bytes;
+}
+
+/** Decode a 64-bit varint from bytes. Returns [bigint, newOffset]. */
+export function decodeVarint64(bytes: Uint8Array, offset: number): [bigint, number] {
+  let result = 0n;
+  let shift = 0n;
+  let pos = offset;
+  while (pos < bytes.length) {
+    const b = bytes[pos]!;
+    result |= BigInt(b & 0x7f) << shift;
+    pos++;
+    if ((b & 0x80) === 0) {
+      return [result, pos];
+    }
+    shift += 7n;
+    if (shift >= 70n) {
+      throw new Error('Varint too long');
+    }
+  }
+  throw new Error('Unexpected end of data while decoding varint64');
+}
+
+/** ZigZag encode a signed 64-bit value. */
+function zigzagEncode64(n: bigint): bigint {
+  return (n << 1n) ^ (n >> 63n);
+}
+
+/** ZigZag decode an unsigned 64-bit varint to signed. */
+function zigzagDecode64(n: bigint): bigint {
+  return (n >> 1n) ^ -(n & 1n);
+}
+
+// ---------------------------------------------------------------------------
 // Wire-type helpers
 // ---------------------------------------------------------------------------
 
 const WIRE_VARINT = 0;
 const WIRE_64BIT = 1;
 const WIRE_LENGTH_DELIMITED = 2;
+const WIRE_32BIT = 5;
 
 function wireTypeFor(type: FieldType): number {
   switch (type) {
     case 'int32':
     case 'uint32':
+    case 'sint32':
+    case 'int64':
+    case 'uint64':
+    case 'sint64':
     case 'bool':
     case 'enum':
       return WIRE_VARINT;
+    case 'fixed32':
+    case 'sfixed32':
+    case 'float':
+      return WIRE_32BIT;
     case 'float64':
+    case 'fixed64':
+    case 'sfixed64':
       return WIRE_64BIT;
     case 'string':
     case 'bytes':
+    case 'message':
+    case 'map':
       return WIRE_LENGTH_DELIMITED;
   }
 }
@@ -119,24 +206,58 @@ function encodeFieldKey(tag: number, wireType: number): number[] {
   return encodeVarint((tag << 3) | wireType);
 }
 
-function encodeFieldValue(type: FieldType, value: unknown): number[] {
+function encodeFieldValue(type: FieldType, value: unknown, descriptor?: FieldDescriptor): number[] {
   switch (type) {
-    case 'int32': {
-      const n = value as number;
-      // Signed int32 — use zig-zag? No, standard protobuf int32 just uses varint.
-      // Negative int32 in proto uses 10-byte two's complement, but for simplicity
-      // we treat as unsigned 32-bit (matching proto3 behavior for small negatives).
-      return encodeVarint(n | 0);
-    }
+    case 'int32':
+      return encodeVarint((value as number) | 0);
     case 'uint32':
-      return encodeVarint((value as number) >>> 0);
-    case 'bool':
-      return encodeVarint(value ? 1 : 0);
     case 'enum':
       return encodeVarint((value as number) >>> 0);
+    case 'sint32': {
+      const n = value as number;
+      return encodeVarint(((n << 1) ^ (n >> 31)) >>> 0);
+    }
+    case 'bool':
+      return encodeVarint(value ? 1 : 0);
+    case 'int64':
+    case 'uint64':
+      return encodeVarint64(value as bigint);
+    case 'sint64':
+      return encodeVarint64(zigzagEncode64(value as bigint));
+    case 'fixed32': {
+      const buf = new ArrayBuffer(4);
+      new DataView(buf).setUint32(0, (value as number) >>> 0, true);
+      return Array.from(new Uint8Array(buf));
+    }
+    case 'sfixed32': {
+      const buf = new ArrayBuffer(4);
+      new DataView(buf).setInt32(0, value as number, true);
+      return Array.from(new Uint8Array(buf));
+    }
+    case 'float': {
+      const buf = new ArrayBuffer(4);
+      new DataView(buf).setFloat32(0, value as number, true);
+      return Array.from(new Uint8Array(buf));
+    }
     case 'float64': {
       const buf = new ArrayBuffer(8);
-      new DataView(buf).setFloat64(0, value as number, true); // little-endian
+      new DataView(buf).setFloat64(0, value as number, true);
+      return Array.from(new Uint8Array(buf));
+    }
+    case 'fixed64': {
+      const buf = new ArrayBuffer(8);
+      const dv = new DataView(buf);
+      const v = BigInt.asUintN(64, value as bigint);
+      dv.setUint32(0, Number(v & 0xffffffffn), true);
+      dv.setUint32(4, Number((v >> 32n) & 0xffffffffn), true);
+      return Array.from(new Uint8Array(buf));
+    }
+    case 'sfixed64': {
+      const buf = new ArrayBuffer(8);
+      const dv = new DataView(buf);
+      const v = BigInt.asUintN(64, value as bigint);
+      dv.setUint32(0, Number(v & 0xffffffffn), true);
+      dv.setUint32(4, Number((v >> 32n) & 0xffffffffn), true);
       return Array.from(new Uint8Array(buf));
     }
     case 'string': {
@@ -147,6 +268,15 @@ function encodeFieldValue(type: FieldType, value: unknown): number[] {
       const data = value as Uint8Array;
       return [...encodeVarint(data.length), ...data];
     }
+    case 'message': {
+      const mt = descriptor?.messageType;
+      if (!mt) throw new Error('message field requires messageType in descriptor');
+      const msgBytes = mt.encode(value);
+      return [...encodeVarint(msgBytes.length), ...msgBytes];
+    }
+    case 'map':
+      // Map encoding handled separately in encode()
+      return [];
   }
 }
 
@@ -159,15 +289,29 @@ function decodeFieldValue(
   wireType: number,
   bytes: Uint8Array,
   offset: number,
+  descriptor?: FieldDescriptor,
 ): [unknown, number] {
   switch (wireType) {
     case WIRE_VARINT: {
+      // 64-bit types use bigint varint decoding
+      if (type === 'int64' || type === 'uint64' || type === 'sint64') {
+        const [val, newOffset] = decodeVarint64(bytes, offset);
+        if (type === 'sint64') return [zigzagDecode64(val), newOffset];
+        if (type === 'int64') {
+          // Convert to signed: if bit 63 set, subtract 2^64
+          const signed = val >= 1n << 63n ? val - (1n << 64n) : val;
+          return [signed, newOffset];
+        }
+        return [val, newOffset]; // uint64
+      }
       const [val, newOffset] = decodeVarint(bytes, offset);
       switch (type) {
         case 'bool':
           return [val !== 0, newOffset];
         case 'int32':
-          return [val | 0, newOffset]; // sign-extend
+          return [val | 0, newOffset];
+        case 'sint32':
+          return [((val >>> 1) ^ -(val & 1)) | 0, newOffset];
         case 'uint32':
         case 'enum':
           return [val >>> 0, newOffset];
@@ -185,7 +329,30 @@ function decodeFieldValue(
         view[i] = bytes[offset + i] ?? 0;
       }
       const dv = new DataView(buf);
+      if (type === 'fixed64' || type === 'sfixed64') {
+        const lo = BigInt(dv.getUint32(0, true));
+        const hi = BigInt(dv.getUint32(4, true));
+        const val = (hi << 32n) | lo;
+        if (type === 'sfixed64') {
+          return [val >= 1n << 63n ? val - (1n << 64n) : val, offset + 8];
+        }
+        return [val, offset + 8];
+      }
       return [dv.getFloat64(0, true), offset + 8];
+    }
+    case WIRE_32BIT: {
+      if (offset + 4 > bytes.length) {
+        throw new Error('Unexpected end of data while decoding 32-bit value');
+      }
+      const buf = new ArrayBuffer(4);
+      const view = new Uint8Array(buf);
+      for (let i = 0; i < 4; i++) {
+        view[i] = bytes[offset + i] ?? 0;
+      }
+      const dv = new DataView(buf);
+      if (type === 'float') return [dv.getFloat32(0, true), offset + 4];
+      if (type === 'sfixed32') return [dv.getInt32(0, true), offset + 4];
+      return [dv.getUint32(0, true), offset + 4]; // fixed32
     }
     case WIRE_LENGTH_DELIMITED: {
       const [len, dataStart] = decodeVarint(bytes, offset);
@@ -195,6 +362,11 @@ function decodeFieldValue(
       const slice = bytes.slice(dataStart, dataStart + len);
       if (type === 'string') {
         return [new TextDecoder().decode(slice), dataStart + len];
+      }
+      if (type === 'message') {
+        const mt = descriptor?.messageType;
+        if (!mt) throw new Error('message field requires messageType');
+        return [mt.decode(slice), dataStart + len];
       }
       // bytes
       return [slice, dataStart + len];
@@ -223,17 +395,38 @@ export function defineMessage<T>(name: string, fields: FieldMap): MessageType<T>
       const value = record[fieldName];
       if (value === undefined || value === null) continue;
 
+      // Map fields: encode as repeated message with key=1, value=2
+      if (descriptor.type === 'map') {
+        const map = value as Record<string, unknown>;
+        for (const [k, v] of Object.entries(map)) {
+          const entryBytes: number[] = [];
+          // Key (tag 1)
+          const kType = descriptor.mapKeyType ?? 'string';
+          entryBytes.push(...encodeFieldKey(1, wireTypeFor(kType)));
+          entryBytes.push(...encodeFieldValue(kType, kType === 'string' ? k : Number(k)));
+          // Value (tag 2)
+          const vType = descriptor.mapValueType ?? 'string';
+          entryBytes.push(...encodeFieldKey(2, wireTypeFor(vType)));
+          entryBytes.push(...encodeFieldValue(vType, v, descriptor));
+          // Wrap as length-delimited
+          out.push(...encodeFieldKey(descriptor.tag, WIRE_LENGTH_DELIMITED));
+          out.push(...encodeVarint(entryBytes.length));
+          out.push(...entryBytes);
+        }
+        continue;
+      }
+
       const wt = wireTypeFor(descriptor.type);
 
       if (descriptor.repeated) {
         const arr = value as unknown[];
         for (const item of arr) {
           out.push(...encodeFieldKey(descriptor.tag, wt));
-          out.push(...encodeFieldValue(descriptor.type, item));
+          out.push(...encodeFieldValue(descriptor.type, item, descriptor));
         }
       } else {
         out.push(...encodeFieldKey(descriptor.tag, wt));
-        out.push(...encodeFieldValue(descriptor.type, value));
+        out.push(...encodeFieldValue(descriptor.type, value, descriptor));
       }
     }
 
@@ -243,10 +436,12 @@ export function defineMessage<T>(name: string, fields: FieldMap): MessageType<T>
   function decode(bytes: Uint8Array): T {
     const result: Record<string, unknown> = {};
 
-    // Initialize repeated fields as empty arrays
+    // Initialize repeated fields as empty arrays and map fields as empty objects
     for (const [fieldName, descriptor] of Object.entries(fields)) {
       if (descriptor.repeated) {
         result[fieldName] = [];
+      } else if (descriptor.type === 'map') {
+        result[fieldName] = {};
       }
     }
 
@@ -264,7 +459,45 @@ export function defineMessage<T>(name: string, fields: FieldMap): MessageType<T>
         continue;
       }
 
-      const [value, nextOffset] = decodeFieldValue(entry.descriptor.type, wireType, bytes, offset);
+      // Map fields: decode the length-delimited entry as key(1)+value(2)
+      if (entry.descriptor.type === 'map') {
+        const [len, dataStart] = decodeVarint(bytes, offset);
+        const entryBytes = bytes.slice(dataStart, dataStart + len);
+        offset = dataStart + len;
+
+        let entryOff = 0;
+        let mapKey: unknown = '';
+        let mapValue: unknown = '';
+        while (entryOff < entryBytes.length) {
+          const [ek, eno] = decodeVarint(entryBytes, entryOff);
+          const eTag = ek >>> 3;
+          const eWire = ek & 0x07;
+          entryOff = eno;
+          if (eTag === 1) {
+            const kType = entry.descriptor.mapKeyType ?? 'string';
+            const [kv, ko] = decodeFieldValue(kType, eWire, entryBytes, entryOff);
+            mapKey = kv;
+            entryOff = ko;
+          } else if (eTag === 2) {
+            const vType = entry.descriptor.mapValueType ?? 'string';
+            const [vv, vo] = decodeFieldValue(vType, eWire, entryBytes, entryOff, entry.descriptor);
+            mapValue = vv;
+            entryOff = vo;
+          } else {
+            entryOff = skipField(eWire, entryBytes, entryOff);
+          }
+        }
+        (result[entry.fieldName] as Record<string, unknown>)[String(mapKey)] = mapValue;
+        continue;
+      }
+
+      const [value, nextOffset] = decodeFieldValue(
+        entry.descriptor.type,
+        wireType,
+        bytes,
+        offset,
+        entry.descriptor,
+      );
       offset = nextOffset;
 
       if (entry.descriptor.repeated) {
@@ -293,6 +526,8 @@ function skipField(wireType: number, bytes: Uint8Array, offset: number): number 
       const [len, dataStart] = decodeVarint(bytes, offset);
       return dataStart + len;
     }
+    case WIRE_32BIT:
+      return offset + 4;
     default:
       throw new Error(`Cannot skip unknown wire type: ${wireType}`);
   }

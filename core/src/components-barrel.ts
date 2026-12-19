@@ -113,3 +113,4 @@ export * from '../../components/viz/word-cloud/src/index';
 export * from '../../components/viz/2D-discrete-cartesian/src/index';
 
 export * from '../../components/viz/theme/src/index';
+export * from '../../components/theme/src/index';

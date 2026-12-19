@@ -66,6 +66,13 @@ const DAY_NAMES = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 function toDate(v: Date | string | null | undefined): Date | null {
   if (!v) return null;
   if (v instanceof Date) return v;
+  // Parse YYYY-MM-DD as local date, not UTC (#235).
+  // new Date("2026-12-21") parses as UTC midnight, which in time zones
+  // west of UTC becomes the previous local day.
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (parts) {
+    return new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
+  }
   const d = new Date(v);
   return isNaN(d.getTime()) ? null : d;
 }

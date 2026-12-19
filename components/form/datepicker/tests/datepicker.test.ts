@@ -151,5 +151,17 @@ describe("DatePicker", () => {
       );
       expect(el.textContent).toContain("15/06/2024");
     });
+
+    it("YYYY-MM-DD string is parsed as local date, not UTC (#235)", () => {
+      // "2026-12-21" must display as Dec 21, never Dec 20 (UTC offset issue)
+      const el = render(
+        createElement(DatePicker, {
+          value: "2026-12-21",
+          onChange: vi.fn(),
+        }),
+      );
+      expect(el.textContent).toContain("2026-12-21");
+      expect(el.textContent).not.toContain("2026-12-20");
+    });
   });
 });

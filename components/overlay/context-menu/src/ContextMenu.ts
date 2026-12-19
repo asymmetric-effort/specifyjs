@@ -62,7 +62,7 @@ function MenuList(props: {
       const ke = e as KeyboardEvent;
       const actionableItems = items
         .map((item, i) => ({ item, i }))
-        .filter(({ item }) => !item.divider);
+        .filter(({ item }) => !item.divider && !item.disabled);
 
       if (ke.key === "ArrowDown") {
         ke.preventDefault();

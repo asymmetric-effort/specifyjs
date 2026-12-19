@@ -1,0 +1,12 @@
+name: feedback-banner
+description: Interactive Banner component demo
+features:
+  - useState
+  - Banner component
+  - info success warning danger variants
+  - dismissible
+  - title and message
+  - aria region and status
+containers: 1
+ports:
+  - "3000:80"

@@ -164,6 +164,17 @@ describe('defineMessage — map fields (#233)', () => {
     expect(decoded.counts.b).toBe(20);
   });
 
+  it('map<uint32, string> round-trips with integer keys', () => {
+    const fields: FieldMap = {
+      lookup: { tag: 1, type: 'map', mapKeyType: 'uint32', mapValueType: 'string' },
+    };
+    const msg = defineMessage<{ lookup: Record<string, string> }>('Lookup', fields);
+    const encoded = msg.encode({ lookup: { '1': 'one', '42': 'forty-two' } });
+    const decoded = msg.decode(encoded);
+    expect(decoded.lookup['1']).toBe('one');
+    expect(decoded.lookup['42']).toBe('forty-two');
+  });
+
   it('empty map round-trips as empty object', () => {
     const fields: FieldMap = {
       m: { tag: 1, type: 'map', mapKeyType: 'string', mapValueType: 'string' },

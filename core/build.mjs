@@ -28,7 +28,7 @@ const buildEntry = { input: 'src/build/index.ts', name: 'specifyjs-build' };
 // Components use `from 'specifyjs'` / `from 'specifyjs/hooks'` etc.,
 // which steamroller resolves via these aliases so the singleton is shared.
 const specifyAlias = {
-  'specifyjs': './src/index.ts',
+  specifyjs: './src/index.ts',
   'specifyjs/hooks': './src/hooks/index.ts',
   'specifyjs/dom': './src/dom/index.ts',
   'specifyjs/server': './src/server/index.ts',
@@ -76,16 +76,23 @@ function fixDtsExtensions(dir) {
 }
 
 async function buildAll() {
-  // ── ESM: code-splitting enabled ──────────────────────────────────────
-  // Build all standard ESM entries together with splitting: true.
-  // This extracts shared internal modules (hook dispatcher, scheduler,
-  // reconciler) into common chunks, guaranteeing a single singleton
-  // instance when a consumer imports from multiple subpaths.
-  // See: https://github.com/asymmetric-effort/specifyjs/issues/58
-  // Include the components barrel in the splitting build so shared code
-  // (Router, Link, etc.) still gets extracted into chunks for other entries.
-  // The barrel output itself will have stripped exports (steamroller bug),
-  // but we replace it with a separately-built version below.
+  // ── Parse component sources from barrel ────────────────────────────
+  const barrelSrc = readFileSync(componentsEntry.input, 'utf-8');
+  const reExportPaths = [...barrelSrc.matchAll(/export \* from ['"]([^'"]+)['"]/g)].map(
+    (m) => m[1],
+  );
+  const componentSources = [];
+  for (const p of reExportPaths) {
+    const resolved = p.startsWith('../../') ? join('..', p.slice(6)) : join('src', p);
+    const tsPath = resolved + '.ts';
+    const indexPath = join(resolved, 'index.ts');
+    const srcFile = existsSync(tsPath) ? tsPath : existsSync(indexPath) ? indexPath : null;
+    if (srcFile) componentSources.push(srcFile);
+  }
+
+  // ── ESM: core splitting build ────────────────────────────────────────
+  // The components barrel is included for chunk extraction but its exports
+  // will be stripped by steamroller. Components are built separately below.
   const esmEntryPoints = [...entries.map((e) => e.input), componentsEntry.input];
   await build({
     ...sharedOptions,
@@ -130,8 +137,14 @@ async function buildAll() {
     if (existsSync(from)) {
       let content = readFileSync(from, 'utf-8');
       // Fix chunk import paths to be relative to dist/ instead of dist/esm/
-      content = content.replace(/((?:from|import)\s*)"\.\.?\/(?:\.\.\/)*chunks\//g, '$1"./esm/chunks/');
-      content = content.replace(/((?:from|import)\s*)'\.\.?\/(?:\.\.\/)*chunks\//g, "$1'./esm/chunks/");
+      content = content.replace(
+        /((?:from|import)\s*)"\.\.?\/(?:\.\.\/)*chunks\//g,
+        '$1"./esm/chunks/',
+      );
+      content = content.replace(
+        /((?:from|import)\s*)'\.\.?\/(?:\.\.\/)*chunks\//g,
+        "$1'./esm/chunks/",
+      );
       // Fix inter-entry import paths to point to renamed files
       for (const [srcPath, destPath] of Object.entries(entryPathMap)) {
         const escaped = srcPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -151,23 +164,10 @@ async function buildAll() {
     }
   }
 
-  // ── Components barrel (#225) ──────────────────────────────────────────
-  // Steamroller strips exports from barrel files with `export *`. Fix:
-  // build each component source individually (preserving export names),
-  // then generate a thin barrel that re-exports from each output file.
-  const barrelSrc = readFileSync(componentsEntry.input, 'utf-8');
-  const reExportPaths = [...barrelSrc.matchAll(/export \* from ['"]([^'"]+)['"]/g)]
-    .map(m => m[1]);
-  const componentSources = [];
-  for (const p of reExportPaths) {
-    const resolved = p.startsWith('../../') ? join('..', p.slice(6)) : join('src', p);
-    const tsPath = resolved + '.ts';
-    const indexPath = join(resolved, 'index.ts');
-    const srcFile = existsSync(tsPath) ? tsPath : existsSync(indexPath) ? indexPath : null;
-    if (srcFile) componentSources.push(srcFile);
-  }
-
-  // ESM: build all component sources with splitting (separate from main chunks)
+  // ── Components ESM: per-component build (#225, #240) ─────────────────
+  // Build each component individually. Mark specifyjs and specifyjs/hooks
+  // as external so they resolve to the core's pre-built entries at runtime,
+  // ensuring a single hooks/scheduler singleton.
   console.log(`  Components: building ${componentSources.length} entries...`);
   await build({
     ...sharedOptions,
@@ -176,49 +176,109 @@ async function buildAll() {
     format: 'esm',
     splitting: true,
     chunkNames: 'shared/[name]-[hash]',
-    external: [],
+    external: ['specifyjs', 'specifyjs/hooks', 'specifyjs/dom', 'specifyjs/server'],
     minify: false,
   });
 
-  // Scan outputs for exports and generate the ESM barrel
+  // Rewrite component chunk imports to use core's esm/chunks/ (#240).
+  // Map each comp-esm/shared/ chunk to its core equivalent by filename hash.
   {
     const barrelLines = [banner];
     const seen = new Set();
-    const outFiles = [];
-    function collectJs(dir) {
+
+    // Build core chunk lookup by basename
+    const coreChunkMap = new Map();
+    function indexCoreChunks(dir, prefix) {
+      if (!existsSync(dir)) return;
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const full = join(dir, e.name);
-        if (e.isDirectory() && e.name !== 'shared') collectJs(full);
-        else if (e.name.endsWith('.js')) outFiles.push(full);
+        if (e.isDirectory()) indexCoreChunks(full, prefix + e.name + '/');
+        else if (e.name.endsWith('.js')) coreChunkMap.set(e.name, prefix + e.name);
       }
     }
-    collectJs('dist/comp-esm');
-    for (const outFile of outFiles) {
-      const content = readFileSync(outFile, 'utf-8');
+    indexCoreChunks('dist/esm/chunks', '');
+
+    // With externals, component files import from 'specifyjs' and 'specifyjs/hooks'
+    // which resolve to the core's pre-built entries. Rewrite these bare specifiers
+    // to relative paths that point to the core's dist/ files.
+    const compDir = 'dist/comp-esm/src';
+    const compFiles = existsSync(compDir)
+      ? readdirSync(compDir)
+          .filter((f) => f.endsWith('.js'))
+          .map((f) => join(compDir, f))
+      : [];
+
+    for (const outFile of compFiles) {
+      let content = readFileSync(outFile, 'utf-8');
+
+      // Rewrite bare specifiers to relative paths (#240)
+      content = content.replaceAll('"specifyjs/hooks"', '"../../specifyjs.esm.js"');
+      content = content.replaceAll("'specifyjs/hooks'", "'../../specifyjs.esm.js'");
+      content = content.replaceAll('"specifyjs/dom"', '"../../specifyjs-dom.esm.js"');
+      content = content.replaceAll("'specifyjs/dom'", "'../../specifyjs-dom.esm.js'");
+      content = content.replaceAll('"specifyjs/server"', '"../../specifyjs-server.esm.js"');
+      content = content.replaceAll("'specifyjs/server'", "'../../specifyjs-server.esm.js'");
+      // specifyjs (must be after specifyjs/hooks to avoid partial match)
+      content = content.replace(/(from\s*["'])specifyjs(["'])/g, '$1../../specifyjs.esm.js$2');
+
+      writeFileSync(outFile, content);
+
       const exportNames = [];
       for (const m of content.matchAll(/export\s*\{\s*([^}]+)\s*\}/g)) {
         for (const n of m[1].split(',')) {
-          const name = n.trim().split(/\s+as\s+/).pop().trim();
-          if (name && !seen.has(name)) { seen.add(name); exportNames.push(name); }
+          const name = n
+            .trim()
+            .split(/\s+as\s+/)
+            .pop()
+            .trim();
+          if (name && !seen.has(name)) {
+            seen.add(name);
+            exportNames.push(name);
+          }
         }
       }
       if (exportNames.length > 0) {
-        barrelLines.push(`export { ${exportNames.join(', ')} } from './${outFile.replace('dist/', '')}';`);
+        barrelLines.push(
+          `export { ${exportNames.join(', ')} } from './${outFile.replace('dist/', '')}';`,
+        );
       }
     }
+
+    // Also rewrite bare specifiers in shared chunks
+    if (existsSync('dist/comp-esm/shared')) {
+      function rewriteChunks(dir) {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const full = join(dir, e.name);
+          if (e.isDirectory()) {
+            rewriteChunks(full);
+            continue;
+          }
+          if (!e.name.endsWith('.js')) continue;
+          let c = readFileSync(full, 'utf-8');
+          const orig = c;
+          c = c.replaceAll('"specifyjs/hooks"', '"../../specifyjs.esm.js"');
+          c = c.replaceAll("'specifyjs/hooks'", "'../../specifyjs.esm.js'");
+          c = c.replaceAll('"specifyjs/dom"', '"../../specifyjs-dom.esm.js"');
+          c = c.replaceAll("'specifyjs/dom'", "'../../specifyjs-dom.esm.js'");
+          c = c.replace(/(from\s*["'])specifyjs(["'])/g, '$1../../specifyjs.esm.js$2');
+          if (c !== orig) writeFileSync(full, c);
+        }
+      }
+      rewriteChunks('dist/comp-esm/shared');
+    }
     writeFileSync(`dist/${componentsEntry.name}.esm.js`, barrelLines.join('\n') + '\n');
-    console.log(`  Components ESM: ${seen.size} exports`);
+    console.log(`  Components ESM: ${seen.size} exports (chunks unified with core)`);
   }
 
   // CJS: build each component individually and generate barrel
   {
     console.log('  Components CJS: building...');
-    mkdirSync('dist/comp-esm-cjs', { recursive: true });
+    mkdirSync('dist/comp-cjs', { recursive: true });
     for (let i = 0; i < componentSources.length; i++) {
       await build({
         ...sharedOptions,
         entryPoints: [componentSources[i]],
-        outfile: `dist/comp-esm-cjs/comp-${i}.js`,
+        outfile: `dist/comp-cjs/comp-${i}.js`,
         format: 'cjs',
         external: [],
       });
@@ -226,15 +286,16 @@ async function buildAll() {
     const cjsBarrelLines = [banner];
     const seenCjs = new Set();
     for (let i = 0; i < componentSources.length; i++) {
-      const cjsFile = `dist/comp-esm-cjs/comp-${i}.js`;
+      const cjsFile = `dist/comp-cjs/comp-${i}.js`;
       if (!existsSync(cjsFile)) continue;
       const content = readFileSync(cjsFile, 'utf-8');
       const names = [...content.matchAll(/exports\.(\w+)\s*=/g)]
-        .map(m => m[1]).filter(n => !seenCjs.has(n));
+        .map((m) => m[1])
+        .filter((n) => !seenCjs.has(n));
       const unique = [...new Set(names)];
       for (const n of unique) seenCjs.add(n);
       if (unique.length > 0) {
-        cjsBarrelLines.push(`const __m${i} = require('./comp-esm-cjs/comp-${i}.js');`);
+        cjsBarrelLines.push(`const __m${i} = require('./comp-cjs/comp-${i}.js');`);
         for (const n of unique) cjsBarrelLines.push(`exports.${n} = __m${i}.${n};`);
       }
     }
@@ -274,10 +335,9 @@ async function buildAll() {
 
   // Generate declaration files using tsc
   console.log('Generating declaration files...');
-  execSync(
-    'npx tsc --emitDeclarationOnly --declaration --outDir dist/types --rootDir src',
-    { stdio: 'inherit' },
-  );
+  execSync('npx tsc --emitDeclarationOnly --declaration --outDir dist/types --rootDir src', {
+    stdio: 'inherit',
+  });
 
   try {
     execSync(
@@ -300,7 +360,10 @@ async function buildAll() {
   writeFileSync('dist/specifyjs-server.d.ts', 'export * from "./types/server/index.js";\n');
   writeFileSync('dist/specifyjs-client.d.ts', 'export * from "./types/client/index.js";\n');
   writeFileSync('dist/specifyjs-telemetry.d.ts', 'export * from "./types/telemetry/index.js";\n');
-  writeFileSync('dist/specifyjs-components.d.ts', 'export * from "./types/core/src/components-barrel.js";\n');
+  writeFileSync(
+    'dist/specifyjs-components.d.ts',
+    'export * from "./types/core/src/components-barrel.js";\n',
+  );
   writeFileSync('dist/specifyjs-build.d.ts', 'export * from "./types/build/index.js";\n');
 
   console.log('Done.');

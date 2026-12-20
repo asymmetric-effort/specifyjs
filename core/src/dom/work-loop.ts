@@ -1471,7 +1471,7 @@ export function updateDOMProperties(
           for (const prop in prevStyle as Record<string, string>) {
             if (!(prop in newStyle)) {
               // CSS custom properties (--*) must use removeProperty (#241)
-              if (prop.startsWith('--')) {
+              if (prop.length > 2 && prop.startsWith('--')) {
                 dom.style.removeProperty(prop);
               } else {
                 (dom.style as unknown as Record<string, string>)[prop] = '';
@@ -1482,7 +1482,7 @@ export function updateDOMProperties(
         // Apply new style properties
         for (const prop in newStyle) {
           // CSS custom properties (--*) must use setProperty (#241)
-          if (prop.startsWith('--')) {
+          if (prop.length > 2 && prop.startsWith('--')) {
             dom.style.setProperty(prop, newStyle[prop] ?? '');
           } else {
             (dom.style as unknown as Record<string, string>)[prop] = newStyle[prop] ?? '';

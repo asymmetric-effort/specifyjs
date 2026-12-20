@@ -180,7 +180,6 @@ export interface InputAttributes extends HTMLAttributes {
   required?: boolean;
   name?: string;
   placeholder?: string;
-  autoFocus?: boolean;
   autoComplete?: string;
   min?: string | number;
   max?: string | number;
@@ -210,7 +209,6 @@ export interface TextAreaAttributes extends HTMLAttributes {
   required?: boolean;
   name?: string;
   placeholder?: string;
-  autoFocus?: boolean;
   rows?: number;
   cols?: number;
   maxLength?: number | string;
@@ -228,7 +226,6 @@ export interface SelectAttributes extends HTMLAttributes {
   multiple?: boolean;
   size?: number;
   form?: string;
-  autoFocus?: boolean;
 }
 
 export interface OptionAttributes extends HTMLAttributes {

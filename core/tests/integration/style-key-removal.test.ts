@@ -99,4 +99,45 @@ describe('Style key removal on update (#195)', () => {
 
     teardown();
   });
+
+  it('CSS custom properties set via setProperty (#241)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'cp', style: { '--my-color': '#ff0000' } }));
+    const div = c.querySelector('#cp') as HTMLElement;
+    expect(div.style.getPropertyValue('--my-color')).toBe('#ff0000');
+
+    teardown();
+  });
+
+  it('CSS custom properties cleared via removeProperty (#241)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(
+      createElement('div', { id: 'cp', style: { '--my-color': '#ff0000', color: 'red' } }),
+    );
+    const div = c.querySelector('#cp') as HTMLElement;
+    expect(div.style.getPropertyValue('--my-color')).toBe('#ff0000');
+
+    root.render(createElement('div', { id: 'cp', style: { color: 'blue' } }));
+    expect(div.style.getPropertyValue('--my-color')).toBe('');
+
+    teardown();
+  });
+
+  it('CSS custom properties update value (#241)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'cp', style: { '--theme-bg': '#fff' } }));
+    const div = c.querySelector('#cp') as HTMLElement;
+    expect(div.style.getPropertyValue('--theme-bg')).toBe('#fff');
+
+    root.render(createElement('div', { id: 'cp', style: { '--theme-bg': '#000' } }));
+    expect(div.style.getPropertyValue('--theme-bg')).toBe('#000');
+
+    teardown();
+  });
 });

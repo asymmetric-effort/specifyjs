@@ -51,6 +51,7 @@ export interface HTMLAttributes {
   draggable?: boolean | 'true' | 'false';
   contentEditable?: boolean | 'true' | 'false' | 'inherit';
   spellCheck?: boolean | 'true' | 'false';
+  autoFocus?: boolean;
 
   // Data attributes
   [key: `data-${string}`]: unknown;
@@ -135,7 +136,10 @@ export interface HTMLAttributes {
 
   // SpecifyJS-specific
   key?: Key;
-  ref?: Ref;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Ref<any>
+  // allows element-typed callback refs like (el: HTMLInputElement | null) => ...
+  // without strictFunctionTypes rejecting them (#242).
+  ref?: Ref<any>;
   children?: SpecNode;
   dangerouslySetInnerHTML?: { __html: string };
 }

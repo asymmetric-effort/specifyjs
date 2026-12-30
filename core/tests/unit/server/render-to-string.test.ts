@@ -558,4 +558,40 @@ describe('GHSA-5m8c-jcpx-h89h: style attribute escaping', () => {
       );
     });
   });
+
+  // URI scheme blocking (GHSA-2f4m-gfw7-5r35)
+  describe('dangerous URI blocking', () => {
+    it('blocks javascript: on href', () => {
+      const html = renderToString(createElement('a', { href: 'javascript:alert(1)' }));
+      expect(html).not.toContain('javascript:');
+      expect(html).not.toContain('href=');
+    });
+
+    it('blocks vbscript: on href', () => {
+      const html = renderToString(createElement('a', { href: 'vbscript:MsgBox(1)' }));
+      expect(html).not.toContain('vbscript:');
+    });
+
+    it('blocks data:text/html on src', () => {
+      const html = renderToString(
+        createElement('iframe', { src: 'data:text/html,<script>alert(1)</script>' }),
+      );
+      expect(html).not.toContain('data:text/html');
+    });
+
+    it('allows safe https href', () => {
+      const html = renderToString(createElement('a', { href: 'https://example.com' }));
+      expect(html).toContain('href="https://example.com"');
+    });
+
+    it('allows relative href', () => {
+      const html = renderToString(createElement('a', { href: '/page' }));
+      expect(html).toContain('href="/page"');
+    });
+
+    it('blocks javascript: with whitespace bypass', () => {
+      const html = renderToString(createElement('a', { href: '  javascript:alert(1)' }));
+      expect(html).not.toContain('javascript:');
+    });
+  });
 });

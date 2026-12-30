@@ -140,4 +140,85 @@ describe('Style key removal on update (#195)', () => {
 
     teardown();
   });
+
+  it('blocks expression() in style values (GHSA-q2m3-68v8-9ch4)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'xss', style: { width: 'expression(alert(1))' } }));
+    const div = c.querySelector('#xss') as HTMLElement;
+    expect(div.style.width).toBe('');
+
+    teardown();
+  });
+
+  it('blocks javascript: in style values (GHSA-q2m3-68v8-9ch4)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(
+      createElement('div', { id: 'xss2', style: { background: 'url(javascript:alert(1))' } }),
+    );
+    const div = c.querySelector('#xss2') as HTMLElement;
+    expect(div.style.background).toBe('');
+
+    teardown();
+  });
+
+  it('blocks CSS unicode-escaped expression (GHSA-q2m3-68v8-9ch4)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('div', { id: 'xss3', style: { width: '\\65xpression(alert(1))' } }));
+    const div = c.querySelector('#xss3') as HTMLElement;
+    expect(div.style.width).toBe('');
+
+    teardown();
+  });
+
+  it('blocks javascript: URI on href (GHSA-2f4m-gfw7-5r35)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('a', { id: 'xss-link', href: 'javascript:alert(1)' }));
+    const a = c.querySelector('#xss-link') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBeNull();
+
+    teardown();
+  });
+
+  it('blocks vbscript: URI on href (GHSA-2f4m-gfw7-5r35)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('a', { id: 'xss-vb', href: 'vbscript:MsgBox(1)' }));
+    const a = c.querySelector('#xss-vb') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBeNull();
+
+    teardown();
+  });
+
+  it('blocks data:text/html URI on src (GHSA-2f4m-gfw7-5r35)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(
+      createElement('iframe', { id: 'xss-data', src: 'data:text/html,<script>alert(1)</script>' }),
+    );
+    const iframe = c.querySelector('#xss-data') as HTMLIFrameElement;
+    expect(iframe.getAttribute('src')).toBeNull();
+
+    teardown();
+  });
+
+  it('allows safe https href (GHSA-2f4m-gfw7-5r35)', () => {
+    const c = setup();
+    const root = createRoot(c);
+
+    root.render(createElement('a', { id: 'safe', href: 'https://example.com' }));
+    const a = c.querySelector('#safe') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('https://example.com');
+
+    teardown();
+  });
 });

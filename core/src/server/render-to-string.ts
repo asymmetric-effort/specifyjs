@@ -262,6 +262,15 @@ function renderHostElement(tag: string, props: Props, includeDataAttrs: boolean)
     } else if (value === true) {
       html += ` ${attrName}`;
     } else {
+      // Block dangerous URI schemes on URL-bearing attributes (GHSA-2f4m-gfw7-5r35)
+      const urlAttrs = new Set(['href', 'src', 'action', 'formaction', 'cite', 'poster']);
+      if (urlAttrs.has(attrName)) {
+        const strVal = String(value).trim();
+        const normalized = strVal.replace(/[\t\n\r]+/g, '').toLowerCase();
+        if (/^(javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(normalized)) {
+          continue; // skip dangerous attribute entirely
+        }
+      }
       html += ` ${attrName}="${escapeHtml(String(value))}"`;
     }
   }

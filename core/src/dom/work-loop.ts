@@ -1457,12 +1457,25 @@ export function updateDOMProperties(
         }
       }
     } else if (key === 'style') {
+      // CSS value sanitization — block dangerous patterns (GHSA-q2m3-68v8-9ch4).
+      // Matches the SSR sanitization in render-to-string.ts.
+      const DANGEROUS_CSS = /expression\s*\(|javascript\s*:|behavior\s*:|moz-binding|-o-link/i;
+      const sanitizeCssValue = (v: string): string => {
+        const normalized = v
+          .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_m: string, hex: string) =>
+            String.fromCodePoint(parseInt(hex, 16)),
+          )
+          .replace(/\\/g, '')
+          .replace(/\/\*[\s\S]*?\*\//g, '');
+        return DANGEROUS_CSS.test(normalized) ? '' : v;
+      };
+
       if (typeof value === 'string') {
         warn(
           'The `style` prop expects an object, but a string was given. ' +
             'SpecifyJS will apply it via cssText, but object styles are preferred for type safety.',
         );
-        dom.style.cssText = value;
+        dom.style.cssText = sanitizeCssValue(value);
       } else if (typeof value === 'object' && value !== null) {
         const newStyle = value as Record<string, string>;
         // Clear stale style properties from previous render (#195)
@@ -1481,11 +1494,12 @@ export function updateDOMProperties(
         }
         // Apply new style properties
         for (const prop in newStyle) {
+          const safeValue = sanitizeCssValue(newStyle[prop] ?? '');
           // CSS custom properties (--*) must use setProperty (#241)
           if (prop.length > 2 && prop.startsWith('--')) {
-            dom.style.setProperty(prop, newStyle[prop] ?? '');
+            dom.style.setProperty(prop, safeValue);
           } else {
-            (dom.style as unknown as Record<string, string>)[prop] = newStyle[prop] ?? '';
+            (dom.style as unknown as Record<string, string>)[prop] = safeValue;
           }
         }
       } else {
@@ -1513,9 +1527,35 @@ export function updateDOMProperties(
         dom.removeAttribute(key);
       }
     } else if (value != null) {
-      // For custom elements (Web Components), set complex values as properties
-      // rather than attributes to support object/array/function props
-      if (isCustomElement(dom) && typeof value !== 'string' && key in dom) {
+      // Block dangerous URI schemes on URL-bearing attributes (GHSA-2f4m-gfw7-5r35)
+      const URL_ATTRS = new Set([
+        'href',
+        'src',
+        'action',
+        'formaction',
+        'formAction',
+        'cite',
+        'poster',
+      ]);
+      if (URL_ATTRS.has(key)) {
+        const strVal = String(value).trim();
+        const normalized = strVal.replace(/[\t\n\r]+/g, '').toLowerCase();
+        if (/^(javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(normalized)) {
+          // Strip the dangerous attribute entirely
+          dom.removeAttribute(key);
+          if (typeof process === 'undefined' || process.env?.NODE_ENV !== 'production') {
+            warn(
+              `Blocked dangerous URI scheme on "${key}" attribute. ` +
+                'SpecifyJS does not allow javascript:, vbscript:, or data:text/html URIs.',
+            );
+          }
+          // fall through to next prop
+        } else {
+          dom.setAttribute(key, strVal);
+        }
+      } else if (isCustomElement(dom) && typeof value !== 'string' && key in dom) {
+        // For custom elements (Web Components), set complex values as properties
+        // rather than attributes to support object/array/function props
         /* v8 ignore start -- environment-specific path */
         (dom as unknown as Record<string, unknown>)[key] = value;
         /* v8 ignore stop */

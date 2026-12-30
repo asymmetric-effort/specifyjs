@@ -10,6 +10,7 @@
 
 - 3d-space-demo: https://specifyjs.asymmetric-effort.com/#/docs/guides/3d-space-demo
 - accessibility: https://specifyjs.asymmetric-effort.com/#/docs/guides/accessibility
+- api-clients: https://specifyjs.asymmetric-effort.com/#/docs/guides/api-clients
 - async-computation: https://specifyjs.asymmetric-effort.com/#/docs/guides/async-computation
 - browser-support: https://specifyjs.asymmetric-effort.com/#/docs/guides/browser-support
 - building-spas: https://specifyjs.asymmetric-effort.com/#/docs/guides/building-spas
@@ -31,6 +32,7 @@
 - render-safety: https://specifyjs.asymmetric-effort.com/#/docs/guides/render-safety
 - responsive-design: https://specifyjs.asymmetric-effort.com/#/docs/guides/responsive-design
 - routing: https://specifyjs.asymmetric-effort.com/#/docs/guides/routing
+- security-events: https://specifyjs.asymmetric-effort.com/#/docs/guides/security-events
 - seo: https://specifyjs.asymmetric-effort.com/#/docs/guides/seo
 - state-management: https://specifyjs.asymmetric-effort.com/#/docs/guides/state-management
 - styling: https://specifyjs.asymmetric-effort.com/#/docs/guides/styling

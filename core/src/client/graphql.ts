@@ -65,10 +65,10 @@ export function gql(strings: TemplateStringsArray, ...values: unknown[]): string
     result += strings[i];
     if (i < values.length) {
       const val = String(values[i]);
-      // Reject interpolated values with GraphQL metacharacters to prevent injection
-      if (/[{}():]/.test(val)) {
+      // Reject interpolated values containing characters outside the safe whitelist to prevent injection
+      if (/[^a-zA-Z0-9_.\-\s]/.test(val)) {
         throw new Error(
-          `[SpecifyJS] gql: Interpolated value "${val}" contains GraphQL metacharacters ({, }, (, ), :). ` +
+          `[SpecifyJS] gql: Interpolated value "${val}" contains characters outside the allowed set ([a-zA-Z0-9_.-\\s]). ` +
             'Use the variables parameter instead of string interpolation to prevent injection.',
         );
       }

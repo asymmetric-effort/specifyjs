@@ -58,7 +58,12 @@ export interface MessageType<T> {
 export interface GrpcWebClientConfig {
   baseURL: string;
   headers?: Record<string, string>;
+  /** Maximum allowed gRPC message size in bytes. Defaults to 4 MB. */
+  maxMessageSize?: number;
 }
+
+/** Default maximum message size: 4 MB. */
+export const DEFAULT_MAX_MESSAGE_SIZE = 4 * 1024 * 1024;
 
 /** Handlers for a server-streaming gRPC call (#232). */
 export interface StreamHandlers<Res> {
@@ -610,13 +615,21 @@ export function encodeGrpcWebFrame(data: Uint8Array, flags: number = 0): Uint8Ar
 }
 
 /** Decode the first gRPC-Web frame from bytes. Returns [flags, data, bytesConsumed]. */
-export function decodeGrpcWebFrame(bytes: Uint8Array): [number, Uint8Array, number] {
+export function decodeGrpcWebFrame(
+  bytes: Uint8Array,
+  maxMessageSize: number = DEFAULT_MAX_MESSAGE_SIZE,
+): [number, Uint8Array, number] {
   if (bytes.length < 5) {
     throw new Error('gRPC-Web frame too short');
   }
   const flags = bytes[0] ?? 0;
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const length = dv.getUint32(1, false);
+  if (length > maxMessageSize) {
+    throw new Error(
+      `gRPC-Web message size ${length} exceeds maxMessageSize limit of ${maxMessageSize} bytes`,
+    );
+  }
   if (bytes.length < 5 + length) {
     throw new Error('gRPC-Web frame data incomplete');
   }
@@ -671,6 +684,7 @@ export class GrpcError extends Error {
 
 export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient {
   const { baseURL, headers: extraHeaders } = config;
+  const maxMessageSize = config.maxMessageSize ?? DEFAULT_MAX_MESSAGE_SIZE;
 
   async function unary<Req, Res>(
     service: string,
@@ -722,13 +736,22 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
 
     const responseBytes = new Uint8Array(await response.arrayBuffer());
 
+    if (responseBytes.length > maxMessageSize) {
+      throw new Error(
+        `gRPC-Web response size ${responseBytes.length} exceeds maxMessageSize limit of ${maxMessageSize} bytes`,
+      );
+    }
+
     // Parse all gRPC-Web frames: data frames (flags 0) and trailers (flags 0x80)
     let offset = 0;
     let dataResult: Res | null = null;
     let trailerMeta: Record<string, string> | null = null;
 
     while (offset < responseBytes.length) {
-      const [flags, data, consumed] = decodeGrpcWebFrame(responseBytes.subarray(offset));
+      const [flags, data, consumed] = decodeGrpcWebFrame(
+        responseBytes.subarray(offset),
+        maxMessageSize,
+      );
       offset += consumed;
 
       if ((flags & 0x80) !== 0) {
@@ -835,6 +858,7 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
             (v) => {
               ended = v;
             },
+            maxMessageSize,
           );
           return;
         }
@@ -849,13 +873,20 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
           newBuf.set(value, buffer.length);
           buffer = newBuf;
 
+          // Check accumulated buffer size against maxMessageSize
+          if (buffer.length > maxMessageSize) {
+            throw new Error(
+              `gRPC-Web stream buffer size ${buffer.length} exceeds maxMessageSize limit of ${maxMessageSize} bytes`,
+            );
+          }
+
           // Process complete frames from buffer
           while (buffer.length >= 5 && !cancelled && !ended) {
             const dv = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
             const frameLen = dv.getUint32(1, false);
             if (buffer.length < 5 + frameLen) break; // Incomplete frame
 
-            const [flags, data, consumed] = decodeGrpcWebFrame(buffer);
+            const [flags, data, consumed] = decodeGrpcWebFrame(buffer, maxMessageSize);
             buffer = buffer.subarray(consumed);
 
             if ((flags & 0x80) !== 0) {
@@ -910,10 +941,11 @@ function processFrames<Res>(
   handlers: StreamHandlers<Res>,
   isCancelled: () => boolean,
   setEnded: (v: boolean) => void,
+  maxMessageSize: number = DEFAULT_MAX_MESSAGE_SIZE,
 ): void {
   let offset = 0;
   while (offset < bytes.length && !isCancelled()) {
-    const [flags, data, consumed] = decodeGrpcWebFrame(bytes.subarray(offset));
+    const [flags, data, consumed] = decodeGrpcWebFrame(bytes.subarray(offset), maxMessageSize);
     offset += consumed;
 
     if ((flags & 0x80) !== 0) {
@@ -1014,7 +1046,7 @@ export function useProtoStream<Req, Res>(
   reqType: MessageType<Req>,
   resType: MessageType<Res>,
   request: Req,
-  opts?: { enabled?: boolean },
+  opts?: { enabled?: boolean; maxMessages?: number },
 ): UseProtoStreamResult<Res> {
   const [messages, setMessages] = useState<Res[]>([]);
   const [error, setError] = useState<GrpcError | null>(null);
@@ -1024,6 +1056,7 @@ export function useProtoStream<Req, Res>(
   requestRef.current = request;
 
   const enabled = opts?.enabled !== false;
+  const maxMessages = opts?.maxMessages;
 
   const cancel = useCallback(() => {
     handleRef.current?.cancel();
@@ -1037,7 +1070,11 @@ export function useProtoStream<Req, Res>(
     setEnded(false);
 
     handleRef.current = client.serverStream(service, method, reqType, resType, requestRef.current, {
-      onMessage: (msg) => setMessages((prev) => [...prev, msg]),
+      onMessage: (msg) =>
+        setMessages((prev) => {
+          const next = [...prev, msg];
+          return maxMessages && next.length > maxMessages ? next.slice(-maxMessages) : next;
+        }),
       onEnd: () => setEnded(true),
       onError: (err) => {
         setError(err);

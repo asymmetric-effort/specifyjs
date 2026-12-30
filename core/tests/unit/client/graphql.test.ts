@@ -175,31 +175,61 @@ describe('gql template tag', () => {
 
   it('throws on interpolated value containing {', () => {
     const dangerous = '{ injected: true }';
-    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
   });
 
   it('throws on interpolated value containing }', () => {
     const dangerous = 'value}';
-    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
   });
 
   it('throws on interpolated value containing (', () => {
     const dangerous = 'fn(arg';
-    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
   });
 
   it('throws on interpolated value containing )', () => {
     const dangerous = 'arg)';
-    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
   });
 
   it('throws on interpolated value containing :', () => {
     const dangerous = 'key:value';
-    expect(() => gql`query ${dangerous}`).toThrow(/metacharacters/);
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
+  });
+
+  it('throws on interpolated value containing @', () => {
+    const dangerous = '@directive';
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
+  });
+
+  it('throws on interpolated value containing $', () => {
+    const dangerous = '$variable';
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
+  });
+
+  it('throws on interpolated value containing !', () => {
+    const dangerous = 'value!';
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
+  });
+
+  it('throws on interpolated value containing "', () => {
+    const dangerous = '"quoted"';
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
+  });
+
+  it('throws on interpolated value containing #', () => {
+    const dangerous = '#comment';
+    expect(() => gql`query ${dangerous}`).toThrow(/allowed set/);
   });
 
   it('allows safe alphanumeric interpolations', () => {
     const safeFragment = 'id name email';
+    expect(() => gql`query { user { ${safeFragment} } }`).not.toThrow();
+  });
+
+  it('allows interpolations with underscores, dots, and hyphens', () => {
+    const safeFragment = 'field_name some.path kebab-case';
     expect(() => gql`query { user { ${safeFragment} } }`).not.toThrow();
   });
 });

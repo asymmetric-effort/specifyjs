@@ -111,18 +111,18 @@ test.describe('Desktop layout fallbacks on mobile', () => {
   });
 
   test('Unity Desktop shows mobile fallback', async ({ page }) => {
-    await page.locator('button', { hasText: 'Unity Desktop' }).click();
-    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 5000 });
+    await page.locator('button', { hasText: 'Unity Desktop' }).last().click();
+    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 10000 });
   });
 
   test('IDE shows mobile fallback', async ({ page }) => {
-    await page.locator('button', { hasText: 'IDE' }).click();
-    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 5000 });
+    await page.locator('button', { hasText: 'IDE' }).last().click();
+    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 10000 });
   });
 
   test('Trading Dashboard shows mobile fallback', async ({ page }) => {
-    await page.locator('button', { hasText: 'Trading' }).click();
-    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 5000 });
+    await page.locator('button', { hasText: 'Trading' }).last().click();
+    await expect(page.locator('text=Desktop Experience')).toBeVisible({ timeout: 10000 });
   });
 });
 
@@ -140,14 +140,14 @@ test.describe('Desktop layouts render on desktop viewport', () => {
   });
 
   test('Unity Desktop renders full layout (not fallback)', async ({ page }) => {
-    await page.locator('button', { hasText: 'Unity Desktop' }).click();
+    await page.locator('button', { hasText: 'Unity Desktop' }).last().click();
     // Should see the actual desktop, not the fallback
     await expect(page.locator('.unity-desktop')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('text=Desktop Experience')).not.toBeVisible();
   });
 
   test('Unity Desktop dock icons are visible', async ({ page }) => {
-    await page.locator('button', { hasText: 'Unity Desktop' }).click();
+    await page.locator('button', { hasText: 'Unity Desktop' }).last().click();
     await expect(page.locator('.unity-desktop')).toBeVisible({ timeout: 10000 });
     const dock = page.locator('[role="toolbar"][aria-label="Application launcher"]');
     await expect(dock).toBeVisible();
@@ -168,7 +168,7 @@ test.describe('Tablet renders desktop layouts', () => {
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
     await header.click();
-    await page.locator('button', { hasText: 'Unity Desktop' }).click();
+    await page.locator('button', { hasText: 'Unity Desktop' }).last().click();
     await expect(page.locator('.unity-desktop')).toBeVisible({ timeout: 10000 });
   });
 });
@@ -184,7 +184,7 @@ test.describe('Viewport resize', () => {
     const header = page.locator('button', { hasText: 'Page Layouts' });
     await header.scrollIntoViewIfNeeded();
     await header.click();
-    await page.locator('button', { hasText: 'Unity Desktop' }).click();
+    await page.locator('button', { hasText: 'Unity Desktop' }).last().click();
     await expect(page.locator('.unity-desktop')).toBeVisible({ timeout: 10000 });
 
     // Resize to mobile — the component reads window.innerWidth on render

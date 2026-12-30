@@ -599,7 +599,7 @@ export function ComponentsGallery() {
       FeatureGate,
       { flag: "page-layouts", fallback: null },
       accordionSection("Page Layouts", "4 layouts", openSection, toggle, [
-        createElement(PageLayoutSelector, null),
+        createElement(PageLayoutSelector, { vizTheme }),
       ]),
     ),
     ), // end accordion div
@@ -3415,7 +3415,8 @@ const PAGE_LAYOUTS = [
   },
 ];
 
-function PageLayoutSelector() {
+function PageLayoutSelector(props: { vizTheme?: string }) {
+  const vizTheme = props.vizTheme ?? "casual";
   const [activeLayout, setActiveLayout] = useState<string | null>(null);
   const active = PAGE_LAYOUTS.find((l) => l.id === activeLayout);
 

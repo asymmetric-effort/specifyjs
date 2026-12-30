@@ -1512,6 +1512,15 @@ export function updateDOMProperties(
       dom.setAttribute('for', String(value));
     } else if (key === 'dangerouslySetInnerHTML') {
       const html = (value as { __html: string }).__html;
+      // Warn on dangerous usage with script/style elements (GHSA-8jj6-948j-8xjg)
+      const tag = dom.tagName.toLowerCase();
+      if (tag === 'script' || tag === 'style') {
+        warn(
+          `Using dangerouslySetInnerHTML on a <${tag}> element is a security risk. ` +
+            `An attacker can break out of the ${tag} tag with </${tag}> sequences. ` +
+            'Ensure the content is fully trusted and never includes user input.',
+        );
+      }
       dom.innerHTML = html;
     } else if (
       key === 'value' &&

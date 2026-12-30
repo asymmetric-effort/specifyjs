@@ -15,6 +15,7 @@ import {
   SPEC_PROVIDER_TYPE,
 } from '../shared/types';
 import { isValidElement } from '../core/is-valid-element';
+import { warn } from '../shared/warnings';
 
 // Self-closing HTML tags
 const VOID_ELEMENTS = new Set([
@@ -289,6 +290,14 @@ function renderHostElement(tag: string, props: Props, includeDataAttrs: boolean)
 
   // dangerouslySetInnerHTML
   if (props.dangerouslySetInnerHTML) {
+    // Warn on dangerous usage with script/style elements (GHSA-8jj6-948j-8xjg)
+    if (tag === 'script' || tag === 'style') {
+      warn(
+        `Using dangerouslySetInnerHTML on a <${tag}> element is a security risk. ` +
+          `An attacker can break out of the ${tag} tag with </${tag}> sequences. ` +
+          'Ensure the content is fully trusted and never includes user input.',
+      );
+    }
     const innerHtml = (props.dangerouslySetInnerHTML as { __html: string }).__html;
     html += innerHtml;
   } else {

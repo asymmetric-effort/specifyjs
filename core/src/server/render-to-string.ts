@@ -17,6 +17,11 @@ import {
 import { isValidElement } from '../core/is-valid-element';
 import { warn } from '../shared/warnings';
 import { reportSecurityEvent } from '../shared/security-events';
+import { getTagName } from '../shared/element-registry';
+import { resolveInstanceId } from '../shared/component-registry';
+
+// Event handler props pattern — matches onClick, onChange, etc.
+const COMPLEX_PROP_RE = /^on[A-Z]/;
 
 // Self-closing HTML tags
 const VOID_ELEMENTS = new Set([
@@ -202,32 +207,43 @@ function renderElement(element: SpecElement, includeDataAttrs: boolean): string 
 
     if ($$typeof === SPEC_FORWARD_REF_TYPE) {
       const render = (type as { render: (props: Props, ref: unknown) => SpecNode }).render;
+      const componentName = (render as { name?: string }).name || 'Anonymous';
       const children = render(props, element.ref);
-      return renderNode(children, includeDataAttrs);
+      const innerHtml = renderNode(children, includeDataAttrs);
+      return wrapComponentHtml(componentName, props, innerHtml);
     }
 
     if ($$typeof === SPEC_MEMO_TYPE) {
       const innerType = (type as { type: FunctionComponent }).type;
       if (typeof innerType === 'function') {
+        const componentName = (innerType as { name?: string }).name || 'Anonymous';
         const children = innerType(props);
-        return renderNode(children, includeDataAttrs);
+        const innerHtml = renderNode(children, includeDataAttrs);
+        return wrapComponentHtml(componentName, props, innerHtml);
       }
     }
   }
 
   // Function component
   if (typeof type === 'function') {
+    let componentName: string;
+    let innerHtml: string;
+
     if ((type.prototype as Record<string, unknown>)?.isSpecComponent) {
       // Class component
       const Constructor = type as new (props: Props) => ClassComponentInstance;
+      componentName = Constructor.name || 'Anonymous';
       const instance = new Constructor(props);
       const children = instance.render();
-      return renderNode(children, includeDataAttrs);
+      innerHtml = renderNode(children, includeDataAttrs);
+    } else {
+      // Functional component
+      componentName = (type as { name?: string }).name || 'Anonymous';
+      const children = (type as FunctionComponent)(props);
+      innerHtml = renderNode(children, includeDataAttrs);
     }
 
-    // Functional component
-    const children = (type as FunctionComponent)(props);
-    return renderNode(children, includeDataAttrs);
+    return wrapComponentHtml(componentName, props, innerHtml);
   }
 
   // Host element (string tag)
@@ -313,6 +329,39 @@ function renderHostElement(tag: string, props: Props, includeDataAttrs: boolean)
   }
 
   html += `</${tag}>`;
+  return html;
+}
+
+/**
+ * Wrap component output HTML in a custom element tag with id and primitive props.
+ * Complex props (objects, arrays, functions) are omitted from attributes.
+ * Custom elements are always emitted as paired tags (never self-closing).
+ */
+function wrapComponentHtml(componentName: string, props: Props, innerHtml: string): string {
+  const tagName = getTagName(componentName);
+  const userProvidedId = props?.id as string | undefined;
+  const instanceId = resolveInstanceId(userProvidedId);
+
+  let html = `<${tagName} id="${escapeHtml(instanceId)}"`;
+
+  // Emit primitive props as attributes on the wrapper
+  for (const key in props) {
+    if (key === 'id' || key === 'children' || key === 'key' || key === 'ref') continue;
+    if (COMPLEX_PROP_RE.test(key)) continue; // skip event handlers
+
+    const value = props[key];
+    if (value == null || value === false) continue;
+    if (typeof value === 'function' || typeof value === 'object') continue; // skip complex
+
+    if (value === true) {
+      html += ` ${key.toLowerCase()}`;
+    } else {
+      const attrName = PROP_TO_ATTR[key] || key.toLowerCase();
+      html += ` ${attrName}="${escapeHtml(String(value))}"`;
+    }
+  }
+
+  html += `>${innerHtml}</${tagName}>`;
   return html;
 }
 

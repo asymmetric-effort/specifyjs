@@ -8,10 +8,12 @@ import {
   resetSecurityEventReporter,
   type SecurityEvent,
 } from '../../../src/shared/security-events';
+import { resetInstanceCounter } from '../../../src/shared/component-registry';
 
 describe('renderToString', () => {
   beforeEach(() => {
     resetSecurityEventReporter();
+    resetInstanceCounter();
   });
 
   describe('basic elements', () => {
@@ -184,7 +186,9 @@ describe('renderToString', () => {
         return createElement('h1', null, `Hello, ${props.name}!`);
       }
 
-      expect(renderToString(createElement(Greeting, { name: 'SSR' }))).toBe('<h1>Hello, SSR!</h1>');
+      expect(renderToString(createElement(Greeting, { name: 'SSR' }))).toBe(
+        '<sjs-greeting id="id0" name="SSR"><h1>Hello, SSR!</h1></sjs-greeting>',
+      );
     });
 
     it('renders nested function components', () => {
@@ -195,14 +199,17 @@ describe('renderToString', () => {
         return createElement('div', null, createElement(Inner, null));
       }
 
-      expect(renderToString(createElement(Outer, null))).toBe('<div><em>deep</em></div>');
+      // Inner renders first (depth-first), gets id0; Outer wraps it, gets id1
+      expect(renderToString(createElement(Outer, null))).toBe(
+        '<sjs-outer id="id1"><div><sjs-inner id="id0"><em>deep</em></sjs-inner></div></sjs-outer>',
+      );
     });
 
     it('handles component returning null', () => {
       function Empty() {
         return null;
       }
-      expect(renderToString(createElement(Empty, null))).toBe('');
+      expect(renderToString(createElement(Empty, null))).toBe('<sjs-empty id="id0"></sjs-empty>');
     });
   });
 
@@ -214,7 +221,9 @@ describe('renderToString', () => {
         }
       }
 
-      expect(renderToString(createElement(Hello, { name: 'Class' }))).toBe('<span>Hi Class</span>');
+      expect(renderToString(createElement(Hello, { name: 'Class' }))).toBe(
+        '<sjs-hello id="id0" name="Class"><span>Hi Class</span></sjs-hello>',
+      );
     });
   });
 
@@ -223,9 +232,10 @@ describe('renderToString', () => {
       const Inner = (props: { x: number }) => createElement('span', null, String(props.x));
       const Memoized = memo(Inner);
 
-      expect(renderToString(createElement(Memoized as unknown as () => null, { x: 42 }))).toBe(
-        '<span>42</span>',
-      );
+      const result = renderToString(createElement(Memoized as unknown as () => null, { x: 42 }));
+      expect(result).toContain('<span>42</span>');
+      expect(result).toContain('sjs-');
+      expect(result).toContain('id="id0"');
     });
   });
 
@@ -235,9 +245,10 @@ describe('renderToString', () => {
         return createElement('input', { type: 'text', className: 'fancy' });
       });
 
-      expect(renderToString(createElement(FancyInput as unknown as () => null, null))).toBe(
-        '<input type="text" class="fancy"/>',
-      );
+      const result = renderToString(createElement(FancyInput as unknown as () => null, null));
+      expect(result).toContain('<input type="text" class="fancy"/>');
+      expect(result).toContain('sjs-');
+      expect(result).toContain('id="id0"');
     });
   });
 
@@ -257,7 +268,9 @@ describe('renderToString', () => {
           createElement(Reader, null),
         ),
       );
-      expect(html).toBe('<span>server-val</span>');
+      expect(html).toContain('<sjs-reader');
+      expect(html).toContain('<span>server-val</span>');
+      expect(html).toContain('</sjs-reader>');
     });
 
     it('restores context value after render', () => {
@@ -373,7 +386,8 @@ describe('renderNode edge cases — nested arrays and invalid elements', () => {
     const html = renderToString(
       createElement(Memoized as unknown as () => null, { val: 'memo-val' }),
     );
-    expect(html).toBe('<em>memo-val</em>');
+    expect(html).toContain('<em>memo-val</em>');
+    expect(html).toContain('sjs-');
   });
 
   it('returns empty string for unknown element type', () => {

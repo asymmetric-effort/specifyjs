@@ -37,6 +37,7 @@ triggers an immediate re-render).
 includes the component name and the number of renders.
 
 **Error message:**
+
 ```
 [SpecifyJS] Maximum update depth exceeded. Component "MyComponent"
 re-rendered 51 times in a single cycle. This usually means a useEffect
@@ -47,16 +48,18 @@ dependencies are stable (use useMemo/useCallback for objects/arrays).
 ### Common Causes
 
 **Setting state unconditionally during render:**
+
 ```typescript
 // BUG: Causes infinite render loop
 function Counter() {
   const [count, setCount] = useState(0);
   setCount(count + 1); // setState during render body
-  return createElement('div', null, count);
+  return createElement("div", null, count);
 }
 ```
 
 **Fix:** Move state updates into event handlers or effects:
+
 ```typescript
 function Counter() {
   const [count, setCount] = useState(0);
@@ -64,11 +67,12 @@ function Counter() {
     // Only runs once after mount
     setCount(1);
   }, []);
-  return createElement('div', null, count);
+  return createElement("div", null, count);
 }
 ```
 
 **useEffect with unstable deps that trigger setState:**
+
 ```typescript
 // BUG: Creates a render loop
 function List() {
@@ -79,11 +83,12 @@ function List() {
     setItems(fetchItems(config));
   }, [config]); // config is a new reference every render
 
-  return createElement('ul', null, ...items);
+  return createElement("ul", null, ...items);
 }
 ```
 
 **Fix:** Stabilize dependencies with `useMemo`:
+
 ```typescript
 function List() {
   const [items, setItems] = useState([]);
@@ -93,7 +98,7 @@ function List() {
     setItems(fetchItems(config));
   }, [config]);
 
-  return createElement('ul', null, ...items);
+  return createElement("ul", null, ...items);
 }
 ```
 
@@ -117,6 +122,7 @@ within a single commit cycle.
 **Behavior:** Emits a console warning (does not throw).
 
 **Warning message:**
+
 ```
 Effect cycle detected in "MyComponent". Effects fired 26 times in a
 single commit. This may indicate an effect that triggers a state update
@@ -135,18 +141,19 @@ function Broken() {
   useEffect(() => {
     setValue(value + 1); // Triggers re-render, re-triggers this effect
   }); // No deps = runs every render
-  return createElement('span', null, value);
+  return createElement("span", null, value);
 }
 ```
 
 **Fix:** Add a dependency array to control when the effect runs:
+
 ```typescript
 function Fixed() {
   const [value, setValue] = useState(0);
   useEffect(() => {
     setValue(1);
   }, []); // Only runs once
-  return createElement('span', null, value);
+  return createElement("span", null, value);
 }
 ```
 
@@ -168,6 +175,7 @@ render for 5 or more consecutive renders.
 **Behavior:** Emits a one-time console warning per fiber+hook combination.
 
 **Warning message:**
+
 ```
 Unstable useEffect dependencies in "MyComponent" (hook #2). Dependencies
 changed on 5 consecutive renders. This may cause unnecessary effect
@@ -186,18 +194,22 @@ function Search(props) {
   useEffect(() => {
     performSearch(options);
   }, [options]); // New reference every render
-  return createElement('div', null, 'Searching...');
+  return createElement("div", null, "Searching...");
 }
 ```
 
 **Fix:**
+
 ```typescript
 function Search(props) {
-  const options = useMemo(() => ({ query: props.query, limit: 10 }), [props.query]);
+  const options = useMemo(
+    () => ({ query: props.query, limit: 10 }),
+    [props.query],
+  );
   useEffect(() => {
     performSearch(options);
   }, [options]);
-  return createElement('div', null, 'Searching...');
+  return createElement("div", null, "Searching...");
 }
 ```
 
@@ -221,6 +233,7 @@ more times within a single browser frame.
 **Behavior:** Emits a console warning (does not throw).
 
 **Warning message:**
+
 ```
 Rapid state updates in "MyComponent": setState called 100 times in a
 single frame. This may indicate a loop or missing dependency optimization.
@@ -236,21 +249,30 @@ function Importer() {
   const [items, setItems] = useState([]);
   const handleImport = (data) => {
     for (const item of data) {
-      setItems(prev => [...prev, item]); // Called hundreds of times
+      setItems((prev) => [...prev, item]); // Called hundreds of times
     }
   };
-  return createElement('button', { onClick: () => handleImport(bigData) }, 'Import');
+  return createElement(
+    "button",
+    { onClick: () => handleImport(bigData) },
+    "Import",
+  );
 }
 ```
 
 **Fix:** Batch into a single update:
+
 ```typescript
 function Importer() {
   const [items, setItems] = useState([]);
   const handleImport = (data) => {
-    setItems(prev => [...prev, ...data]); // Single setState call
+    setItems((prev) => [...prev, ...data]); // Single setState call
   };
-  return createElement('button', { onClick: () => handleImport(bigData) }, 'Import');
+  return createElement(
+    "button",
+    { onClick: () => handleImport(bigData) },
+    "Import",
+  );
 }
 ```
 
@@ -263,16 +285,79 @@ fires exactly once when the count hits 100.
 
 ---
 
+## URI Scheme Blocking
+
+SpecifyJS strips dangerous URI schemes from the `href`, `src`, and `action`
+attributes on **both** the DOM renderer and the SSR (static pre-rendering) path.
+
+### Blocked schemes
+
+| Scheme           | Reason                                    |
+| ---------------- | ----------------------------------------- |
+| `javascript:`    | Arbitrary script execution via navigation |
+| `vbscript:`      | Legacy IE script execution                |
+| `data:text/html` | HTML injection via data URIs              |
+
+When a blocked scheme is detected, the attribute is omitted from the rendered
+output and a `SecurityEvent` of type `'blocked-uri'` is dispatched to any
+registered `SecurityEventReporter` (see [Security Events](security-events.md)).
+
+```typescript
+// These attributes are silently dropped:
+createElement("a", { href: "javascript:alert(1)" }, "Click me");
+createElement("img", { src: "data:text/html,<h1>pwned</h1>" }, null);
+createElement("form", { action: "vbscript:MsgBox(1)" }, null);
+```
+
+The check is case-insensitive and strips leading whitespace, so variants such
+as `  JavaScript:` and `JAVASCRIPT:` are caught.
+
+---
+
+## CSS Value Sanitization
+
+Inline `style` props are scanned for CSS values that could execute code or
+load remote resources. Dangerous values are removed from the computed style
+object before it reaches the DOM or the SSR output.
+
+### Blocked CSS patterns
+
+| Pattern        | Reason                                                   |
+| -------------- | -------------------------------------------------------- |
+| `expression(`  | IE `expression()` function — executes arbitrary JS       |
+| `behavior:`    | IE HTC behaviors — loads and executes external scripts   |
+| `moz-binding:` | Firefox XBL bindings — loads remote XBL documents        |
+| `-o-link:`     | Opera proprietary — loads and applies remote stylesheets |
+
+```typescript
+// These style values are dropped:
+createElement(
+  "div",
+  {
+    style: {
+      width: "expression(alert(1))", // blocked
+      listStyle: "url(javascript:alert(1))", // blocked (expression inside url())
+    },
+  },
+  null,
+);
+```
+
+As with URI blocking, the sanitization runs in both the DOM renderer and the
+SSR path, so pre-rendered HTML is equally protected.
+
+---
+
 ## Configuration
 
 The thresholds are compile-time constants defined in the render guard module:
 
-| Constant | Default | Purpose |
-|---|---|---|
-| `MAX_RENDERS_PER_CYCLE` | 50 | Max renders per component per work cycle before throwing |
-| `MAX_EFFECTS_PER_CYCLE` | 25 | Max effect executions per fiber per commit before warning |
-| `UNSTABLE_DEPS_THRESHOLD` | 5 | Consecutive dep-changing renders before warning |
-| setState flood threshold | 100 | setState calls per fiber per frame before warning |
+| Constant                  | Default | Purpose                                                   |
+| ------------------------- | ------- | --------------------------------------------------------- |
+| `MAX_RENDERS_PER_CYCLE`   | 50      | Max renders per component per work cycle before throwing  |
+| `MAX_EFFECTS_PER_CYCLE`   | 25      | Max effect executions per fiber per commit before warning |
+| `UNSTABLE_DEPS_THRESHOLD` | 5       | Consecutive dep-changing renders before warning           |
+| setState flood threshold  | 100     | setState calls per fiber per frame before warning         |
 
 These values are not configurable at runtime. They are tuned for development
 diagnostics and are fully removed in production builds.
@@ -297,7 +382,7 @@ suites. Call it in `beforeEach` or `afterEach` to reset all internal
 counters:
 
 ```typescript
-import { resetRenderGuard } from '../../src/shared/render-guard';
+import { resetRenderGuard } from "../../src/shared/render-guard";
 
 afterEach(() => {
   resetRenderGuard();

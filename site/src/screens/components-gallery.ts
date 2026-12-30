@@ -3534,7 +3534,7 @@ function PageLayoutSelector(props: { vizTheme?: string }) {
                   border: vizTheme === "crisp" ? "1px solid #991b1b" : "none",
                   background:
                     vizTheme === "crisp"
-                      ? "linear-gradient(135deg, #f87171 0%, #dc2626 40%, #991b1b 100%)"
+                      ? "radial-gradient(circle at 35% 35%, #f87171, #dc2626 50%, #991b1b 100%)"
                       : "#dc2626",
                   borderRadius: "50%",
                   color: "white",
@@ -3546,7 +3546,7 @@ function PageLayoutSelector(props: { vizTheme?: string }) {
                   justifyContent: "center",
                   boxShadow:
                     vizTheme === "crisp"
-                      ? "inset -1px -2px 3px rgba(0,0,0,0.3), inset 1px 2px 3px rgba(255,255,255,0.3), 0 1px 3px rgba(0,0,0,0.2)"
+                      ? "0 2px 4px rgba(0,0,0,0.3)"
                       : "none",
                   textShadow:
                     vizTheme === "crisp"

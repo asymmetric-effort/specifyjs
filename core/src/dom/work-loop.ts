@@ -47,7 +47,12 @@ import {
   type CallbackNode,
   type SchedulerCallback,
 } from '../core/scheduler-host-config';
-import { registerComponentInstance, getComponentName } from '../shared/component-registry';
+import {
+  registerComponentInstance,
+  getComponentName,
+  resolveInstanceId,
+} from '../shared/component-registry';
+import { getTagName } from '../shared/element-registry';
 import { checkAriaCompliance } from '../shared/aria-warnings';
 import { warn } from '../shared/warnings';
 import { reportSecurityEvent } from '../shared/security-events';
@@ -811,6 +816,20 @@ function isCustomElement(dom: Element): boolean {
 
 let strictModeDepth = 0;
 
+/**
+ * Custom element wrapper map — maps component fibers to their wrapper DOM elements.
+ * Separated from stateNode because ClassComponent fibers use stateNode for the
+ * class instance, and FunctionComponent fibers use stateNode for hooks state.
+ */
+const componentWrapperMap = new WeakMap<Fiber, HTMLElement>();
+
+/**
+ * Get the custom element wrapper for a component fiber, if any.
+ */
+export function getComponentWrapper(fiber: Fiber): HTMLElement | null {
+  return componentWrapperMap.get(fiber) ?? null;
+}
+
 // Active hydration root — set during hydration render, null otherwise
 let activeHydrationRoot: FiberRoot | null = null;
 // Hydration cursor — tracks position in existing DOM during hydration
@@ -1002,18 +1021,52 @@ function completeWork(fiber: Fiber): void {
       break;
     }
     case FiberTag.HostRoot:
-    case FiberTag.FunctionComponent:
-    case FiberTag.ClassComponent:
     case FiberTag.Fragment:
     case FiberTag.ContextProvider:
-    case FiberTag.ForwardRef:
-    case FiberTag.MemoComponent:
       // Decrement StrictMode depth when completing a StrictMode fiber
       if (fiber.type === SPEC_STRICT_MODE_TYPE) {
         strictModeDepth--;
       }
       fiber.memoizedProps = fiber.pendingProps;
       break;
+    case FiberTag.FunctionComponent:
+    case FiberTag.ClassComponent:
+    case FiberTag.ForwardRef:
+    case FiberTag.MemoComponent: {
+      // Decrement StrictMode depth when completing a StrictMode fiber
+      if (fiber.type === SPEC_STRICT_MODE_TYPE) {
+        strictModeDepth--;
+      }
+      // Create or reuse custom element wrapper for the component (#252)
+      {
+        // Check if the alternate fiber (from previous render) has a wrapper
+        const existingWrapper = fiber.alternate
+          ? componentWrapperMap.get(fiber.alternate)
+          : undefined;
+        if (existingWrapper) {
+          // Reuse the existing wrapper — transfer to new WIP fiber
+          componentWrapperMap.set(fiber, existingWrapper);
+          // Clear old children and re-append updated children
+          while (existingWrapper.firstChild) {
+            existingWrapper.removeChild(existingWrapper.firstChild);
+          }
+          appendAllChildren(existingWrapper, fiber);
+        } else if (!componentWrapperMap.has(fiber)) {
+          // First mount — create a new wrapper
+          const componentName = getComponentName(fiber.type);
+          const tagName = getTagName(componentName);
+          const wrapperEl = document.createElement(tagName);
+          // Resolve the instance ID: user-provided id prop takes precedence
+          const userProvidedId = fiber.pendingProps?.id as string | undefined;
+          const instanceId = resolveInstanceId(userProvidedId);
+          wrapperEl.setAttribute('id', instanceId);
+          componentWrapperMap.set(fiber, wrapperEl);
+          appendAllChildren(wrapperEl, fiber);
+        }
+      }
+      fiber.memoizedProps = fiber.pendingProps;
+      break;
+    }
   }
 }
 
@@ -1028,8 +1081,11 @@ function appendAllChildren(parent: HTMLElement, fiber: Fiber): void {
       if (child.stateNode) {
         parent.appendChild(child.stateNode as Node);
       }
+    } else if (hasComponentWrapper(child)) {
+      // Component fibers have custom element wrappers (#252)
+      parent.appendChild(componentWrapperMap.get(child) as Node);
     } else if (child.child !== null) {
-      // Descend into non-host fibers
+      // Descend into non-host fibers (fragments, context providers, etc.)
       child.child.return = child;
       child = child.child;
       continue;
@@ -1046,6 +1102,29 @@ function appendAllChildren(parent: HTMLElement, fiber: Fiber): void {
     child.sibling.return = child.return;
     child = child.sibling;
   }
+}
+
+/** Check if a fiber represents a component (function, class, forwardRef, memo). */
+function isComponentFiber(fiber: Fiber): boolean {
+  return (
+    fiber.tag === FiberTag.FunctionComponent ||
+    fiber.tag === FiberTag.ClassComponent ||
+    fiber.tag === FiberTag.ForwardRef ||
+    fiber.tag === FiberTag.MemoComponent
+  );
+}
+
+/** Check if a fiber has a custom element wrapper in the DOM. */
+function hasComponentWrapper(fiber: Fiber): boolean {
+  return isComponentFiber(fiber) && componentWrapperMap.has(fiber);
+}
+
+/** Get the DOM node for a fiber — either stateNode (host/text) or wrapper (component). */
+function getFiberDomNode(fiber: Fiber): Node | null {
+  if (fiber.tag === FiberTag.HostComponent || fiber.tag === FiberTag.HostText) {
+    return (fiber.stateNode as Node) ?? null;
+  }
+  return componentWrapperMap.get(fiber) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1103,10 +1182,14 @@ function commitDeletions(rootFiber: Fiber): void {
 }
 
 function commitDeletion(fiber: Fiber): void {
-  // Find the nearest host parent
+  // Find the nearest host parent (includes component wrappers)
   let parentFiber = fiber.return;
   while (parentFiber !== null) {
-    if (parentFiber.tag === FiberTag.HostComponent || parentFiber.tag === FiberTag.HostRoot) {
+    if (
+      parentFiber.tag === FiberTag.HostComponent ||
+      parentFiber.tag === FiberTag.HostRoot ||
+      hasComponentWrapper(parentFiber)
+    ) {
       break;
     }
     parentFiber = parentFiber.return;
@@ -1125,14 +1208,19 @@ function commitDeletion(fiber: Fiber): void {
 }
 
 function removeHostChildren(rootFiber: Fiber, parentDOM: Element): void {
-  // Iterative DFS — find and remove all host nodes in the subtree
+  // Iterative DFS — find and remove all host/component-wrapper nodes in the subtree
   let node: Fiber | null = rootFiber;
   while (node !== null) {
-    if (node.tag === FiberTag.HostComponent || node.tag === FiberTag.HostText) {
-      if (node.stateNode && parentDOM.contains(node.stateNode as Node)) {
-        parentDOM.removeChild(node.stateNode as Node);
+    if (
+      node.tag === FiberTag.HostComponent ||
+      node.tag === FiberTag.HostText ||
+      hasComponentWrapper(node)
+    ) {
+      const domNode = getFiberDomNode(node);
+      if (domNode && parentDOM.contains(domNode)) {
+        parentDOM.removeChild(domNode);
       }
-      // Don't descend into removed host nodes — their DOM children are removed with them
+      // Don't descend into removed nodes — their DOM children are removed with them
     } else if (node.child !== null) {
       node = node.child;
       continue;
@@ -1156,24 +1244,31 @@ function commitWork(rootFiber: Fiber, container: Element | DocumentFragment): vo
   // Iterative DFS — walk entire fiber tree for placements
   let node: Fiber | null = rootFiber;
   while (node !== null) {
-    if (
+    const needsPlacement =
       node.tag !== FiberTag.HostRoot &&
-      (node.tag === FiberTag.HostComponent || node.tag === FiberTag.HostText) &&
-      node.effectTag & EffectTag.Placement
-    ) {
+      (node.tag === FiberTag.HostComponent ||
+        node.tag === FiberTag.HostText ||
+        hasComponentWrapper(node)) &&
+      node.effectTag & EffectTag.Placement;
+
+    if (needsPlacement) {
       const parentDOM = getHostParentNode(node, container);
-      if (parentDOM && node.stateNode) {
+      const domNode = getFiberDomNode(node);
+      if (parentDOM && domNode) {
         const before = getHostSibling(node);
         if (before) {
-          parentDOM.insertBefore(node.stateNode as Node, before);
+          parentDOM.insertBefore(domNode, before);
         } else {
-          parentDOM.appendChild(node.stateNode as Node);
+          parentDOM.appendChild(domNode);
         }
       }
     }
 
-    // Descend into children
-    if (node.child !== null) {
+    // For component fibers with wrappers, skip descending into children —
+    // their children are already appended inside the wrapper during completeWork.
+    if (hasComponentWrapper(node)) {
+      // Skip children — they are already inside the custom element wrapper
+    } else if (node.child !== null) {
       node = node.child;
       continue;
     }
@@ -1201,6 +1296,10 @@ function getHostParentNode(
     if (parent.tag === FiberTag.HostComponent) {
       return parent.stateNode as Element;
     }
+    // Component fibers with custom element wrappers (#252) act as host parents
+    if (hasComponentWrapper(parent)) {
+      return componentWrapperMap.get(parent) as Element;
+    }
     if (parent.tag === FiberTag.HostRoot) {
       return rootContainer;
     }
@@ -1223,8 +1322,12 @@ function getHostSibling(fiber: Fiber): Node | null {
     }
     node = node.sibling;
 
-    // Descend into non-host fibers to find host nodes
-    while (node.tag !== FiberTag.HostComponent && node.tag !== FiberTag.HostText) {
+    // Descend into non-host fibers to find host/wrapper nodes
+    while (
+      node.tag !== FiberTag.HostComponent &&
+      node.tag !== FiberTag.HostText &&
+      !hasComponentWrapper(node)
+    ) {
       if (node.effectTag & EffectTag.Placement) {
         continue outer;
       }
@@ -1237,13 +1340,17 @@ function getHostSibling(fiber: Fiber): Node | null {
     }
 
     if (!(node.effectTag & EffectTag.Placement)) {
-      return node.stateNode as Node;
+      return getFiberDomNode(node);
     }
   }
 }
 
 function isHostParent(fiber: Fiber): boolean {
-  return fiber.tag === FiberTag.HostComponent || fiber.tag === FiberTag.HostRoot;
+  return (
+    fiber.tag === FiberTag.HostComponent ||
+    fiber.tag === FiberTag.HostRoot ||
+    hasComponentWrapper(fiber)
+  );
 }
 
 // ---------------------------------------------------------------------------

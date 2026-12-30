@@ -112,6 +112,7 @@ export function createGraphQLClient(config: GraphQLClientConfig): GraphQLClient 
       headers: reqHeaders,
       credentials,
       body,
+      redirect: 'error',
     });
 
     if (!response.ok) {

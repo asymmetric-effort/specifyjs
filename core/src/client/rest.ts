@@ -185,7 +185,7 @@ export function createRestClient(config: RestClientConfig): RestClient {
     let response: Response;
     try {
       assertSecureUrl(reqConfig.url);
-      response = await fetch(reqConfig.url, fetchInit);
+      response = await fetch(reqConfig.url, { ...fetchInit, redirect: 'error' });
     } catch (err: unknown) {
       if (timeoutId !== undefined) {
         clearTimeout(timeoutId);

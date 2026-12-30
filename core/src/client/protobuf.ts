@@ -696,6 +696,7 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
       method: 'POST',
       headers: hdrs,
       body: frame.buffer as ArrayBuffer,
+      redirect: 'error',
     });
 
     if (!response.ok) {
@@ -791,6 +792,7 @@ export function createGrpcWebClient(config: GrpcWebClientConfig): GrpcWebClient 
           headers: hdrs,
           body: frame.buffer as ArrayBuffer,
           signal: controller.signal,
+          redirect: 'error',
         });
 
         if (!response.ok) {

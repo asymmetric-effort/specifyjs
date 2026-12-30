@@ -350,6 +350,7 @@ export async function exportToEndpoint(
         ...headers,
       },
       body: JSON.stringify(body),
+      redirect: 'error',
     });
   } catch {
     // Telemetry export failures are silently ignored so they never break

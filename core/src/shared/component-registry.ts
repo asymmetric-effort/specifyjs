@@ -108,3 +108,59 @@ export function resetComponentRegistry(): void {
   typeMap.clear();
   nextTypeIndex = 0;
 }
+
+// ---------------------------------------------------------------------------
+// Global Instance ID Counter (#251)
+// ---------------------------------------------------------------------------
+
+import { warn as devWarn } from './warnings';
+
+/** Global monotonic counter — starts at 0, never decreases during app lifecycle. */
+let instanceCounter = 0;
+
+/** Set of user-provided IDs seen during this lifecycle (for duplicate detection). */
+const seenUserIds = new Set<string>();
+
+/**
+ * Get the next auto-generated instance ID.
+ * Returns `id{N}` where N is a non-negative integer, then increments the counter.
+ */
+export function getNextInstanceId(): string {
+  return `id${instanceCounter++}`;
+}
+
+/**
+ * Resolve an instance ID: returns the user-provided `id` if present and non-empty,
+ * otherwise auto-generates one via the global counter.
+ *
+ * When a user-provided `id` is used, the global counter is NOT incremented.
+ * Duplicate user-provided IDs produce a dev-mode warning.
+ *
+ * @param userId - The user-provided `id` prop, or undefined/null/empty.
+ * @returns The resolved ID string.
+ */
+export function resolveInstanceId(userId: string | undefined | null): string {
+  if (userId != null && userId !== '') {
+    // Duplicate detection
+    if (seenUserIds.has(userId)) {
+      devWarn(
+        `Duplicate id="${userId}" detected. ` +
+          'Each component instance should have a unique id. ' +
+          'Duplicate IDs can cause unexpected behavior with CSS selectors and DOM lookups.',
+      );
+    } else {
+      seenUserIds.add(userId);
+    }
+    return userId;
+  }
+  return getNextInstanceId();
+}
+
+/**
+ * Reset the instance counter and duplicate tracking (for testing only).
+ * @internal
+ */
+export function resetInstanceCounter(): void {
+  instanceCounter = 0;
+  seenUserIds.clear();
+}

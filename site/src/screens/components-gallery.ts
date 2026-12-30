@@ -9,7 +9,10 @@ import {
   useRef,
   useHead,
   useContext,
+  useSyncExternalStore,
 } from "specifyjs/hooks";
+import { ColorThemeProvider } from "../../../components/theme/src/ColorThemeProvider";
+import { lightPalette, darkPalette } from "../../../components/theme/src/ColorTokens";
 // Page layout components
 import { UnityDesktop } from "../../../components/page/unity-desktop/src/index";
 import { WordProcessor } from "../../../components/page/word-processor/src/index";
@@ -290,6 +293,17 @@ export function ComponentsGallery() {
   const [vizTheme, setVizTheme] = useState<"casual" | "crisp">("casual");
   const [colorblind, setColorblind] = useState(false);
 
+  // Detect dark mode for ColorThemeProvider
+  const isDark = useSyncExternalStore(
+    (cb: () => void) => {
+      const observer = new MutationObserver(cb);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      return () => observer.disconnect();
+    },
+    () => document.documentElement.getAttribute("data-theme") === "dark",
+    () => false,
+  );
+
   const toggle = useCallback(
     ((...args: unknown[]) => {
       const name = args[0] as string;
@@ -299,6 +313,9 @@ export function ComponentsGallery() {
   ) as (name: string) => void;
 
   return createElement(
+    ColorThemeProvider,
+    { palette: isDark ? darkPalette : lightPalette },
+    createElement(
     VizThemeProvider,
     { theme: vizTheme },
     createElement(
@@ -626,6 +643,7 @@ function accordionSection(
           createElement("div", { className: "preview-grid" }, ...children),
         )
       : null,
+  ),
   );
 }
 

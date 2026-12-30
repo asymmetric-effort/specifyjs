@@ -1,2 +1,2 @@
 [test]
-preload = ["./tests/setup-nogginlessdom.ts", "./tests/setup.ts"]
+preload = ["./tests/setup.ts"]

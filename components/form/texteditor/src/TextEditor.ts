@@ -314,6 +314,24 @@ function sanitizeRichText(html: string): string {
       el.removeAttribute("src");
     }
 
+    // Sanitize style attribute — block CSS exfiltration and injection (GHSA-9q23-m53p-vv8w)
+    const styleAttr = el.getAttribute("style");
+    if (styleAttr) {
+      const normalizedStyle = styleAttr
+        .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_m: string, hex: string) =>
+          String.fromCodePoint(parseInt(hex, 16)),
+        )
+        .replace(/\\/g, "")
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+      if (
+        /expression\s*\(|javascript\s*:|behavior\s*:|moz-binding|-o-link|url\s*\(/i.test(
+          normalizedStyle,
+        )
+      ) {
+        el.removeAttribute("style");
+      }
+    }
+
     // Push children onto stack for processing
     for (let i = el.childNodes.length - 1; i >= 0; i--) {
       stack.push(el.childNodes[i]!);

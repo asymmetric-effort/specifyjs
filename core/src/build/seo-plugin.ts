@@ -156,6 +156,10 @@ export function specifyJsSeoPlugin(config: SeoPluginConfig): Plugin {
     name: 'specifyjs-seo',
     closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist');
+      // Ensure dist/ exists (Vite 8/rolldown may not create it before closeBundle)
+      if (!fs.existsSync(distDir)) {
+        fs.mkdirSync(distDir, { recursive: true });
+      }
       const today = new Date().toISOString().split('T')[0] ?? '';
 
       // Collect routes

@@ -3501,8 +3501,11 @@ function PageLayoutSelector() {
                 style: {
                   width: "32px",
                   height: "32px",
-                  border: "none",
-                  background: "#dc2626",
+                  border: vizTheme === "crisp" ? "1px solid #991b1b" : "none",
+                  background:
+                    vizTheme === "crisp"
+                      ? "linear-gradient(135deg, #f87171 0%, #dc2626 40%, #991b1b 100%)"
+                      : "#dc2626",
                   borderRadius: "50%",
                   color: "white",
                   fontWeight: "700",
@@ -3511,6 +3514,14 @@ function PageLayoutSelector() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  boxShadow:
+                    vizTheme === "crisp"
+                      ? "inset -1px -2px 3px rgba(0,0,0,0.3), inset 1px 2px 3px rgba(255,255,255,0.3), 0 1px 3px rgba(0,0,0,0.2)"
+                      : "none",
+                  textShadow:
+                    vizTheme === "crisp"
+                      ? "0 -1px 1px rgba(0,0,0,0.3)"
+                      : "none",
                 },
               },
               "\u00d7",

@@ -190,7 +190,9 @@ function PreviewCard(props: {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderBottom: collapsed ? "none" : undefined,
+          borderBottom: collapsed
+            ? "none"
+            : "1px solid var(--color-border, #e2e8f0)",
         },
       },
       createElement(

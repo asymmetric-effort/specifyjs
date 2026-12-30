@@ -268,7 +268,7 @@ function renderHostElement(tag: string, props: Props, includeDataAttrs: boolean)
       if (urlAttrs.has(attrName)) {
         const strVal = String(value).trim();
         const normalized = strVal.replace(/[\t\n\r]+/g, '').toLowerCase();
-        if (/^(javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(normalized)) {
+        if (/^(javascript|vbscript)\s*:|^data\s*:\s*text\/html/i.test(normalized)) {
           continue; // skip dangerous attribute entirely
         }
       }

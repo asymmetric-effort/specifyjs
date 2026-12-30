@@ -1549,7 +1549,7 @@ export function updateDOMProperties(
       if (URL_ATTRS.has(key)) {
         const strVal = String(value).trim();
         const normalized = strVal.replace(/[\t\n\r]+/g, '').toLowerCase();
-        if (/^(javascript|vbscript|data\s*:\s*text\/html)\s*:/i.test(normalized)) {
+        if (/^(javascript|vbscript)\s*:|^data\s*:\s*text\/html/i.test(normalized)) {
           // Strip the dangerous attribute entirely
           dom.removeAttribute(key);
           if (typeof process === 'undefined' || process.env?.NODE_ENV !== 'production') {

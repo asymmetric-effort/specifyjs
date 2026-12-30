@@ -605,7 +605,7 @@ export function ComponentsGallery() {
     ), // end accordion div
     ), // end ColorblindContext.Provider
   ), // end VizThemeProvider
-  ); // end ColorThemeProvider
+); // end ColorThemeProvider
 }
 
 function accordionSection(

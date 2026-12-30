@@ -644,7 +644,6 @@ function accordionSection(
           createElement("div", { className: "preview-grid" }, ...children),
         )
       : null,
-  ),
   );
 }
 

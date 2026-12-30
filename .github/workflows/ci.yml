@@ -213,11 +213,11 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run build
-      - name: Build with relative base
+      - name: Build with steamroller
         working-directory: site
         run: |
           npm install
-          npx vite build --base='./'
+          node build.mjs
       - name: Verify banners
         working-directory: site/dist
         run: |

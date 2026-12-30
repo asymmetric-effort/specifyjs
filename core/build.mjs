@@ -320,7 +320,7 @@ async function buildAll() {
     entryPoints: [buildEntry.input],
     outfile: `dist/${buildEntry.name}.cjs.js`,
     format: 'cjs',
-    external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
+    external: ['fs', 'path', 'node:fs', 'node:path'],
   });
 
   // ESM build-tools (separate, not part of splitting since it has externals)
@@ -329,8 +329,24 @@ async function buildAll() {
     entryPoints: [buildEntry.input],
     outfile: `dist/${buildEntry.name}.esm.js`,
     format: 'esm',
-    external: ['fs', 'path', 'vite', 'node:fs', 'node:path'],
+    external: ['fs', 'path', 'node:fs', 'node:path'],
   });
+
+  // Fix #248: deduplicate ESM imports in build-tools bundle.
+  // Steamroller may emit duplicate `import fs from "fs"` when two source
+  // files both import the same external module.
+  {
+    const buildEsmPath = `dist/${buildEntry.name}.esm.js`;
+    let buildEsm = readFileSync(buildEsmPath, 'utf-8');
+    const seen = new Set();
+    buildEsm = buildEsm.replace(/import\s+(\w+)\s+from\s*"([^"]+)";/g, (match, name, mod) => {
+      const key = `${name}:${mod}`;
+      if (seen.has(key)) return ''; // remove duplicate
+      seen.add(key);
+      return match;
+    });
+    writeFileSync(buildEsmPath, buildEsm);
+  }
   console.log(`Built ${entries.length + 1} entry points (ESM with shared chunks + CJS)`);
 
   // Generate declaration files using tsc

@@ -29,7 +29,11 @@
  *   });
  */
 
-import type { Plugin } from 'vite';
+// Plugin interface — compatible with both Vite and steamroller
+interface Plugin {
+  name: string;
+  closeBundle?: () => void | Promise<void>;
+}
 import fs from 'fs';
 import path from 'path';
 

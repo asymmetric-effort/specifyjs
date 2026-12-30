@@ -180,7 +180,7 @@ function PreviewCard(props: {
         role: "button",
         tabIndex: 0,
         "aria-expanded": collapsed ? "false" : "true",
-        onDblClick: () => setCollapsed(!collapsed),
+        onClick: () => setCollapsed(!collapsed),
         onKeyDown: (e: Event) => {
           if ((e as KeyboardEvent).key === "Enter") setCollapsed(!collapsed);
         },
@@ -190,6 +190,7 @@ function PreviewCard(props: {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          borderBottom: collapsed ? "none" : undefined,
         },
       },
       createElement(
@@ -247,8 +248,16 @@ function PreviewCard(props: {
         ),
         createElement(
           "span",
-          { style: { fontSize: "10px", color: "#94a3b8" } },
-          collapsed ? "\u25b6" : "\u25bc",
+          {
+            style: {
+              fontSize: "10px",
+              color: "#94a3b8",
+              transition: "transform 0.2s",
+              transform: collapsed ? "rotate(-90deg)" : "rotate(0deg)",
+            },
+            "aria-hidden": "true",
+          },
+          "\u25bc",
         ),
       ),
     ),

@@ -264,6 +264,21 @@ if (existsSync(buildEsm)) {
       content.includes('from "node:fs"');
     assert.ok(hasExternal, 'External fs import not preserved in build-tools ESM');
   });
+
+  test('build-tools ESM has no Vite imports (#247)', () => {
+    assert.ok(
+      !content.includes("from 'vite'") && !content.includes('from "vite"'),
+      'Build-tools ESM should not import from vite',
+    );
+  });
+
+  test('build-tools ESM has no duplicate fs imports (#248)', () => {
+    const matches = content.match(/import\s+fs\s+from\s*["']fs["']/g) || [];
+    assert.ok(
+      matches.length <= 1,
+      `Found ${matches.length} duplicate 'import fs' statements — expected at most 1`,
+    );
+  });
 }
 
 // ── Chunk-to-chunk import paths ──────────────────────────────────────

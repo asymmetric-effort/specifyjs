@@ -181,6 +181,7 @@ export function TimePicker(props: TimePickerProps) {
     display: "inline-flex",
     alignItems: "center",
     gap: "4px",
+    maxWidth: "100%",
     ...buildInputStyle({}, { focused, error: !!error }),
   };
 
@@ -394,6 +395,9 @@ export function TimePicker(props: TimePickerProps) {
     fontSize: "12px",
     fontWeight: "600",
     color: cssVar("text"),
+    maxWidth: "120px",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
   };
 
   const timezoneLabelEl =
@@ -406,7 +410,12 @@ export function TimePicker(props: TimePickerProps) {
               fontSize: "12px",
               fontWeight: "600",
               color: cssVar("textMuted"),
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              maxWidth: "90px",
             },
+            title: timezone,
           },
           timezone,
         )

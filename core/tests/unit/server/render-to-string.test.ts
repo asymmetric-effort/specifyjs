@@ -1,10 +1,19 @@
-import { describe, it, expect } from '@asymmetric-effort/nogginlessdom';
+import { describe, it, expect, beforeEach } from '@asymmetric-effort/nogginlessdom';
 import { renderToString, renderToStaticMarkup } from '../../../src/server/render-to-string';
 import { createElement, Fragment, Component, createContext } from '../../../src/index';
 import { forwardRef } from '../../../src/core/forward-ref';
 import { memo } from '../../../src/core/memo';
+import {
+  setSecurityEventReporter,
+  resetSecurityEventReporter,
+  type SecurityEvent,
+} from '../../../src/shared/security-events';
 
 describe('renderToString', () => {
+  beforeEach(() => {
+    resetSecurityEventReporter();
+  });
+
   describe('basic elements', () => {
     it('renders a div', () => {
       expect(renderToString(createElement('div', null))).toBe('<div></div>');
@@ -592,6 +601,26 @@ describe('GHSA-5m8c-jcpx-h89h: style attribute escaping', () => {
     it('blocks javascript: with whitespace bypass', () => {
       const html = renderToString(createElement('a', { href: '  javascript:alert(1)' }));
       expect(html).not.toContain('javascript:');
+    });
+
+    it('fires reportSecurityEvent when blocking javascript: URI', () => {
+      const events: SecurityEvent[] = [];
+      setSecurityEventReporter((e) => events.push(e));
+      renderToString(createElement('a', { href: 'javascript:alert(1)' }));
+      resetSecurityEventReporter();
+      expect(events).toHaveLength(1);
+      expect(events[0].type).toBe('blocked-uri');
+      expect(events[0].element).toBe('a');
+      expect(events[0].attribute).toBe('href');
+    });
+
+    it('fires reportSecurityEvent when blocking vbscript: URI', () => {
+      const events: SecurityEvent[] = [];
+      setSecurityEventReporter((e) => events.push(e));
+      renderToString(createElement('a', { href: 'vbscript:MsgBox(1)' }));
+      resetSecurityEventReporter();
+      expect(events).toHaveLength(1);
+      expect(events[0].type).toBe('blocked-uri');
     });
   });
 });

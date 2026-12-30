@@ -16,6 +16,7 @@ import {
 } from '../shared/types';
 import { isValidElement } from '../core/is-valid-element';
 import { warn } from '../shared/warnings';
+import { reportSecurityEvent } from '../shared/security-events';
 
 // Self-closing HTML tags
 const VOID_ELEMENTS = new Set([
@@ -269,6 +270,12 @@ function renderHostElement(tag: string, props: Props, includeDataAttrs: boolean)
         const strVal = String(value).trim();
         const normalized = strVal.replace(/[\t\n\r]+/g, '').toLowerCase();
         if (/^(javascript|vbscript)\s*:|^data\s*:\s*text\/html/i.test(normalized)) {
+          reportSecurityEvent({
+            type: 'blocked-uri',
+            detail: `Blocked dangerous URI scheme on "${attrName}" attribute. SpecifyJS does not allow javascript:, vbscript:, or data:text/html URIs.`,
+            element: tag,
+            attribute: attrName,
+          });
           continue; // skip dangerous attribute entirely
         }
       }

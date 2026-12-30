@@ -28,6 +28,7 @@ export interface GraphQLClientConfig {
   headers?: Record<string, string>;
   credentials?: RequestCredentials;
   cache?: boolean;
+  cacheTTL?: number;
 }
 
 export interface GraphQLClient {
@@ -86,13 +87,33 @@ export function gql(strings: TemplateStringsArray, ...values: unknown[]): string
  * Factory function that creates a GraphQL client instance.
  */
 export function createGraphQLClient(config: GraphQLClientConfig): GraphQLClient {
-  const { url, headers: configHeaders, credentials, cache: cacheEnabled = false } = config;
+  const {
+    url,
+    headers: configHeaders,
+    credentials,
+    cache: cacheEnabled = false,
+    cacheTTL,
+  } = config;
 
   const MAX_CACHE_SIZE = 100;
-  const responseCache = new Map<string, GraphQLResponse<unknown>>();
+
+  interface CacheEntry {
+    response: GraphQLResponse<unknown>;
+    timestamp: number;
+  }
+
+  const responseCache = new Map<string, CacheEntry>();
 
   function buildCacheKey(query: string, variables?: Record<string, unknown>): string {
     return JSON.stringify({ query, variables });
+  }
+
+  function isCacheEntryValid(entry: CacheEntry): boolean {
+    if (cacheTTL === undefined || cacheTTL === 0) {
+      // No TTL or TTL=0 means no time-based expiry
+      return true;
+    }
+    return Date.now() - entry.timestamp < cacheTTL;
   }
 
   async function execute<T>(
@@ -136,15 +157,15 @@ export function createGraphQLClient(config: GraphQLClientConfig): GraphQLClient 
       if (cacheEnabled) {
         const key = buildCacheKey(query, variables);
         const cached = responseCache.get(key);
-        if (cached) {
-          return cached as GraphQLResponse<T>;
+        if (cached && isCacheEntryValid(cached)) {
+          return cached.response as GraphQLResponse<T>;
         }
         const result = await execute<T>(query, variables);
         if (responseCache.size >= MAX_CACHE_SIZE) {
           const oldest = responseCache.keys().next().value;
           if (oldest !== undefined) responseCache.delete(oldest);
         }
-        responseCache.set(key, result);
+        responseCache.set(key, { response: result, timestamp: Date.now() });
         return result;
       }
       return execute<T>(query, variables);

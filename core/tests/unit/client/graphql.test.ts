@@ -1,4 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from '@asymmetric-effort/nogginlessdom';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  useFakeTimers,
+  useRealTimers,
+} from '@asymmetric-effort/nogginlessdom';
 import {
   createGraphQLClient,
   gql,
@@ -523,6 +532,122 @@ describe('useQuery', () => {
     // Re-render to pick up state after async
     root.render(createElement(TestComponent, null));
     await flushPromises();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Cache TTL (time-to-live)
+// ---------------------------------------------------------------------------
+
+describe('cache TTL', () => {
+  it('returns cached response before TTL expires', async () => {
+    const clock = useFakeTimers();
+    try {
+      const fetchFn = mockFetch({ data: { users: [] }, errors: null });
+      const client = createGraphQLClient({
+        url: 'https://api.example.com/graphql',
+        cache: true,
+        cacheTTL: 5000, // 5 seconds
+      });
+
+      await client.query('query { users { id } }');
+      // Advance time, but not past TTL
+      clock.advanceTimersByTime(3000);
+      await client.query('query { users { id } }');
+
+      // Should still be cached — only one fetch
+      expect(fetchFn).toHaveBeenCalledOnce();
+    } finally {
+      useRealTimers();
+    }
+  });
+
+  it('treats cached entry as a miss after TTL expires', async () => {
+    const clock = useFakeTimers();
+    try {
+      const fetchFn = mockFetch({ data: { users: [] }, errors: null });
+      const client = createGraphQLClient({
+        url: 'https://api.example.com/graphql',
+        cache: true,
+        cacheTTL: 5000, // 5 seconds
+      });
+
+      await client.query('query { users { id } }');
+      // Advance time past TTL
+      clock.advanceTimersByTime(6000);
+      await client.query('query { users { id } }');
+
+      // Cache expired — should have fetched twice
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+    } finally {
+      useRealTimers();
+    }
+  });
+
+  it('no cacheTTL (undefined) means cache never expires based on time', async () => {
+    const clock = useFakeTimers();
+    try {
+      const fetchFn = mockFetch({ data: { users: [] }, errors: null });
+      const client = createGraphQLClient({
+        url: 'https://api.example.com/graphql',
+        cache: true,
+        // cacheTTL not set
+      });
+
+      await client.query('query { users { id } }');
+      // Advance a very long time
+      clock.advanceTimersByTime(999_999_999);
+      await client.query('query { users { id } }');
+
+      // No TTL — cache never expires
+      expect(fetchFn).toHaveBeenCalledOnce();
+    } finally {
+      useRealTimers();
+    }
+  });
+
+  it('cacheTTL=0 disables time-based expiry (cache persists)', async () => {
+    const clock = useFakeTimers();
+    try {
+      const fetchFn = mockFetch({ data: { users: [] }, errors: null });
+      const client = createGraphQLClient({
+        url: 'https://api.example.com/graphql',
+        cache: true,
+        cacheTTL: 0,
+      });
+
+      await client.query('query { users { id } }');
+      // Advance time
+      clock.advanceTimersByTime(999_999_999);
+      await client.query('query { users { id } }');
+
+      // cacheTTL=0 means no time-based expiry — still cached
+      expect(fetchFn).toHaveBeenCalledOnce();
+    } finally {
+      useRealTimers();
+    }
+  });
+
+  it('re-caches a fresh entry after TTL-based miss', async () => {
+    const clock = useFakeTimers();
+    try {
+      const fetchFn = mockFetch({ data: { users: [] }, errors: null });
+      const client = createGraphQLClient({
+        url: 'https://api.example.com/graphql',
+        cache: true,
+        cacheTTL: 5000,
+      });
+
+      await client.query('query { users { id } }');
+      clock.advanceTimersByTime(6000); // expire first entry
+      await client.query('query { users { id } }'); // re-fetches and re-caches
+      // Now within TTL of the new entry
+      await client.query('query { users { id } }'); // should be cached
+
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+    } finally {
+      useRealTimers();
+    }
   });
 });
 

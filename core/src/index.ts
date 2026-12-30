@@ -65,6 +65,10 @@ export {
 // Feature Flags
 export { FeatureFlagProvider, FeatureGate, useFeatureFlags } from './features/index';
 
+// Security event reporting
+export { setSecurityEventReporter, resetSecurityEventReporter } from './shared/security-events';
+export type { SecurityEvent } from './shared/security-events';
+
 // Types
 export type {
   SpecElement,

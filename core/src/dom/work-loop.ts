@@ -50,6 +50,7 @@ import {
 import { registerComponentInstance, getComponentName } from '../shared/component-registry';
 import { checkAriaCompliance } from '../shared/aria-warnings';
 import { warn } from '../shared/warnings';
+import { reportSecurityEvent } from '../shared/security-events';
 import {
   beginRenderCycle,
   trackRender,
@@ -1460,14 +1461,23 @@ export function updateDOMProperties(
       // CSS value sanitization — block dangerous patterns (GHSA-q2m3-68v8-9ch4).
       // Matches the SSR sanitization in render-to-string.ts.
       const DANGEROUS_CSS = /expression\s*\(|javascript\s*:|behavior\s*:|moz-binding|-o-link/i;
-      const sanitizeCssValue = (v: string): string => {
+      const sanitizeCssValue = (v: string, prop?: string): string => {
         const normalized = v
           .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_m: string, hex: string) =>
             String.fromCodePoint(parseInt(hex, 16)),
           )
           .replace(/\\/g, '')
           .replace(/\/\*[\s\S]*?\*\//g, '');
-        return DANGEROUS_CSS.test(normalized) ? '' : v;
+        if (DANGEROUS_CSS.test(normalized)) {
+          reportSecurityEvent({
+            type: 'blocked-css',
+            detail: `Blocked dangerous CSS value on style property${prop ? ` "${prop}"` : ''}. SpecifyJS does not allow expression(), javascript:, behavior:, moz-binding, or -o-link.`,
+            element: dom.tagName.toLowerCase(),
+            attribute: prop ? `style.${prop}` : 'style',
+          });
+          return '';
+        }
+        return v;
       };
 
       if (typeof value === 'string') {
@@ -1475,7 +1485,7 @@ export function updateDOMProperties(
           'The `style` prop expects an object, but a string was given. ' +
             'SpecifyJS will apply it via cssText, but object styles are preferred for type safety.',
         );
-        dom.style.cssText = sanitizeCssValue(value);
+        dom.style.cssText = sanitizeCssValue(value, undefined);
       } else if (typeof value === 'object' && value !== null) {
         const newStyle = value as Record<string, string>;
         // Clear stale style properties from previous render (#195)
@@ -1494,7 +1504,7 @@ export function updateDOMProperties(
         }
         // Apply new style properties
         for (const prop in newStyle) {
-          const safeValue = sanitizeCssValue(newStyle[prop] ?? '');
+          const safeValue = sanitizeCssValue(newStyle[prop] ?? '', prop);
           // CSS custom properties (--*) must use setProperty (#241)
           if (prop.length > 2 && prop.startsWith('--')) {
             dom.style.setProperty(prop, safeValue);
@@ -1552,12 +1562,16 @@ export function updateDOMProperties(
         if (/^(javascript|vbscript)\s*:|^data\s*:\s*text\/html/i.test(normalized)) {
           // Strip the dangerous attribute entirely
           dom.removeAttribute(key);
-          if (typeof process === 'undefined' || process.env?.NODE_ENV !== 'production') {
-            warn(
-              `Blocked dangerous URI scheme on "${key}" attribute. ` +
-                'SpecifyJS does not allow javascript:, vbscript:, or data:text/html URIs.',
-            );
-          }
+          warn(
+            `Blocked dangerous URI scheme on "${key}" attribute. ` +
+              'SpecifyJS does not allow javascript:, vbscript:, or data:text/html URIs.',
+          );
+          reportSecurityEvent({
+            type: 'blocked-uri',
+            detail: `Blocked dangerous URI scheme on "${key}" attribute. SpecifyJS does not allow javascript:, vbscript:, or data:text/html URIs.`,
+            element: dom.tagName.toLowerCase(),
+            attribute: key,
+          });
           // fall through to next prop
         } else {
           dom.setAttribute(key, strVal);

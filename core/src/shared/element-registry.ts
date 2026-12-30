@@ -221,3 +221,73 @@ export function registerAllElements(): void {
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Build-time HTML scanning and script injection (#255)
+// ---------------------------------------------------------------------------
+
+/** Regex to match opening sjs-* tags in HTML */
+const SJS_TAG_RE = /<(sjs-[a-z0-9-]+)/g;
+
+/**
+ * Scan HTML content for used `sjs-*` custom element tags.
+ * Returns a deduplicated array of tag names found.
+ *
+ * @param html - The HTML string to scan (e.g., SSR output or full page).
+ * @returns Array of unique sjs-* tag names.
+ */
+export function scanForUsedTags(html: string): string[] {
+  const tags = new Set<string>();
+  let match: RegExpExecArray | null;
+  // Reset regex state
+  SJS_TAG_RE.lastIndex = 0;
+  while ((match = SJS_TAG_RE.exec(html)) !== null) {
+    if (match[1]) tags.add(match[1]);
+  }
+  return [...tags];
+}
+
+/**
+ * Generate a tree-shaken registration script by scanning HTML for used tags.
+ * Only registers custom elements that actually appear in the HTML.
+ *
+ * @param html - The HTML string to scan for sjs-* tags.
+ * @returns An HTML `<script>` string ready for injection.
+ */
+export function generateTreeShakenScript(html: string): string {
+  const usedTags = scanForUsedTags(html);
+  const registrations = usedTags.map((tag) => `r('${tag}')`).join(';');
+  return (
+    '<script>' +
+    'const r=a=>customElements.define(a,class extends HTMLElement{});' +
+    (registrations ? registrations + ';' : '') +
+    '</script>'
+  );
+}
+
+/**
+ * Inject a registration script into an HTML document.
+ * Scans the HTML for used sjs-* tags and injects a tree-shaken registration
+ * script into `<head>` before any existing scripts.
+ *
+ * If no sjs-* tags are found, returns the HTML unchanged.
+ *
+ * @param html - The full HTML document string.
+ * @returns The HTML with the registration script injected.
+ */
+export function injectRegistrationScript(html: string): string {
+  const usedTags = scanForUsedTags(html);
+  if (usedTags.length === 0) return html;
+
+  const script = generateTreeShakenScript(html);
+
+  // Try to inject after <head>
+  const headMatch = html.match(/<head[^>]*>/i);
+  if (headMatch && headMatch.index !== undefined) {
+    const insertPos = headMatch.index + headMatch[0].length;
+    return html.slice(0, insertPos) + script + html.slice(insertPos);
+  }
+
+  // No <head> found — prepend the script
+  return script + html;
+}

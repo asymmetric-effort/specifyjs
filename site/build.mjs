@@ -134,12 +134,20 @@ async function buildSite() {
     );
   }
 
-  // Inject CSS link if not present
+  // Update CSS link to point to built stylesheet
   const cssFiles = existsSync(join(DIST_DIR, 'assets'))
     ? readdirSync(join(DIST_DIR, 'assets')).filter(f => f.endsWith('.css'))
     : [];
-  if (cssFiles.length > 0 && !html.includes('.css"')) {
-    html = html.replace('</head>', `  <link rel="stylesheet" href="./assets/${cssFiles[0]}">\n</head>`);
+  if (cssFiles.length > 0) {
+    // Replace existing CSS link (from source index.html) with built path
+    if (html.includes('stylesheet')) {
+      html = html.replace(
+        /<link[^>]*rel="stylesheet"[^>]*>/,
+        `<link rel="stylesheet" href="./assets/${cssFiles[0]}">`,
+      );
+    } else {
+      html = html.replace('</head>', `  <link rel="stylesheet" href="./assets/${cssFiles[0]}">\n</head>`);
+    }
   }
 
   writeFileSync(join(DIST_DIR, 'index.html'), html);

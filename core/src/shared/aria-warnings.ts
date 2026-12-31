@@ -11,7 +11,7 @@ import { warn } from './warnings';
 
 export function checkAriaCompliance(tag: string, props: Record<string, unknown>): void {
   // Only warn in development
-  if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') return;
+  if (typeof process !== 'undefined' && process.env.NODE_ENV === 'production') return;
 
   // Interactive elements need accessible names
   if (tag === 'button' && !props.children && !props['aria-label'] && !props['aria-labelledby']) {

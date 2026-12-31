@@ -98,7 +98,7 @@ export function useStateImpl<T>(
     if (queue.length >= 10000) {
       if (
         typeof console !== 'undefined' &&
-        !(typeof process !== 'undefined' && process.env?.NODE_ENV === 'production')
+        !(typeof process !== 'undefined' && process.env.NODE_ENV === 'production')
       )
         console.warn('[SpecifyJS] Hook update queue exceeded 10000 — dropping oldest updates');
       queue.splice(0, queue.length - 5000);

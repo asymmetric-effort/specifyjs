@@ -21,7 +21,7 @@ export function scheduleUpdate(task: Task): void {
     if (pendingTasks.length >= MAX_PENDING_TASKS) {
       if (
         typeof console !== 'undefined' &&
-        !(typeof process !== 'undefined' && process.env?.NODE_ENV === 'production')
+        !(typeof process !== 'undefined' && process.env.NODE_ENV === 'production')
       )
         console.warn(
           '[SpecifyJS] Scheduler: pending task queue exceeded 10000 — dropping oldest tasks',

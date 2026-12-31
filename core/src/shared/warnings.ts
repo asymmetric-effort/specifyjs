@@ -9,11 +9,8 @@
 const MAX_WARNINGS = 1000;
 const warnedMessages = new Set<string>();
 
-/** True when running in a production environment. Bundlers tree-shake the guarded code. */
-const IS_PRODUCTION =
-  typeof process !== 'undefined' &&
-  typeof process.env !== 'undefined' &&
-  process.env.NODE_ENV === 'production';
+/** True when running in a production environment. Bundlers replace process.env.NODE_ENV via define. */
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 /**
  * Issue a one-time warning (deduplicated by message).

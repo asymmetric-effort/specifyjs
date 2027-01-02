@@ -213,11 +213,11 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run build
-      - name: Build with steamroller
+      - name: Build with relative base
         working-directory: site
         run: |
           npm install
-          node build.mjs
+          npx vite build --base='./'
       - name: Verify banners
         working-directory: site/dist
         run: |
@@ -282,7 +282,7 @@ jobs:
             HAS_JS=$(echo "$HTML" | grep -c '\.js"' || true)
             HAS_META=$(echo "$HTML" | grep -c "specifyjs-version.*content=\"${EXPECTED}\"" || true)
             # Also verify a JS bundle is fetchable (not 404)
-            JS_FILE=$(echo "$HTML" | grep -oP 'src="[^"]*\.js"' | head -1 | sed 's/src="//;s/"//')
+            JS_FILE=$(echo "$HTML" | grep -oP 'src="[^"]*\.js"' | grep -v 'vite' | head -1 | sed 's/src="//;s/"//')
             JS_OK=0
             if [ -n "$JS_FILE" ]; then
               JS_STATUS=$(curl -sk -o /dev/null -w '%{http_code}' "https://specifyjs.asymmetric-effort.com/staging/${JS_FILE}${CACHEBUST}" 2>/dev/null)
